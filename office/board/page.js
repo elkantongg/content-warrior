@@ -14,6 +14,8 @@ const line = (() => { try { return new BroadcastChannel("office"); } catch { ret
 const lone = refused && !line;  // nobody can say what other tabs read: then each tab reads seldom
 const CLAIM = 3 * 60000, FULL = 6 * 60000, SWITCH = 30 * 60000, ALONE = 30 * 60000, GIVE_UP = 40000, HOUR = 3600000, CAP = 58, EARLY = 2, LIVE = 7 * 60000, ELECT = 300;
 const TAB = String((typeof crypto !== "undefined" && crypto.randomUUID && crypto.randomUUID()) || Math.random().toString(36)).slice(0, 8);
+const KEYS = ["snap", "attempt", "seen", "told"];
+let discarded = false;  // thrown away once in this opening
 const sent = new Set(), rivals = {};  // sent: every call to api.github.com that this tab knows of, "time/tab/number"
 const logged = entries => { if (Array.isArray(entries)) for (const e of entries) if (typeof e === "string" && e.length < 60) sent.add(e); };
 try { const old = history.state.office; for (const k of CARRY) if (old[k] !== undefined) memory[k] = old[k]; } catch { /* a new tab */ }
@@ -30,23 +32,74 @@ if (line) line.onmessage = e => {
   if (ask) { for (const x of ["snap", "attempt"]) if (memory[x]) line.postMessage({ k: x, v: memory[x] }); return; }
   if (k === "reading") { rivals[v] = Date.now(); return; }
   if (k === "attempt" && v) logged(v.log);  // also from an older message: no call of another tab is forgotten
-  if (!["attempt", "snap"].includes(k) || !v || !Number.isFinite(v.at) || v.at > Date.now() || (memory[k] && memory[k].at > v.at)) return;
+  if (!["attempt", "snap"].includes(k) || !v || !Number.isFinite(v.at) || v.at > Date.now() || !written(k, v, Date.now()) || (memory[k] && Number.isFinite(memory[k].at) && memory[k].at > v.at)) return;
   memory[k] = v; keepsake(); if (k === "snap" || v.done) show();
 };
 const store = {
   get(k, d) {
     let kept = null;
     try { kept = JSON.parse(localStorage.getItem("office." + k)); } catch { /* refused or not JSON */ }
-    return (k in memory && !(kept && memory[k] && kept.at > memory[k].at) ? memory[k] : kept) ?? d;
+    return (k in memory && !(kept && memory[k] && Number.isFinite(kept.at) && Number.isFinite(memory[k].at) && kept.at > memory[k].at) ? memory[k] : kept) ?? d;
   },
   set(k, v) { try { localStorage.setItem("office." + k, JSON.stringify(v)); if (k in memory) { delete memory[k]; if (CARRY.includes(k)) keepsake(); } } catch { memory[k] = v; carry(k); } } };
 let present = null, shown = 0, drawn = 0, picked = null, older = null, seen = store.get("seen", 0), scene = null, back = null, returning = false, said = "", soon = 0, busy = false, calls = 0;  // seen: newest handover already walked; back: looking back at the records; said: the state a screen reader has heard; older: accomplishments from the ledger beside this page, null while it could not be read
 
 const past = (x, now) => x && Number.isFinite(x.at) && x.at <= now ? x : null;  // a time ahead of the clock is worth nothing
 const when_ = (t, now) => Number.isFinite(t) && t <= now ? t : 0;
-// A stored reading is used only in the shape this page writes, with no time ahead of the clock.
+// What the browser keeps is used only with its lists and times in the form this page writes, and with no time of a reading ahead of the clock.
+const text_ = x => x === undefined || x === null || typeof x === "string", list = (x, ok) => Array.isArray(x) && x.every(ok), words = x => list(x, w => typeof w === "string"), record_ = x => x && typeof x === "object" ? x : {};
+const CALL = /^\d+\/[^/]*\/[^/]*$/;  // one noted call: "time/tab/number"
+const plain_ = x => !!x && typeof x === "object" && !Array.isArray(x);
 const passed_ = x => !!x && typeof x.call === "string" && Number.isInteger(x.n) && typeof x.from === "string" && Number.isFinite(Date.parse(x.from)) && typeof x.to === "string" && Number.isFinite(Date.parse(x.to));
-const sound = (x, now) => !!past(x, now) && !!x.cfg && !!x.data && ["lock", "issues", "pulls", "comments", "work", "runs"].every(k => Array.isArray(x.data[k])) && x.data.lock.every(r => !!r && typeof r.at === "string" && Number.isFinite(Date.parse(r.at))) && !!x.times && when_(x.times.claim, now) > 0 && when_(x.times.full, now) > 0 && when_(x.times.sw, now) > 0 && Array.isArray(x.short) && x.short.every(passed_);
+const sound = (x, now) => !!past(x, now) && !!x.cfg && !!x.data && ["lock", "issues", "pulls", "comments", "work", "runs"].every(k => Array.isArray(x.data[k])) && x.data.lock.every(r => !!r && typeof r.at === "string" && Number.isFinite(Date.parse(r.at)) && (r.claims === undefined || words(r.claims)))
+  && x.data.issues.every(i => !!i && text_(i.closed) && text_(i.updated) && words(i.labels) && (i.checkers === undefined || words(i.checkers)) && (i.depends === null || list(i.depends, Number.isInteger)) && (i.files === null || words(i.files)))
+  && x.data.pulls.every(p => !!p && text_(p.at) && text_(p.merged)) && x.data.comments.every(c => !!c && text_(c.at)) && x.data.work.every(w => !!w && text_(w.at) && text_(w.since)) && x.data.runs.every(r => !!r && text_(r.at)) && text_(x.data.since) && !!x.data.more
+  && !!x.times && when_(x.times.claim, now) > 0 && when_(x.times.full, now) > 0 && when_(x.times.sw, now) > 0 && Array.isArray(x.short) && x.short.every(passed_);
+function written(k, v, now) {
+  if (k === "snap") return sound(v, now);
+  if (k === "seen") return Number.isFinite(v);
+  if (k === "told") return words(v);
+  return plain_(v) && ["at", "claim", "full", "sw", "until"].every(x => v[x] === undefined || Number.isFinite(v[x])) && (v.log === undefined || list(v.log, e => typeof e === "string" && CALL.test(e)))
+    && (v.early === undefined || list(v.early, Number.isFinite)) && !(v.at === undefined && v.until > now + HOUR);
+}
+const usable = {};  // the stored text of each key that passed: it is walked once, not at every look
+function unfit(now) {
+  return KEYS.some(k => {
+    try {
+      let raw = null;
+      try { raw = localStorage.getItem("office." + k); } catch { /* refused: nothing is kept there */ }
+      if (raw !== null && raw === usable[k] && !(k in memory)) return false;
+      // the record of attempts holds the noted calls: anything but a plain object, stored or in memory, loses them
+      if (k === "attempt" && ((k in memory && !plain_(memory[k])) || (raw !== null && !plain_(JSON.parse(raw))))) return true;
+      if (raw !== null && !(k in memory)) JSON.parse(raw);
+      const v = store.get(k, null);
+      if (v !== null && !written(k, v, now)) return true;
+      usable[k] = raw;
+      return false;
+    } catch { return true; }
+  });
+}
+
+// What cannot be used is thrown away, from storage, memory and history entry. The noted calls and GitHub's hold stay; calls that cannot be read count as made just now.
+// The first time in an opening, the next reading is due at once; after that the usual schedule holds, so that a value that fails again and again cannot make the page read again and again.
+function discard(hold = 0) {
+  const now = Date.now(), found = "attempt" in memory ? [memory.attempt] : [];
+  let raw = null;
+  try { raw = localStorage.getItem("office.attempt"); } catch { /* refused: nothing is kept there */ }
+  if (raw !== null) try { found.push(JSON.parse(raw)); } catch { found.push(raw); }  // not JSON: a text, no record
+  let lost = found.every(plain_) ? 0 : CAP;  // a record that is none: which calls it noted cannot be read
+  for (const a of found.filter(plain_)) {
+    if (a.log !== undefined && a.log !== null) lost = Math.max(lost, Array.isArray(a.log) ? a.log.filter(e => !(typeof e === "string" && CALL.test(e))).length : CAP);
+    if (Number.isFinite(a.until) && !(Number.isFinite(a.at) && a.at > now)) hold = Math.max(hold, Math.min(a.until, (Number.isFinite(a.at) ? a.at : now) + HOUR));
+  }
+  log();
+  for (let i = 0; i < Math.min(lost, CAP); i++) sent.add(now + "/" + TAB + "/" + ++calls);
+  for (const k of KEYS) { delete memory[k]; try { localStorage.removeItem("office." + k); } catch { memory[k] = null; } }
+  keepsake();
+  seen = 0;
+  store.set("attempt", { ...(discarded ? { at: now, done: true } : {}), log: log(), until: hold });
+  discarded = true;
+}
 
 // Every call noted in the last hour, by this tab or any other that shares storage or a channel.
 function log() {
@@ -56,18 +109,20 @@ function log() {
   for (const e of sent) { const t = parseInt(e, 10); if (!(t > now - HOUR && t <= now + 60000)) sent.delete(e); }
   return [...sent].sort();
 }
-const record_ = x => x && typeof x === "object" ? x : {};  // what an earlier page stored may have another shape
 const note = patch => { store.set("attempt", { ...record_(store.get("attempt", null)), ...patch, log: log() }); };
 
 // The last reading that can be shown, the last attempt, and when the next one is due.
 function known() {
-  const now = Date.now(), stored = past(store.get("attempt", null), now), found = store.get("snap", null), snap = sound(found, now) ? found : null;
+  const now = Date.now();
+  if (unfit(now)) discard();
+  const raw = store.get("attempt", null), stored = past(raw, now), snap = past(store.get("snap", null), now);
   const lost = stored && !stored.done && now - stored.at > GIVE_UP;  // the page that began it was closed
   const attempt = stored && lost ? { ...stored, trouble: { ...record_(stored.trouble), full: "The last reading did not finish" } } : stored;
   const t = k => attempt ? when_(attempt[k], now) || attempt.at : 0, troubles = [record_(attempt && attempt.trouble).full, record_(attempt && attempt.trouble).claim].filter(x => typeof x === "string");  // the switch is none of the four sources
   const due = { full: t("full") + (lone ? ALONE : FULL), claim: snap && !lone ? t("claim") + CLAIM : Infinity, sw: snap && !lone ? t("sw") + SWITCH : Infinity };
-  const until = Math.min(attempt && Number.isFinite(attempt.until) ? attempt.until : 0, attempt ? attempt.at + HOUR : 0);
-  let next = !attempt ? now : lost ? attempt.at + GIVE_UP : Math.max(Math.min(due.full, due.claim, due.sw), until);
+  // After a discard there is no last attempt, but GitHub's hold stays.
+  const until = attempt ? Math.min(Number.isFinite(attempt.until) ? attempt.until : 0, attempt.at + HOUR) : raw && raw.at === undefined && Number.isFinite(raw.until) ? Math.min(raw.until, now + HOUR) : 0;
+  let next = !attempt ? Math.max(now, until) : lost ? attempt.at + GIVE_UP : Math.max(Math.min(due.full, due.claim, due.sw), until);
   if (lost) due.full = 0;
   return { now, snap, attempt, next, due, until, trouble: troubles[0] || "" };
 }
@@ -90,19 +145,24 @@ async function get(url) {
 async function ledger() { try { older = Board.ledger((await get("ledger.json")).body); } catch { /* the page says so */ } if (known().snap) show(); }
 
 // One reading: the claim, the rest, the switch, each as far as it is due. The claim alone refreshes only the claim.
+const who = x => x ? [x.state, x.issue, x.agent].join(" ") : "", claimed = x => x ? [x.state, x.run, x.issue].join(" ") : "";
+// Do the kept values alone make a reading fail, without any new answer?
+function unusable(x, at) {
+  try { who(x.data.lock[0]); claimed(x.data.lock[0]); Board.misfit(x.data); Board.between(x.data, x.times.claim); Board.model(x.data, x.cfg, at, Math.min(x.times.claim, x.times.full)); return false; } catch { return true; }
+}
 async function read() {
-  const { now: at, snap: before, attempt: last, due } = known();
+  const { now: at, snap: before, attempt: last, due, until: stopped } = known();
   let full = !before || at >= due.full, claim = full || at >= due.claim;
   const sw = !before || at >= due.sw || (full && at - before.times.sw >= SWITCH);
   if (!full && !claim && !sw) return;
-  const kept = record_(last && last.trouble), hold = last && Number.isFinite(last.until) && last.until > at ? last.until : 0;  // a failure stays on show until a reading succeeds
-  let early = ((last && Array.isArray(last.early)) ? last.early : []).filter(t => t > at - HOUR && t <= at), until = hold;
+  const kept = record_(last && last.trouble), hold = stopped > at ? stopped : 0;  // a failure stays on show until a reading succeeds
+  let early = ((last && last.early) || []).filter(t => t > at - HOUR && t <= at), until = hold, unanswered = false;
   note({ at, done: false, trouble: kept, ...(claim ? { claim: at } : {}), ...(full ? { full: at } : {}), ...(sw ? { sw: at } : {}) });
   const some = async urls => {
     const all = await Promise.allSettled(urls.map(x => get(API + x)));
     for (const a of all) until = Math.max(until, (a.status === "fulfilled" ? a.value.until : a.reason.until) || 0);
     const no = all.find(a => a.status === "rejected");
-    if (no) throw no.reason;
+    if (no) { unanswered = true; throw no.reason; }
     return all.map(a => a.value.body);
   };
   try {
@@ -113,7 +173,7 @@ async function read() {
     const got = await some([...(claim ? [LOCK] : []), ...(full ? REST : []), ...(sw ? [RUNS] : [])]);
     const lock = claim ? got.shift() : null, runs = sw ? got.pop() : null;
     try {
-      const slim = x => Board.slim({ lock: [], issues: [], pulls: [], comments: [], runs: [], ...x }, cfg), who = x => x ? [x.state, x.issue, x.agent].join(" ") : "";
+      const slim = x => Board.slim({ lock: [], issues: [], pulls: [], comments: [], runs: [], ...x }, cfg);
       let data = before ? { ...before.data } : null, rest = got;
       if (lock) { const c = slim({ lock }); data = { ...data, lock: c.lock, broken: c.broken }; }
       if (runs) data = { ...data, runs: slim({ runs: runs.workflow_runs }).runs };
@@ -121,22 +181,30 @@ async function read() {
         early = [...early, at]; full = true; note({ early, full: at });
         rest = await some(REST);
       }
-      if (full) { const [issues, pulls, comments] = rest, f = slim({ issues, pulls, comments }); data = { ...data, issues: f.issues, pulls: f.pulls, work: f.work, comments: f.comments, since: f.since }; }
+      if (full) { const [issues, pulls, comments] = rest, f = slim({ issues, pulls, comments }); data = { ...data, issues: f.issues, pulls: f.pulls, work: f.work, comments: f.comments, since: f.since, more: f.more }; }
       // The reading of the claim alone counts for no contradiction check. Another claim than the one then seen ends what the last full reading found.
-      const claimed = x => x ? [x.state, x.run, x.issue].join(" ") : "", prior = before && claimed(before.data.lock[0]) === claimed(data.lock[0]) ? before.misfit : null;
+      const prior = before && claimed(before.data.lock[0]) === claimed(data.lock[0]) ? before.misfit : null;
       const misfit = full ? Board.misfit(data) : prior, sure = full ? !!misfit && prior === misfit : !!before && before.sure && !!prior && Board.misfit(data) === prior;
       const times = { claim: claim ? at : before.times.claim, full: full ? at : before.times.full, sw: sw ? at : before.times.sw };
       const passed = claim && before ? Board.between(data, before.times.claim) : [], seen_ = new Set(passed.map(x => x.url));
       const short = [...passed, ...(before ? before.short : []).filter(x => !seen_.has(x.url))].filter(x => Date.parse(x.to) > at - HOUR).slice(0, 8);
       Board.model(data, cfg, at, Math.min(times.claim, times.full));
-      store.set("snap", { at, cfg: { limits: cfg.limits, founder: cfg.founder }, data, misfit, sure, times, short });
-    } catch (e) { if (e.until !== undefined) throw e; throw new Error("GitHub's answer could not be understood"); }
+      const next = { at, cfg: { limits: cfg.limits, founder: cfg.founder }, data, misfit, sure, times, short };
+      if (!sound(next, Date.now())) throw new Error("unfit");  // what would be thrown away at once is not kept
+      store.set("snap", next);
+    } catch (e) {
+      if (e.until !== undefined || unanswered) throw e;
+      if (before && unusable(before, at)) throw Object.assign(new Error("kept"), { unusable: true });
+      throw new Error("GitHub's answer could not be understood");
+    }
     const trouble = { ...kept };
     if (full) { delete trouble.full; delete trouble.claim; }
     if (claim) delete trouble.claim;
     if (sw) delete trouble.switch;
     note({ at, done: true, trouble, until, early });
-  } catch (e) { note({ at, done: true, trouble: { ...kept, [full ? "full" : claim ? "claim" : "switch"]: e.message }, until: Math.max(until, e.until || 0), early }); }
+  } catch (e) {
+    if (e.unusable) { discard(until); setTimeout(tick, 100); } else note({ at, done: true, trouble: { ...kept, [full ? "full" : claim ? "claim" : "switch"]: e.message }, until: Math.max(until, e.until || 0), early });
+  }
   show();
   ledger();
 }
@@ -173,12 +241,15 @@ const SGT = { timeZone: "Asia/Singapore", hour: "numeric", minute: "2-digit" }, 
 function when(t, short) { return el("time", { dateTime: t, title: new Date(t).toString() }, (short ? HOURS : DATES).format(new Date(t))); }
 function fact(term, ...value) { return [el("dt", {}, term), el("dd", {}, ...value)]; }
 
+// A drawing that fails with what is kept throws it away and shows that there is no reading.
 function show() {
+  try { draw(); } catch { discard(); draw(); }
+}
+function draw() {
   const { now, snap, attempt, next, until, trouble: failed } = known(), clock = t => HOURS.format(new Date(t)), focus = held();
   const trouble = failed || (until > now && next > now ? (log().length >= CAP ? "The page's own limit of " + CAP + " calls an hour is reached" : "GitHub's hourly limit for this connection is reached") : "");
   const readAt = snap && Math.min(snap.times.claim, snap.times.full);
-  let m = null;
-  if (snap) try { m = Board.model(snap.data, snap.cfg, now, readAt, snap.sure, failed, older || []); } catch { store.set("snap", null); }
+  const m = snap ? Board.model(snap.data, snap.cfg, now, readAt, snap.sure, failed, older || []) : null;
   drawn = now; shown = m ? snap.at : 0; present = m && { m, at: snap.at };
   const state = m ? m.office.title : trouble ? "Nothing can be shown: " + trouble + "." : "";
   if (state !== said) $("say").textContent = said = state;  // the banner's ages change every minute; only a new state is read out
@@ -186,16 +257,16 @@ function show() {
   const odd = m && ["Unreadable record", "No record", "Wrong date", "Contradictory record"].includes(m.office.title);
   const [mark, reason] = trouble ? ["Disconnected", trouble] : !m ? ["Reading", ""] : now - readAt > LIVE ? ["Delayed", "GitHub was last read " + Board.ago(now, readAt)] : odd ? ["Unverified", m.office.title]
     : lone ? ["Delayed", "This tab reads every 30 minutes"] : ["Live", ""];
-  $("fresh").textContent = mark; $("fresh").className = mark === "Live" ? "" : "bad";
+  const fresh = () => { $("fresh").textContent = mark; $("fresh").className = mark === "Live" ? "" : "bad"; };  // last: "Live" stands only over a drawn reading
   $("source").textContent = (reason ? reason + ". " : "") + (m ? "GitHub read at " + clock(snap.times.full) + (snap.times.claim > snap.times.full ? ", the claim alone " + Board.ago(now, snap.times.claim) : "") + ". Office switch read " + Board.ago(now, snap.times.sw) + ". " : "")
     + (lone ? "This browser keeps nothing between tabs, so each tab reads when opened and every 30 minutes. More than six such tabs, or twelve newly opened in an hour, pass GitHub's limit. " : "")
     + "Singapore time. Next reading by itself at " + clock(Math.max(next, now)) + ", then every " + (lone ? "30 minutes." : "3 minutes for the claim and 6 for the rest.");
   if (!m) { $("banner").className = "unverified"; $("banner").replaceChildren(el("p", {}, trouble ? "Nothing can be shown: " + trouble + "." : "Reading GitHub…"));
-    for (const id of ["attention", "parts"]) $(id).replaceChildren(el("li", {}, "Unknown"));
+    for (const id of ["attention", "parts"]) $(id).replaceChildren(el("li", { className: "rest" }, "Unknown"));  // one line: not a row of the grid
     $("count").textContent = "Unknown"; $("banner").hidden = false;
     for (const id of ["objective", "history", "plan"]) $(id).replaceChildren(el("p", {}, "Unknown"));
     $("latest").replaceChildren(); $("short").replaceChildren();
-    person(null); return; }
+    person(null); fresh(); return; }
   const ago = Board.ago, none = text => el("li", { className: "quiet" }, failed ? "Unknown" : text), open = [...document.querySelectorAll("#history details")].filter(x => x.open).map(x => x.id);  // an empty list proves nothing after a failed reading
   $("banner").className = m.office.state; $("banner").hidden = m.office.state === "working";  // said in words only where the list of people does not say it already
   $("banner").replaceChildren(el("strong", {}, m.office.title), el("p", {}, m.office.text));
@@ -213,6 +284,7 @@ function show() {
   for (const x of document.querySelectorAll("#history details")) if (open.includes(x.id)) x.open = true;
   if (focus && document.activeElement === document.body) { const e = held.find(focus); if (e) e.focus(); }
   tell([...m.attention, ...m.resumed]);
+  fresh();
 }
 
 // The control with the keyboard, named by the part it stands in, so that a redraw gives the focus back to the same one and not to its twin elsewhere.
@@ -239,7 +311,7 @@ function briefing(b, people) {
   const role = call => people.find(a => a.call === call).role, task = x => x.n ? [" (", link(x.url, "#" + x.n), ")"] : [];
   const row = a => el("li", {}, el("i", { className: "dot " + a.state }), el("b", { title: role(a.call) }, a.call), el("span", {}, el("em", { className: "state " + a.state }, Board.word(a.state)), ...reason(a, a.part), ...(a.planned ? [", planned"] : []), ...task(a),
     ...(a.at ? [" ", when(a.at)] : [])));
-  $("objective").replaceChildren(el("h3", {}, b.none ? b.title : link(b.url, b.title)), ...(b.about ? [el("p", {}, b.about)] : []), el("p", {}, b.none && b.why ? b.why : "Purpose: " + (b.why && b.why !== b.about ? b.why : "not recorded")));
+  $("objective").replaceChildren(el("h3", {}, b.none ? b.title : link(b.url, b.title)), ...(b.about ? [el("p", {}, b.about)] : []), el("p", {}, b.none && b.why ? b.why : "Purpose: " + (b.why && b.why !== b.about ? b.why : "not recorded")), ...(b.then ? [el("p", {}, b.then)] : []));
   fill("parts", ...b.people.map(row), ...(b.others.length ? [el("li", { className: "rest" }, b.none ? "On record:" : "Beside it:"), ...b.others.map(row)] : []), b.free.length ? el("li", { className: "rest" }, listed(b.free) + (b.free.length > 1 ? " are" : " is") + " available: no assignment recorded.") : null);
   $("latest").replaceChildren(el("p", { className: "quiet" }, "Last verified accomplishment"), b.last ? el("p", { className: "tick" }, link(b.last.url, b.last.what), " ", el("span", { className: "quiet" }, when(b.last.at))) : el("p", {}, "Not recorded."));
 }
@@ -301,6 +373,9 @@ function look(n, move) {
   if (!snap || !scene) return;
   const all = snap.data.lock.length;
   if (n >= all) return live();
+  try { replay(snap, all, n, move); } catch { discard(); live(); }
+}
+function replay(snap, all, n, move) {
   const p = Board.past(snap.data, all - 1 - n, snap.cfg), begun = !back;
   back = { n, timer: back && back.timer };
   $("floor").className = document.body.className = "past"; $("live").setAttribute("aria-pressed", "false"); $("live").textContent = "Return to live"; $("moment").value = n;

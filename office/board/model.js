@@ -62,16 +62,35 @@ const Board = (() => {
   }
   const opening = body => plain(String(body || "").split(/\r?\n/).find(x => x.length > 30 && /^[A-Za-z*`]/.test(x) && !/^(Objective: #|Stream: |Files: |Details: )/.test(x)) || "");
 
+  // A task's dependency line and Files line, read as office/control.py reads them. null: not one readable line.
+  function begins(text) {
+    text = text.normalize("NFKC").toLowerCase();
+    const k = /^(?:\[[x ]\]|[^\p{L}])*/u.exec(text)[0].length, key = (text.slice(0, k).split("[x]").join("").split("[ ]").join("") + text.slice(k)).replace(/[^a-z0-9#]+/g, "").replace(/^\d+/, "");
+    return key.startsWith("depend") || key.includes("dependson#");
+  }
+  function depends(body) {
+    const lines = String(body || "").split(/\r\n|\n|\r/).filter(x => { const bare = x.replace(/&(?:[A-Za-z][A-Za-z0-9]*|#\d+);/g, "").replace(/<\/?\p{L}[^>]*(>?)/gu, (m, end) => end ? "" : m); return begins(x) || (bare !== x && begins(bare)); });
+    if (lines.length !== 1 || !/^Depends on: (?:none|#[1-9]\d{0,8})(?:, (?:none|#[1-9]\d{0,8}))* *$/.test(lines[0])) return null;
+    const items = lines[0].replace(/ +$/, "").slice(12).split(", "), named = items.filter(x => x !== "none").map(x => +x.slice(1));
+    return (items.length > 1 && named.length !== items.length) || new Set(named).size !== named.length || named.length > 20 ? null : named;
+  }
+  function files(body) {
+    const all = String(body || "").replace(/\r\n/g, "\n").match(/^Files: .+$/gm) || [], some = all.length === 1 ? all[0].slice(7).split(",").map(x => x.replace(/^[ `]+|[ `]+$/g, "")) : null;
+    return some && some.length === 1 && some[0] === "none" ? [] : some;
+  }
+  const CLOSED = /(^|\/)(\.github|\.claude|office|docs\/archive|docs\/office)\/|(^|\/)(CLAUDE|AGENTS)\.md$/;  // the files that only the founder's permission opens
+
   // Only what the page needs (it is also kept in the browser), and only from accounts that count: the founder's account (agents write through it) and GitHub's own.
   function slim(raw, cfg) {
     const mine = x => x.user && x.user.login === cfg.founder;
     const lock = raw.lock.map(record);
     return {
       lock: lock.filter(Boolean), broken: lock.length > 0 && !lock[0],
-      issues: raw.issues.filter(i => mine(i) && !i.pull_request).map(i => ({ n: i.number, title: i.title, url: i.html_url, open: i.state === "open", closed: i.closed_at, labels: i.labels.map(l => l.name), about: part(i.body, "Goal|Scope|The defect"), why: part(i.body, "For|Why"), ...named(i.body) }))
+      issues: raw.issues.filter(i => mine(i) && !i.pull_request).map(i => ({ n: i.number, title: i.title, url: i.html_url, open: i.state === "open", closed: i.closed_at, labels: i.labels.map(l => l.name), about: part(i.body, "Goal|Scope|The defect"), why: part(i.body, "For|Why"), ...named(i.body), depends: depends(i.body), files: files(i.body), old: !/^Files: /m.test(String(i.body || "")), updated: i.updated_at || "" }))
         .filter(i => i.labels.includes("cw:task")),
-      pulls: raw.pulls.filter(p => mine(p) && /^(claude\/cw-task-|office\/)/.test(p.head.ref)).map(p => ({ n: p.number, title: p.title, url: p.html_url, ref: p.head.ref, open: p.state === "open", draft: p.draft, at: p.created_at, merged: p.merged_at, sha: p.head.sha || "", about: opening(p.body), why: part(p.body, "For|Why|Goal"), goal: +(/^Objective: #(\d+)\s*$/m.exec(String(p.body || "").replace(/\r/g, "")) || [0, 0])[1] })),
+      pulls: raw.pulls.filter(p => mine(p) && /^(claude\/cw-task-|office\/)/.test(p.head.ref)).map(p => ({ n: p.number, title: p.title, url: p.html_url, ref: p.head.ref, base: (p.base && p.base.ref) || "main", open: p.state === "open", draft: p.draft, at: p.created_at, merged: p.merged_at, sha: p.head.sha || "", about: opening(p.body), why: part(p.body, "For|Why|Goal"), goal: +(/^Objective: #(\d+)\s*$/m.exec(String(p.body || "").replace(/\r/g, "")) || [0, 0])[1] })),
       work: raw.comments.filter(c => mine(c) && c.body.startsWith("OFFICE-WORK ")).map(work).filter(Boolean),
+      more: { issues: raw.issues.length >= 100, pulls: raw.pulls.length >= 50 },  // the list was full: what is not in it was not read
       since: raw.comments.length < 100 ? "" : raw.comments[raw.comments.length - 1].updated_at,  // the list is ordered by last change: what changed before this was not read
       comments: raw.comments.filter(c => mine(c) || (c.user && c.user.login === BOT)).filter(c => /^(CW-[A-Z]+|GHOST (PASS|FAIL))\b/.test(c.body) || (c.user.login === BOT && /^@\S+ (recovery|this task is blocked)/.test(c.body)))
         .map(c => ({ at: c.created_at, url: c.html_url, n: +c.issue_url.split("/").pop(), bot: c.user.login === BOT, edited: !!c.updated_at && c.updated_at !== c.created_at, body: line(c.body, 400) })),
@@ -103,8 +122,36 @@ const Board = (() => {
   const has = (i, label) => i.open && i.labels.includes(label);
   const order = (a, b) => b.labels.includes("cw:first") - a.labels.includes("cw:first") || a.n - b.n;
 
+  const several = list => list.length < 2 ? list.join("") : list.slice(0, -1).join(", ") + " and " + list[list.length - 1];
+  // A refusal of GitHub's account that is still the newest thing on the task: any later change of the task puts it out of date. GitHub gives both times to the second.
+  function refusal(i, d) {
+    const c = d.comments.filter(c => c.bot && c.n === i.n && /^CW-REFUSED /.test(c.body)).sort((a, b) => Date.parse(b.at) - Date.parse(a.at))[0];
+    return c && !(Date.parse(i.updated) - Date.parse(c.at) > 2000) ? { ...c, grant: c.body.split("@")[0].split(" ").includes("grant") } : null;
+  }
+  // Why task #n is not finished, as office/control.py `waits_for` reads it, or "" when it is. Who merged is not read.
+  function unfinished(n, d) {
+    const i = d.issues.find(i => i.n === n), unknown = "waits for #" + n + ", and whether that one is finished is not known: not all of its records were read.";
+    if (!i) return d.more && d.more.issues ? unknown : "waits for #" + n + ", which is not finished: it is not a task of the office.";
+    const own = d.pulls.filter(p => p.ref === "claude/cw-task-" + n && p.base === "main"), latest = [...own].sort((a, b) => b.n - a.n)[0], merged = !!(latest && latest.merged);
+    const states = i.labels.filter(l => /^cw:(queued|go|active|review|blocked|done|held)$/.test(l)), done = i.labels.includes("cw:done"), accepted = states.length === 1 && states[0] === "cw:review";
+    if (!i.open && !own.some(p => p.open)) {
+      if ((accepted && merged) || (done && (merged || (i.files && !i.files.length) || (i.old && !own.length && !(d.more && d.more.pulls))))) return "";
+      if ((done || accepted) && !own.length && d.more && d.more.pulls) return unknown;
+    }
+    return "waits for #" + n + ", which " + (has(i, "cw:blocked") ? "is blocked." : has(i, "cw:review") || has(i, "cw:held") ? "waits for you (the founder)." : "is not finished.");
+  }
+  // Why a queued task cannot start, or "" when nothing that was read stands against it.
+  function holdback(i, d) {
+    const no = refusal(i, d);
+    if (no) return "was refused at the last check" + (no.grant ? ": it needs your permission for files." : ".");
+    if (d.since && Date.parse(i.updated) < Date.parse(d.since)) return "may have been refused at a check: that is not known, comments that old were not read.";
+    if (!i.depends) return "has no single readable `Depends on:` line.";
+    for (const n of i.depends) { const why = unfinished(n, d); if (why) return why; }
+    return "";
+  }
+
   function office(d, cfg, now, readAt, sure) {
-    const L = cfg.limits, s = d.lock[0], of = x => d.issues.filter(i => has(i, x)).sort(order);
+    const L = cfg.limits, s = d.lock[0], of = x => d.issues.filter(i => has(i, x) && (x === "cw:held" || !has(i, "cw:held"))).sort(order);
     const go = of("cw:go"), active = of("cw:active"), queued = of("cw:queued"), review = of("cw:review"), blocked = of("cw:blocked");
     const seen = d.runs.find(r => ["schedule", "workflow_dispatch"].includes(r.event) && ["success", "skipped"].includes(r.conclusion));
     const off = !!seen && seen.conclusion === "skipped";
@@ -117,7 +164,7 @@ const Board = (() => {
       if (sure) return say("unverified", "Contradictory record", "A run holds task #" + s.issue + ", but GitHub has not listed that task as active for two readings.");
       const idle = mins(now, s.at), t = "Task #" + s.issue + ". Last sign of life " + span(idle) + " ago.";
       if (idle >= L.stale_min) return say("stalled", "Stalled", t + " Recovery restarts it once, then blocks it.");
-      if (idle >= FRESH) return say("unverified", "Working, not confirmed lately", t + " This happens during long tests.");
+      if (idle >= FRESH) return say("unverified", "Working, not confirmed lately", t);
       return say("working", "Working", t);
     }
     if (off) return say("idle", "Switched off", "The office's switch was off at the last recovery check.");
@@ -131,24 +178,45 @@ const Board = (() => {
       return k && k.n > 0 ? say("unverified", "Start not taken up", "Task #" + go[0].n + " was called " + (k.n + 1) + " times without an answer. Your plan's allowance may be used up; that cannot be read here. It is tried again by itself.")
         : say("waiting", "Starting", "Task #" + go[0].n + " waits for a cloud run to take it up.");
     }
-    const yours = review.filter(i => asked(i, d, now)).length;
-    if (review.length >= L.open_reviews) return yours ? say("waiting", "Waiting for you", yours + " tasks wait for your decision, so no new one starts.") : say("waiting", "Finished work is being merged", review.length + " finished tasks are with the merge gate.");
-    if (queued.length) return say("waiting", "About to start", "Task #" + queued[0].n + " is next. Recovery starts it at its next check.");
-    if (blocked.length) return say("blocked", "Blocked", "Nothing is queued and " + blocked.length + " task(s) need a decision.");
-    return say("idle", "Idle", yours ? "Nothing is queued. " + yours + " task(s) wait for your decision." : review.length ? "Nothing is queued. " + review.length + " finished task(s) are with the merge gate." : "Nothing is queued.");
+    const asks = review.filter(i => asked(i, d, now)), yours = asks.length;
+    // What an empty queue says: how many tasks are on hold and which decisions wait for the founder.
+    const nothing = () => {
+      const held = of("cw:held").length, waits = [...blocked, ...asks].map(i => "task #" + i.n).concat(d.pulls.filter(p => p.open && !p.draft && p.ref.startsWith("office/") && ready(p, d, now)).map(p => "office pull request #" + p.n));
+      return "Nothing is queued. " + (held ? held + (held === 1 ? " task is" : " tasks are") + " on hold until you release " + (held === 1 ? "it" : "them") + ". " : "No task is on hold. ")
+        + (waits.length ? "Waiting for your decision: " + several(waits) + "." : "No decision waits for you.");
+    };
+    if (review.length >= L.open_reviews) return { ...(yours ? say("waiting", "Waiting for you", queued.length ? yours + " tasks wait for your decision, so no new one starts." : nothing())
+      : say("waiting", "Finished work is being merged", (queued.length ? "" : nothing() + " ") + review.length + " finished tasks are with the merge gate.")), empty: !queued.length };
+    if (queued.length) {
+      const next = queued.find(i => !holdback(i, d));
+      return next ? say("waiting", "About to start", "Task #" + next.n + " is next. Recovery starts it at its next check.")
+        : say("waiting", "Queued task waits", "No queued task can start. Task #" + queued[0].n + ", the first, " + holdback(queued[0], d));
+    }
+    if (blocked.length) return say("blocked", "Blocked", nothing());
+    return say("idle", "Idle", nothing() + (review.length > yours ? " " + (review.length - yours) + " finished task(s) are with the merge gate." : ""));
   }
 
   // What goes on beside the queue. Only where the queue itself says nothing is under way; a sign of work without a fresh record is unknown, not idle.
+  const EMPTY = ["Idle", "Blocked"], QUEUE = [...EMPTY, "About to start", "Queued task waits"];
+  // An open office pull request that nobody is recorded on: beside an empty queue it follows as second fact, and the state is unknown.
+  const lone = (d, now, open) => d.pulls.find(p => p.open && p.ref.startsWith("office/") && !ready(p, d, now) && !open.some(w => w.n === p.n));
+  const noted = p => p ? "Office pull request #" + p.n + " is open and not ready, and nobody is recorded at work on it." : "";
   function beside(o, d) {
-    if (!["Idle", "Blocked"].includes(o.title)) return o;
+    if (o.empty) {  // the review limit with nothing queued: the title stays, so that the room still shows who waits for the founder
+      const note = noted(lone(d, o.now, direct(d, o.now).filter(w => w.state !== "done")));
+      return note ? { ...o, queue: { state: o.state, title: o.title, text: o.text }, state: "unverified", text: o.text + " " + note, note } : o;
+    }
+    if (!QUEUE.includes(o.title)) return o;
+    const empty = EMPTY.includes(o.title);
     o = { ...o, queue: { state: o.state, title: o.title, text: o.text } };  // ACE answers for the queue, not for what others do beside it
     const open = direct(d, o.now).filter(w => w.state !== "done"), now = open.filter(w => fresh(w, o.now)), busy = now.filter(w => !["waiting", "blocked"].includes(w.state));
     const say = w => name(w.agent) + " " + w.state + " on #" + w.n;
     if (busy.length) return { ...o, state: "working", title: "Office work", text: "Outside the queue: " + busy.map(say).join(", ") + "." };
     if (now.length) return { ...o, state: "waiting", title: "Office work waits", text: "Outside the queue: " + now.map(say).join(", ") + "." };
-    const lost = d.pulls.find(p => p.open && p.ref.startsWith("office/") && !ready(p, d, o.now) && !open.some(w => w.n === p.n));
-    if (open.length) return { ...o, state: "unverified", title: "Unknown", text: say(open[0]) + ", last recorded " + ago(o.now, open[0].at) + ". Nobody can say whether it goes on.", lost };
-    if (lost) return { ...o, state: "unverified", title: "Unknown", text: "Office pull request #" + lost.n + " is open and not ready, and nobody is recorded at work on it.", lost };
+    if (!empty) return o;
+    const lost = lone(d, o.now, open), note = noted(lost);
+    if (open.length) return { ...o, state: "unverified", title: "Unknown", text: say(open[0]) + ", last recorded " + ago(o.now, open[0].at) + ". Nobody can say whether it goes on.", stale: true };
+    if (lost) return { ...o, state: "unverified", title: "Unknown", text: o.text + " " + note, note };
     return o;
   }
 
@@ -304,17 +372,22 @@ const Board = (() => {
 
   // What the whole office is doing, and why nothing is done when that is so. Read from the same people as the room.
   const CAUSE = { "Quota-limited": "The office's share of runs is used", "Start not taken up": "The plan's allowance is probably used up", "Stalled": "Recovery is under way", "Interrupted": "Recovery is under way", "Waiting for you": "Awaiting your decision", "Blocked": "Awaiting your decision",
-    "Starting": "The next assignment is starting", "About to start": "The next assignment is starting", "Between two tasks": "One assignment ends, the next begins", "Finished work is being merged": "Waiting for finished work to be merged", "Switched off": "The office is switched off" };
+    "Queued task waits": "The next task waits", "Starting": "The next assignment is starting", "About to start": "The next assignment is starting", "Between two tasks": "One assignment ends, the next begins", "Finished work is being merged": "Waiting for finished work to be merged", "Switched off": "The office is switched off" };
   function brief(d, o, people, wants, past) {
     const s = d.lock[0], find = n => { const p = d.pulls.find(p => p.n === n), i = d.issues.find(i => i.n === (p && p.goal ? p.goal : n)); return i || p || null; };
-    const on = s && s.state === "held" && d.issues.find(i => i.n === s.issue), extra = direct(d, o.now).filter(w => w.state !== "done").sort((a, b) => fresh(b, o.now) - fresh(a, o.now))[0];
-    const now = on || (extra && find(extra.n)) || (o.lost && find(o.lost.n)) || (o.go[0] || o.active[0]) || null;
+    const held_ = !!s && s.state === "held", on = held_ && d.issues.find(i => i.n === s.issue), open = direct(d, o.now).filter(w => w.state !== "done");
+    // With nobody holding the claim, work recorded outside the queue in the last 30 minutes is the present objective: the newest whose issue or pull request was read.
+    const works = held_ ? [] : open.filter(w => fresh(w, o.now)), read_ = works.find(w => find(w.n));
+    const outside = read_ ? find(read_.n) : works[0] ? { n: works[0].n, title: "Office work on #" + works[0].n, url: works[0].url, about: "" } : null;
+    const old = (held_ || o.stale) && [...open].sort((a, b) => fresh(b, o.now) - fresh(a, o.now))[0];
+    const now = on || outside || (old && find(old.n)) || (o.go[0] || o.active[0]) || null;
     const mine = ({ n, state }) => n ? !!now && (n === now.n || d.pulls.some(p => p.n === n && (p.goal === now.n || p.ref === "claude/cw-task-" + now.n))) : !now || state === "unverified";
     const url = n => ([...d.pulls, ...d.issues].find(x => x.n === n) || {}).url, free = a => a.state === "available" && !a.ended;
-    const rows = people.flatMap(a => free(a) && !a.also.length ? [] : [a, ...a.also].map(x => ({ call: a.call, state: x.state, part: x.why, n: x.n, url: url(x.n), at: x.at, proof: x.url, next: x.next || "", planned: !!x.planned })));
-    const held = d.issues.filter(i => has(i, "cw:held")).length, idle = o.title === "Idle";
-    const cause = now ? "" : idle ? (wants.length ? "Awaiting your decision" : "No eligible assignment is queued") : CAUSE[o.title] || o.title;
-    return { title: now ? now.title.replace(/^Office: (.)/, (_, c) => c.toUpperCase()) : cause, url: now ? now.url : null, n: now ? now.n : 0, about: now ? now.about : "", why: now ? now.why || "" : idle && held ? held + (held === 1 ? " task is" : " tasks are") + " on hold until you release " + (held === 1 ? "it" : "them") + "." : "", none: !now,
+    const rows = people.flatMap(a => free(a) && !a.also.length ? [] : [a, ...a.also].map(x => ({ call: a.call, state: x.state, part: x.why, n: x.n, url: url(x.n) || (x.n ? x.url : undefined), at: x.at, proof: x.url, next: x.next || "", planned: !!x.planned })));
+    const word = o.note ? o.queue.title : o.title, cause = now ? "" : word === "Idle" ? (wants.length ? "Awaiting your decision" : "No eligible assignment is queued") : CAUSE[word] || word;
+    const reason = o.empty || QUEUE.includes(word) ? (o.queue || o).text : "";  // the queue's reason; beside other work it follows as second fact
+    return { title: now ? now.title.replace(/^Office: (.)/, (_, c) => c.toUpperCase()) : cause, url: now ? now.url : null, n: now ? now.n : 0, about: now ? now.about : "", why: now ? now.why || "" : reason, none: !now,
+      then: [works.length ? (o.queue || o).text : "", o.note].filter(Boolean).join(" "),
       people: rows.filter(mine), others: rows.filter(r => !mine(r)),  // whoever is recorded on something else has no part in this objective
       free: people.filter(a => free(a) && !a.also.length).map(a => a.call), last: past[0] || null };
   }
@@ -357,7 +430,10 @@ const Board = (() => {
   function attention(d, o) {
     const item = (key, text, url, more) => ({ key, text, url, more: more.filter(Boolean) }), told = i => d.comments.find(c => c.n === i.n && /^CW-RESULT/.test(c.body)), again = i => (told(i) || { at: "" }).at, said = i => told(i) ? line(told(i).body.replace(/^CW-RESULT \w+\s*/, ""), 400) : "";
     const steps = p => "Read it, then comment on the pull request: CW-APPROVE " + p.sha + ". When cw-gate is green, choose Squash and merge.";
+    const grants = [...o.go, ...o.queued].map(i => [i, refusal(i, d)]).filter(([, no]) => no && no.grant);
     return [
+      ...grants.map(([i, no]) => item("grant:" + i.n + no.at, "Task #" + i.n + " cannot start without your permission for files: " + i.title, i.url,
+        ["Files to open in office/grants.json on main: " + ((i.files || []).filter(f => CLOSED.test(f)).join(", ") || "not known, the task's Files line could not be read") + "."])),
       ...o.blocked.map(i => item("blocked:" + i.n + again(i), "Task #" + i.n + " is blocked: " + i.title, i.url, [said(i), "To go on: answer on the task, then take off cw:blocked and add cw:queued. To end it: close the task."])),
       ...o.review.filter(i => asked(i, d, o.now)).map(i => { const p = pull(i, d), open = p && p.open; return item("review:" + i.n + again(i), "Task #" + i.n + " waits for your decision: " + i.title + (p ? " (pull request #" + p.n + ")" : ""), p ? p.url : i.url, [said(i), open ? steps(p) : "Close the task to accept the result, or put cw:queued in place of cw:review to have it done again."]); }),
       ...d.pulls.filter(p => p.open && !p.draft && p.ref.startsWith("office/") && ready(p, d, o.now)).map(p => item("pull:" + p.n + p.sha, "Office pull request #" + p.n + " passed ECHO's check and waits for your decision: " + p.title, p.url, [p.about, steps(p)])),

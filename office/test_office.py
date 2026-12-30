@@ -3072,7 +3072,7 @@ class Dashboard(unittest.TestCase):
 const open=require(process.argv[1]),d=JSON.parse(require('fs').readFileSync(0)),z=m=>new Date(d.now-m*60000).toISOString();
 const by={login:d.cfg.founder};
 const claim=(at,more)=>({sha:String(at),html_url:'https://github.com/lock/'+at,commit:{message:JSON.stringify({state:'held',issue:4,run:'r',agent:'developer',note:'building',claims:[],attempts:{},kicks:{},at,...more})}});
-const task={number:4,title:'t',user:by,state:'open',html_url:'https://github.com/i/4',closed_at:null,labels:[{name:'cw:task'},{name:'cw:active'}]};
+const task={number:4,title:'t',user:by,state:'open',html_url:'https://github.com/i/4',closed_at:null,body:'Depends on: none',labels:[{name:'cw:task'},{name:'cw:active'}]};
 const together=open.together;const hub={lock:()=>[claim(z(5))],issues:[task],pulls:[],comments:[],fail:null};
 const github=(url,now)=>{ if(hub.fail){const f=hub.fail(url,now);if(f)return f;}
   if(url.startsWith('https://raw.'))return{body:d.cfg}; if(url.includes('/commits?'))return{body:hub.lock(now)}; if(url.includes('/issues/comments?'))return{body:hub.comments};
@@ -3176,7 +3176,12 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
     def test_what_the_browser_keeps_is_not_trusted(self):
         j = json.dumps
         now = NOW.timestamp() * 1000
-        for name, kept in [("junk", {"snap": "7", "attempt": "\"x\""}), ("not JSON", {"snap": "{", "attempt": "{"}), ("ahead of the clock", {"snap": j({"at": now + 9e5}), "attempt": j({"at": now + 9e5, "done": True, "until": now + 9e9})}),
+        # a record of attempts that is none: its noted calls cannot be read and count as used up (#227 point 4): no call for an hour
+        for name, kept in [("junk", {"snap": "7", "attempt": "\"x\""}), ("not JSON", {"snap": "{", "attempt": "{"})]:
+            with self.subTest(name):
+                r = self.page("const s=%s,p=open(d.now,github,s);await p.settle();await p.pass(58);const a=api(p).length;await p.pass(5);return [a,p.text('fresh')]" % j({"office." + k: v for k, v in kept.items()}))
+                self.assertEqual(r, [0, "Live"])
+        for name, kept in [("ahead of the clock", {"snap": j({"at": now + 9e5}), "attempt": j({"at": now + 9e5, "done": True, "until": now + 9e9})}),
                            ("a wait that is no time", {"attempt": j({"at": now - 4e5, "done": True, "until": "x"})}), ("no time", {"snap": j({"data": {}}), "attempt": j({"done": True})}), ("broken reading", {"snap": j({"at": now - 1000, "data": {"lock": 5}, "cfg": {}}), "attempt": j({"at": now - 4e5, "done": True})})]:
             with self.subTest(name):
                 r = self.page("const s=%s,p=open(d.now,github,s);await p.settle();return [p.state(),api(p).length]" % j({"office." + k: v for k, v in kept.items()}))
@@ -3210,6 +3215,236 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
         # a store that is full keeps its old content; the page must not read again and again because of that
         r = self.page("""const p=open(d.now,github);await p.settle();p.store.full=1;await p.pass(130);return [busiest(p),p.text('source')]""")
         self.assertEqual(r[0], 52)
+
+    # ---------- #227: an empty hand, silence, and what the browser kept ----------
+    def queue(self, todo, pulls=(), comments=(), lock_=None, **k):
+        m = self.show([lock(at=ago(1))] if lock_ is None else lock_, todo, pulls, comments, **k)
+        return m, (m["office"]["title"], m["office"]["text"], m["brief"]["title"], m["brief"]["why"])
+
+    def queued(self, n, deps="none", **k):
+        return issue(n, "cw:queued", body=body(deps=deps), updated_at=k.pop("updated_at", ago(60)), **k)
+
+    def refused(self, n, codes, m=60):
+        return (n, m, "github-actions[bot]", "CW-REFUSED %s\n\n@x this task is not started: words." % codes)
+
+    def test_about_to_start_is_said_only_of_a_task_that_can_start(self):
+        done = lambda n, *labels, **k: issue(n, *(labels or ["cw:done"]), state="closed", closed_at=ago(90), body=body(files=k.pop("files", "a.py")), **k)
+        merged = lambda n, num=50, **k: (num, "claude/cw-task-%d" % n, {"state": "closed", "merged_at": ago(95), **k})
+        can = [("none", "none", [], []), ("done and merged", "#3", [done(3)], [merged(3)]), ("done, needs no file", "#3", [done(3, files="none")], []), ("merged in review", "#3", [done(3, "cw:review")], [merged(3)])]
+        for name, deps, others, pulls in can:
+            with self.subTest(name):
+                m, said = self.queue([self.queued(1, deps), *others], pulls)
+                self.assertEqual(said[0:3], ("About to start", "Task #1 is next. Recovery starts it at its next check.", "The next assignment is starting"))
+                self.assertEqual(said[3], said[1])  # the objective says it too
+        cannot = [("open", "#3", [issue(3)], [], "waits for #3, which is not finished."), ("in review", "#3", [issue(3, "cw:review")], [], "waits for #3, which waits for you (the founder)."),
+                  ("blocked", "#3", [issue(3, "cw:blocked")], [], "waits for #3, which is blocked."), ("done, not merged", "#3", [done(3)], [(50, "claude/cw-task-3", {"state": "closed"})], "waits for #3, which is not finished."),
+                  ("done, a later pull request unmerged", "#3", [done(3)], [merged(3), (51, "claude/cw-task-3", {"state": "closed"})], "waits for #3, which is not finished."),
+                  ("done, a pull request open", "#3", [done(3)], [merged(3), (49, "claude/cw-task-3", {})], "waits for #3, which is not finished."),
+                  ("merged in review and active", "#3", [done(3, "cw:review", "cw:active")], [merged(3)], "waits for #3, which is not finished."),
+                  ("no such task", "#3", [], [], "waits for #3, which is not finished: it is not a task of the office."), ("no line", None, [], [], "has no single readable `Depends on:` line."),
+                  ("unreadable line", "soon", [], [], "has no single readable `Depends on:` line."), ("two lines", "none\nDepends on: none", [], [], "has no single readable `Depends on:` line.")]
+        for name, deps, others, pulls, why in cannot:
+            with self.subTest(name):
+                task = self.queued(1, deps) if deps else issue(1, "cw:queued", body="**Goal.** No line.", updated_at=ago(60))
+                m, said = self.queue([task, *others], pulls)
+                want = "No queued task can start. Task #1, the first, " + why
+                self.assertEqual(said, ("Queued task waits", want, "The next task waits", want))
+                self.assertNotIn("about to start", json.dumps([m["office"], m["brief"]]).lower())
+        # the order is the dispatcher's: cw:first, then number; the first that can start is named
+        three = [self.queued(1, "#3"), self.queued(5), self.queued(9), issue(3, "cw:blocked")]
+        self.assertIn("Task #5 is next", self.queue(three)[1][1])
+        three[2] = issue(9, "cw:queued", "cw:first", body=body(), updated_at=ago(60))
+        self.assertIn("Task #9 is next", self.queue(three)[1][1])
+        self.assertIn("Task #9, the first, waits for #3", self.queue([self.queued(1, "#3"), issue(9, "cw:queued", "cw:first", body=body(deps="#3")), issue(3, "cw:blocked")])[1][1])
+
+    def test_a_refusal_newer_than_the_task_keeps_it_from_being_about_to_start(self):
+        task = self.queued(1)
+        m, said = self.queue([task], comments=[self.refused(1, "goal")])
+        self.assertEqual(said[1], "No queued task can start. Task #1, the first, was refused at the last check.")
+        self.assertEqual(self.queue([task], comments=[self.refused(1, "goal", 61)])[1][0], "About to start")  # the task changed after it: out of date
+        self.assertEqual(self.queue([task], comments=[(1, 60, O.FOUNDER, "CW-REFUSED goal")])[1][0], "About to start")  # only GitHub's account refuses
+
+    def test_what_was_not_read_is_said_to_be_not_known(self):
+        many = [issue(n, "cw:held") for n in range(100, 200)]
+        self.assertIn("whether that one is finished is not known", self.queue([self.queued(1, "#3"), *many])[1][1])
+        done = issue(3, "cw:done", state="closed", body=body(files="a.py"))
+        pulls = [(n, "office/p%d" % n, {"state": "closed"}) for n in range(200, 250)]
+        self.assertIn("whether that one is finished is not known", self.queue([self.queued(1, "#3"), done], pulls)[1][1])
+        comments = [(900, 30, O.FOUNDER, "hello")] * 100
+        self.assertIn("that is not known, comments that old were not read", self.queue([self.queued(1)], comments=comments)[1][1])
+
+    def test_a_refusal_for_a_missing_permission_needs_your_attention(self):
+        task = issue(1, "cw:queued", title="Board", body=body(files="office/board/page.js, cw/web/app.js, office/test_office.py", stream="office"), updated_at=ago(60))
+        m, _ = self.queue([task], comments=[self.refused(1, "grant dep:3")])
+        a = m["attention"]
+        self.assertEqual((len(a), a[0]["text"], a[0]["more"]), (1, "Task #1 cannot start without your permission for files: Board",
+                                                               ["Files to open in office/grants.json on main: office/board/page.js, office/test_office.py."]))
+        self.assertTrue(a[0]["url"])
+        for name, todo, comments in [("out of date", [task], [self.refused(1, "grant", 90)]), ("started", [{**task, "labels": [{"name": "cw:task"}, {"name": "cw:active"}]}], [self.refused(1, "grant")]),
+                                     ("another reason", [task], [self.refused(1, "goal")])]:
+            with self.subTest(name):
+                self.assertEqual(self.queue(todo, comments=comments)[0]["attention"], [])
+
+    def test_an_empty_queue_says_what_is_held_and_what_waits_for_you(self):
+        todo = [issue(2, "cw:held"), issue(3, "cw:held"), issue(5, "cw:blocked"), issue(6, "cw:review")]
+        m, said = self.queue(todo, comments=[(196, 30, O.FOUNDER, "CW-QA PASS " + SHA)], pulls=[(196, "office/x", {"head": {"ref": "office/x", "sha": SHA}})], lock_=[lock(at=ago(600))])
+        want = "Nothing is queued. 2 tasks are on hold until you release them. Waiting for your decision: task #5, task #6 and office pull request #196."
+        self.assertEqual((said[1], said[3]), (want, want))
+        self.assertEqual(self.queue([], lock_=[lock(at=ago(600))])[1][1], "Nothing is queued. No task is on hold. No decision waits for you.")
+
+    def test_an_open_office_pull_request_follows_at_the_review_limit_too(self):
+        reviews = [issue(n, "cw:review") for n in range(5, 5 + O.LIM["open_reviews"])]
+        pulls = [(196, "office/x", {"head": {"ref": "office/x", "sha": SHA}})]
+        note = "Office pull request #196 is open and not ready, and nobody is recorded at work on it."
+        for title, comments in [("Waiting for you", []), ("Finished work is being merged", [(i["number"], 5, O.FOUNDER, "CW-RESULT review") for i in reviews])]:
+            with self.subTest(title):
+                m, said = self.queue(reviews, pulls, comments, lock_=[lock(at=ago(600))])
+                self.assertEqual((m["office"]["state"], said[0], m["brief"]["n"], m["brief"]["then"]), ("unverified", title, 0, note))
+                self.assertTrue(said[1].startswith("Nothing is queued.") and said[1].endswith(note), said)
+                self.assertTrue(said[3].startswith("Nothing is queued."), said)
+                m, said = self.queue(reviews, comments=comments, lock_=[lock(at=ago(600))])  # no such pull request: as before
+                self.assertEqual((m["office"]["state"], said[1].startswith("Nothing is queued."), m["brief"]["then"]), ("waiting", True, ""))
+
+    def test_an_open_office_pull_request_without_a_record_follows_and_is_not_the_objective(self):
+        m, said = self.queue([], [(196, "office/x", {"head": {"ref": "office/x", "sha": SHA}})], lock_=[lock(at=ago(600))])
+        note = "Office pull request #196 is open and not ready, and nobody is recorded at work on it."
+        self.assertEqual((m["office"]["state"], said[1].endswith(note), m["brief"]["n"], m["brief"]["title"], m["brief"]["then"]), ("unverified", True, 0, "No eligible assignment is queued", note))
+        self.assertTrue(said[3].startswith("Nothing is queued."), said)
+
+    def test_work_recorded_outside_the_queue_is_the_present_objective(self):
+        rec = lambda n, m, who="developer": (n, m, O.FOUNDER, "OFFICE-WORK " + json.dumps({"agent": who, "state": "working", "note": "x"}))
+        pulls = [(196, "office/x", {"title": "Office: a change", "head": {"ref": "office/x", "sha": SHA}})]
+        free = [lock(at=ago(600))]
+        for todo, second in [([self.queued(1, "#3"), issue(3, "cw:blocked")], "No queued task can start. Task #1, the first, waits for #3, which is blocked."), ([self.queued(1)], "Task #1 is next."), ([], "Nothing is queued.")]:
+            with self.subTest(second):
+                m, _ = self.queue(todo, pulls, [rec(196, 5), rec(777, 2, "operations")], lock_=free)
+                b = m["brief"]  # the newest record's piece was not read: the newest one that was is named
+                self.assertEqual((b["n"], b["title"], b["url"]), (196, "A change", "https://github.com/p/196"))
+                self.assertTrue(b["then"].startswith(second), b["then"])
+        m, _ = self.queue([self.queued(1)], comments=[rec(777, 2)], lock_=free)
+        b = m["brief"]
+        self.assertEqual((b["n"], b["title"], b["url"]), (777, "Office work on #777", "https://github.com/c/777"))
+        self.assertEqual([p["url"] for p in b["people"] if p["call"] == "NEO"], ["https://github.com/c/777"])  # the row links to the record
+        m, _ = self.queue([], pulls, [rec(196, 5)], lock_=free)
+        self.assertEqual([p["url"] for p in m["brief"]["people"] if p["call"] == "NEO"], ["https://github.com/p/196"])
+        m, _ = self.queue([self.queued(1)], pulls, [rec(196, 31)], lock_=free)  # older than 30 minutes: not the present objective
+        self.assertEqual((m["brief"]["n"], m["office"]["title"]), (0, "About to start"))
+        m, _ = self.queue([issue(4, "cw:active")], pulls, [rec(196, 5)], lock_=[held(4, 5) | {"agent": "developer", "note": "b"}])
+        self.assertEqual(m["brief"]["n"], 4)  # a held claim comes first
+
+    def test_the_page_draws_the_second_fact(self):
+        r = self.page("""hub.issues=[];hub.pulls=[{number:68,title:'p',user:by,html_url:'https://github.com/p/68',state:'open',draft:false,created_at:z(9),merged_at:null,head:{ref:'office/x',sha:'a'.repeat(40)}}];
+          hub.lock=()=>[claim(z(600),{state:'free',issue:undefined,run:undefined,agent:'project-lead',note:'#4 done'})];const p=open(d.now,github);await p.settle();return p.text('objective')""")
+        self.assertIn("Office pull request #68 is open and not ready", r)
+
+    def test_silence_names_no_cause(self):
+        m = self.show([held(4, 45) | {"agent": "developer", "note": "b"}], [issue(4, "cw:active")])
+        self.assertEqual(m["office"]["text"], "Task #4. Last sign of life 45 min ago.")
+
+    def test_a_single_unknown_stands_on_one_line(self):
+        r = self.page("""const p=open(d.now,()=>'down');await p.settle();return p.ids.parts.kids.map(x=>[x.textContent,x.className])""")
+        self.assertEqual(r, [["Unknown", "rest"]])
+        self.assertRegex((self.ROOT / "board.css").read_text(), r"#parts \.rest \{ display: block;")
+
+    # Point 4. GOOD: a page that has read, and what it kept.
+    GOOD = """const a=open(d.now,github);await a.settle();const snap=()=>JSON.parse(a.store['office.snap']),att=()=>JSON.parse(a.store['office.attempt']),odd={toString:1,valueOf:1};
+      const see=async(kept,hours)=>{const p=open(d.now+60000,github,kept);await p.settle();await p.pass(1);return p};"""
+
+    def test_a_stored_value_that_fails_the_drawing_is_thrown_away(self):
+        for bad in ("const s=snap();s.short=[{call:'NEO',n:4,from:z(9),to:z(8),url:odd}];", "const s=snap();s.data.issues[0].url=odd;", "const s=snap();s.data.issues[0].why=odd;"):
+            with self.subTest(bad):
+                r = self.page(self.GOOD + bad + "const p=await see({'office.snap':JSON.stringify(s),'office.attempt':JSON.stringify(att())});return [p.text('fresh'),p.state(),api(p).length,p.store['office.snap'].includes('toString')]")
+                self.assertEqual(r, ["Live", "working", 5, False])
+
+    def test_a_stored_value_that_fails_the_replay_is_thrown_away(self):
+        r = self.page("""hub.lock=()=>[claim(z(1)),claim(z(2),{agent:'qa-engineer'}),claim(z(5))];""" + self.GOOD + """const s=snap();s.data.lock[2].note='claimed';s.data.lock[2].issue=odd;const p=await see({'office.snap':JSON.stringify(s),'office.attempt':JSON.stringify(att())});
+          p.ids.moment.value='0';p.ids.moment.oninput();await p.pass(1);return [p.state(),p.text('fresh'),p.store['office.snap'].includes('toString'),api(p).length]""")
+        self.assertEqual(r, ["working", "Live", False, 5])
+
+    def test_ghosts_findings_on_226_stop_nothing(self):
+        r = self.page("""hub.lock=()=>[claim(z(1)),claim(z(2),{agent:'qa-engineer'}),claim(z(5))];""" + self.GOOD + """const out=[];
+          for(const k of [1,2]){const s=snap();s.data.lock[k].agent=odd;const p=await see({'office.snap':JSON.stringify(s),'office.attempt':JSON.stringify(att())});await p.pass(90);out.push([p.text('fresh'),api(p).length>0]);}
+          const p=await see({'office.snap':JSON.stringify(snap()),'office.attempt':JSON.stringify(att()),'office.seen':JSON.stringify(odd)});await p.pass(90);out.push([p.text('fresh'),api(p).length>0]);return out""")
+        self.assertEqual(r, [["Live", True]] * 3)
+
+    def test_live_never_stands_without_a_drawn_reading(self):
+        r = self.page(self.GOOD + """const s=snap();s.data.issues[0].url=odd;const p=open(d.now+60000,()=>'down',{'office.snap':JSON.stringify(s),'office.attempt':JSON.stringify(att())});await p.settle();await p.pass(2);return [p.text('fresh'),p.text('parts')]""")
+        self.assertNotEqual(r[0], "Live")
+        self.assertEqual(r[1], "Unknown")
+
+    def test_a_stored_value_that_fails_the_reading_is_thrown_away(self):
+        for bad in ("s.data.lock[0].state=odd;", "s.data.lock[0].run=odd;"):
+            with self.subTest(bad):
+                r = self.page(self.GOOD + "const s=snap();" + bad + "const p=await see({'office.snap':JSON.stringify(s),'office.attempt':JSON.stringify({...att(),at:d.now-7*60000})});await p.pass(8);return [p.text('fresh'),p.store['office.snap'].includes('toString'),busiest(p)]")
+                self.assertEqual(r[:2], ["Live", False])
+                self.assertLessEqual(r[2], 58)
+
+    def test_a_time_or_list_of_another_form_is_thrown_away(self):
+        for bad in ("t.full='x'", "t.full=odd", "t.early=[odd]", "t.early=7", "t.until='x'", "t.sw=null", "s.times.claim='x'", "s.data.comments=[{at:7}]"):
+            with self.subTest(bad):
+                r = self.page(self.GOOD + "const s=snap(),t=att();" + bad + ";const p=await see({'office.snap':JSON.stringify(s),'office.attempt':JSON.stringify(t)});return [p.text('fresh'),api(p).length]")
+                self.assertEqual(r, ["Live", 5])
+        r = self.page(self.GOOD + "const p=await see({'office.snap':'{','office.attempt':JSON.stringify(att())});return [p.text('fresh'),api(p).length]")  # checking it throws
+        self.assertEqual(r, ["Live", 5])
+        for key, bad in (("seen", "'x'"), ("told", "7"), ("told", "[7]")):
+            with self.subTest(key + bad):
+                r = self.page(self.GOOD + "const p=await see({'office.snap':JSON.stringify(snap()),'office.attempt':JSON.stringify(att()),'office.%s':JSON.stringify(%s)});return api(p).length" % (key, bad))
+                self.assertEqual(r, 5)
+
+    def test_the_reading_of_the_earlier_page_is_read_again_at_once(self):
+        """What the page of 7ee6fd1 stored 60 seconds before: no times of its own, no list of past work, no log of calls."""
+        r = self.page("""const s={'office.attempt':JSON.stringify({at:d.now-60000,done:true,until:0}),'office.snap':JSON.stringify({at:d.now-60000,cfg:{limits:d.cfg.limits,founder:d.cfg.founder},data:{lock:[],broken:false,issues:[],pulls:[],work:[],comments:[],runs:[],since:''},misfit:null,sure:false})};
+          const p=open(d.now,github,s);await p.settle();return [p.text('fresh'),api(p).length]""")
+        self.assertEqual(r, ["Live", 5])
+
+    def test_what_is_thrown_away_keeps_the_noted_calls_and_githubs_hold(self):
+        seed = """const s={'office.attempt':JSON.stringify({at:d.now-60000,done:true,full:'x',log:%s,until:%s}),'office.snap':'7'},p=open(d.now,github,s);await p.settle();const a=api(p).length,log=JSON.parse(p.store['office.attempt']).log.length;await p.pass(%d);return [a,log,api(p).length]"""
+        calls = "Array.from({length:%d},(_,i)=>(d.now-60000)+'/other/'+i)"
+        r = self.page(seed % (calls % 58, "0", 58))
+        self.assertEqual(r, [0, 58, 0])  # the calls of the last hour still count
+        self.assertGreater(self.page(seed % (calls % 58, "0", 62))[2], 0)
+        for log, sent in [("'x'", 0), ("7", 0), ("[...%s,7,{}]" % (calls % 56), 0), ("[...%s,7]" % (calls % 50), 5)]:  # what cannot be read counts as used
+            with self.subTest(log):
+                self.assertEqual(self.page(seed % (log, "0", 1))[0], sent)
+        whole = "JSON.stringify({at:d.now-60000,done:true,log:%s})" % (calls % 52)  # a real record, cut off
+        for attempt in ("'{'", "'\"x\"'", "'7'", "'[1]'", "'null'", whole + ".slice(0,-9)"):
+            with self.subTest(attempt):
+                r = self.page("""const s={'office.attempt':%s},p=open(d.now,github,s);await p.settle();await p.pass(58);const a=api(p).length;await p.pass(5);return [a,p.text('fresh')]""" % attempt)
+                self.assertEqual(r, [0, "Live"])
+        for attempt in ("7", "null", "'x'", "[1]"):  # the same in memory, here restored from the history entry
+            with self.subTest("memory " + attempt):
+                r = self.page("""const p=open(d.now,github,{blocked:1,tab:{state:{office:{attempt:%s}}}});await p.seconds(3);await p.pass(58);return api(p).length""" % attempt)
+                self.assertEqual(r, 0)
+        r = self.page(seed % ("[]", "d.now+20*60000", 18))
+        self.assertEqual((r[0], r[2]), (0, 0))  # GitHub's hold stays
+        self.assertGreater(self.page(seed % ("[]", "d.now+20*60000", 25))[2], 0)
+
+    def test_what_is_thrown_away_leaves_memory_and_history_entry_too(self):
+        r = self.page(self.GOOD + """const s=snap();s.data.issues[0].url=odd;const out=[];
+          for(const box of [{blocked:1,tab:{state:{office:{snap:s,attempt:att(),seen:0,told:[]}}}},{room:0,tab:{state:{office:{snap:s,attempt:att()}}}},{tab:{state:{office:{snap:s,attempt:att()}}}}]){
+            const p=open(d.now+60000,()=>'down',box);await p.settle();await p.pass(2);out.push(p.kept().includes('toString'));}
+          return out""")
+        self.assertEqual(r, [False, False, False])
+
+    def test_after_a_discard_one_tab_reads_at_most_once_at_once(self):
+        r = self.page(self.GOOD + """const s=snap();s.data.issues[0].url=odd;const out=[];
+          for(const box of [{'office.snap':JSON.stringify(s),'office.attempt':JSON.stringify({...att(),log:[]}),locks:{}},{'office.snap':JSON.stringify(s),'office.attempt':JSON.stringify({...att(),log:[]})}]){
+            const two=[open(d.now+60000,github,box),open(d.now+60000,github,box)];for(const p of two)await p.settle();await together(two,2);const reloaded=open(two[0].now(),github,box);await reloaded.settle();out.push([...two,reloaded].map(p=>api(p).length));}
+          return out""")
+        self.assertEqual(r, [[5, 0, 0]] * 2)
+        # a value that fails every drawing, fresh from GitHub each time: one reading at once, then the usual schedule
+        r = self.page("""hub.issues=[{...task,html_url:{toString:1,valueOf:1}}];const p=open(d.now,github);await p.settle();await p.pass(5);const five=api(p).length;await p.pass(60);return [five,busiest(p),p.text('fresh')]""")
+        self.assertEqual(r[0], 10)
+        self.assertLessEqual(r[1], 58)
+        self.assertNotEqual(r[2], "Live")
+
+    def test_a_failed_call_to_github_discards_nothing(self):
+        r = self.page(self.GOOD + """const s=snap();s.data.issues[0].title='kept';const keep=JSON.stringify(s);const out=[];
+          for(const answer of ['down',{status:500},{status:403,headers:{'x-ratelimit-remaining':'0'}},{text:1},{body:{}}]){
+            const p=open(d.now+7*60000,(u)=>u.startsWith('https://raw.')?github(u,0):answer,{'office.snap':keep,'office.attempt':JSON.stringify(att())});await p.settle();await p.pass(2);out.push([p.store['office.snap']===keep,p.text('parts').includes('NEO')]);}
+          const bad=snap();bad.data.lock[0].state=odd;const p=open(d.now+7*60000,()=>'down',{'office.snap':JSON.stringify(bad),'office.attempt':JSON.stringify(att())});await p.settle();out.push(p.store['office.snap']===JSON.stringify(bad));
+          const u=snap();u.data.issues[0].url=odd;const q=open(d.now+7*60000,()=>'down',{'office.snap':JSON.stringify(u),'office.attempt':JSON.stringify(att())});await q.settle();out.push(q.store['office.snap']===undefined);return out""")
+        self.assertEqual(r, [[True, True]] * 5 + [True, True])  # a value that fails the drawing is thrown away all the same
 
     def test_records_of_others_never_reach_the_page(self):
         r = self.page("""const who={login:'stranger'},t='STRANGE';hub.issues.push({...task,number:66,title:t,user:who},{...task,number:67,title:t,user:null});
@@ -3419,7 +3654,7 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
         b = self.show([lock(at=ago(600))], direct, pull(), [(20, 45, me, rec("developer", "working", "x"))])["brief"]
         self.assertEqual([(p["call"], p["state"]) for p in b["people"]], [("NEO", "unverified")])
         b = self.show([lock(at=ago(600))], direct, pull())["brief"]
-        self.assertEqual((b["n"], b["people"], "ACE" in b["free"]), (7, [], True))  # a pull request nobody is on gives ACE no part
+        self.assertEqual((b["n"], b["people"], "ACE" in b["free"]), (0, [], True))  # a pull request nobody is on gives ACE no part, and is not the objective (#227 point 2)
 
     def test_work_history(self):
         me = O.FOUNDER
@@ -4034,11 +4269,11 @@ class Proof(unittest.TestCase):
         self.assertEqual(r, "")
 
     # Cause D of #215, "the other cases of a finding's kind": every part of what the browser keeps, altered, not only the parts that a finding named.
-    # Known on main, not repaired here (page.js is closed to #222): GHOST's F4 to F6 on 6cb2fda, issues[].url and why, and attempt.full (found by this test).
-    KNOWN = {"snap data.lock.0.state", "snap data.lock.0.run", "snap data.issues.0.url", "snap data.issues.0.why", "snap short.0.url", "attempt early", "attempt early.0", "attempt full"}
+    # Nothing is known to stop the page (#227 point 4).
+    KNOWN = set()
 
     def test_no_other_stored_value_stops_the_page(self):
-        r = self.page("""hub.pulls=[{number:68,title:'p',user:by,html_url:'https://github.com/p/68',state:'open',draft:false,created_at:z(9),merged_at:null,head:{ref:'claude/cw-task-4',sha:'a'.repeat(40)}}];
+        code = """hub.pulls=[{number:68,title:'p',user:by,html_url:'https://github.com/p/68',state:'open',draft:false,created_at:z(9),merged_at:null,head:{ref:'claude/cw-task-4',sha:'a'.repeat(40)}}];
           hub.comments=['CW-QA PASS '+'a'.repeat(40),'OFFICE-WORK {"agent":"operations","state":"working","note":"n"}'].map(body=>({user:by,created_at:z(3),updated_at:z(3),html_url:'https://github.com/c/1',issue_url:'https://api.github.com/x/issues/4',body}));
           const list=[claim(z(1),{state:'free',issue:undefined,run:undefined,note:'#4 review',agent:'project-lead'}),claim(z(2),{agent:'qa-engineer'}),claim(z(5))];
           hub.lock=()=>[claim(z(8))];const a=open(d.now-240000,github);await a.settle();hub.lock=()=>list;await a.pass(4);
@@ -4047,12 +4282,16 @@ class Proof(unittest.TestCase):
           const paths=(x,pre)=>x&&typeof x==='object'?Object.keys(x).filter(k=>!Array.isArray(x)||k==='0').flatMap(k=>[pre.concat(k),...paths(x[k],pre.concat(k))]):[];
           const odd={toString:1,valueOf:1},bad=new Set();let n=0;
           for(const key of ['snap','attempt'])for(const path of paths(good[key],[]))for(const v of [null,7,'x',[null],{},odd,[odd]]){
-            const x=JSON.parse(JSON.stringify(good));let o=x[key];for(const k of path.slice(0,-1))o=o[k];o[path.at(-1)]=v;n++;threw=0;
-            try{const p=open(a.now()+60000,github,{'office.snap':JSON.stringify(x.snap),'office.attempt':JSON.stringify(x.attempt)});await p.settle();await p.pass(8);await new Promise(setImmediate);
+            if(n++%4!==PART)continue;const x=JSON.parse(JSON.stringify(good));let o=x[key];for(const k of path.slice(0,-1))o=o[k];o[path.at(-1)]=v;threw=0;
+            const unread=key==='attempt'&&path.join('.')==='log'&&v!==null&&!Array.isArray(v);  // calls that cannot be read count as used up (#227 point 4): no call for an hour
+            try{const p=open(a.now()+60000,github,{'office.snap':JSON.stringify(x.snap),'office.attempt':JSON.stringify(x.attempt)});await p.settle();await p.pass(8);if(unread){if(api(p).length)bad.add('called while used up');await p.pass(55);}await new Promise(setImmediate);
               if(threw||p.text('fresh')!=='Live')bad.add(key+' '+path.join('.'))}catch(e){bad.add(key+' '+path.join('.'))}}
-          return [n,good.snap.short.length,good.snap.data.work.length,[...bad].sort()]""")
-        self.assertTrue(r[0] > 300 and r[1] and r[2], r[:3])  # there is something in each list to alter
-        self.assertEqual(sorted(set(r[3]) - self.KNOWN), [])
+          return [n,good.snap.short.length,good.snap.data.work.length,[...bad]]"""
+        with concurrent.futures.ThreadPoolExecutor(4) as pool:  # every fourth value in each: the plan job has four minutes
+            parts = list(pool.map(lambda k: self.page(code.replace("PART", str(k))), range(4)))
+        for r in parts:
+            self.assertTrue(r[0] > 300 and r[1] and r[2], r[:3])  # there is something in each list to alter
+        self.assertEqual(sorted({x for r in parts for x in r[3]} - self.KNOWN), [])
 
 
 class Runner(unittest.TestCase):
