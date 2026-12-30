@@ -13,6 +13,17 @@ async function make(get, now) {
   return { made: new Date(now).toISOString(), entries: Board.history(Board.slim({ lock, issues, pulls, comments, runs: [] }, cfg)) };
 }
 
+// The page's first load stays small however long the history is: ledger.json takes the newest entries up to CAP bytes, the older file the rest.
+// grants: office/grants.json as checked out from main; unread, it is left out, and the page asks for the permission as before.
+const CAP = 14000, bytes = x => Buffer.byteLength(JSON.stringify(x));
+function split({ made, entries }, grants) {
+  const first = { made, grants, more: entries.length, entries: [] };
+  if (bytes(first) > CAP) delete first.grants;
+  for (let size = bytes(first), k = 0; k < entries.length && (size += bytes(entries[k]) + 1) <= CAP; k++) first.entries.push(entries[k]);
+  first.more -= first.entries.length;
+  return { "ledger.json": first, "ledger-older.json": { entries: entries.slice(first.entries.length) } };
+}
+
 module.exports = make;
 if (require.main === module) (async () => {
   const get = async address => {
@@ -21,6 +32,8 @@ if (require.main === module) (async () => {
     return r.json();
   };
   const ledger = await make(get, Date.now());
-  fs.writeFileSync(path.join(__dirname, "board", "ledger.json"), JSON.stringify(ledger));
+  let grants;
+  try { grants = JSON.parse(fs.readFileSync(path.join(__dirname, "grants.json"), "utf8")); } catch { console.log("grants.json not read"); }
+  for (const [file, x] of Object.entries(split(ledger, grants))) fs.writeFileSync(path.join(__dirname, "board", file), JSON.stringify(x));
   console.log(ledger.entries.length + " entries");
 })().catch(e => { console.error(e.message); process.exit(1); });

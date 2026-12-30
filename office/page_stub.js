@@ -38,7 +38,8 @@ module.exports = function open(start, github, kept = {}) {
     document: { title: "", body, visibilityState: "visible", get activeElement() { return active || body; }, getElementById: i => { if (!ids[i]) throw new Error("no element " + i); return ids[i]; }, createElement: t => new Node(t), createElementNS: (_, t) => new Node(t),
       querySelectorAll: q => q.startsWith("main ") || q.includes("details") ? Object.values(ids).flatMap(n => (q.includes("details") ? ["details"] : ["a", "button", "summary"]).flatMap(k => n.all(k))) : q.split(", ").flatMap(x => { const [id, tag] = x.slice(1).split(" "); return ids[id].all(tag); }), addEventListener: (k, f) => { listeners[k] = f; } },
     fetch: async (url, options = {}) => {
-      if (url === "ledger.json") return { ok: !!kept.ledger, status: kept.ledger ? 200 : 404, headers: { get: () => null }, json: async () => JSON.parse(JSON.stringify(kept.ledger)) };  // beside the page: no call to GitHub
+      const file = { "ledger.json": "ledger", "ledger-older.json": "older" }[url], there = kept[file];  // beside the page: no call to GitHub
+      if (file) return { ok: !!there, status: there ? 200 : 404, headers: { get: () => null }, json: async () => JSON.parse(JSON.stringify(there)) };
       calls.push({ at: now, url, method: options.method || "GET", headers: Object.keys(options.headers || {}), credentials: options.credentials, ends: options.signal instanceof AbortSignal });
       const a = github(url, now);
       if (a.slow) {  // a.slow: the answer takes so many milliseconds of page time; `pass` and `seconds` move it on

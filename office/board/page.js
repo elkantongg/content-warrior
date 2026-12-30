@@ -41,7 +41,7 @@ const store = {
     return (k in memory && !(kept && memory[k] && Number.isFinite(kept.at) && Number.isFinite(memory[k].at) && kept.at > memory[k].at) ? memory[k] : kept) ?? d;
   },
   set(k, v) { try { localStorage.setItem("office." + k, JSON.stringify(v)); if (k in memory) { delete memory[k]; if (CARRY.includes(k)) keepsake(); } } catch { memory[k] = v; carry(k); } } };
-let present = null, shown = 0, drawn = 0, picked = null, older = null, seen = store.get("seen", 0), scene = null, back = null, returning = false, said = "", soon = 0, busy = false, calls = 0;
+let present = null, shown = 0, drawn = 0, picked = null, older = null, grants = null, more = 0, wanted = false, rest = [], lost = false, followed = "", seen = store.get("seen", 0), scene = null, back = null, returning = false, said = "", soon = 0, busy = false, calls = 0;
 
 const past = (x, now) => x && Number.isFinite(x.at) && x.at <= now ? x : null;
 const when_ = (t, now) => Number.isFinite(t) && t <= now ? t : 0;
@@ -134,7 +134,22 @@ async function get(url) {
   try { return { until, body: await r.json() }; } catch { throw new Error("GitHub's answer could not be understood"); }
 }
 
-async function ledger() { try { older = Board.ledger((await get("ledger.json")).body); } catch { } if (known().snap) show(); }
+// Every tab reads it after each reading, its own or another tab's. The older entries are read only when asked for, and then with each new ledger.
+let answered = false;  // until the ledger answered, nothing is announced: a permission may be on main already
+async function ledger() {
+  try {
+    const b = (await get("ledger.json")).body, first = Board.ledger(b);
+    const g = Board.given(b);
+    if (g && !(grants && Date.parse(grants.made) > Date.parse(g.made))) grants = g;  // the newest read counts
+    more = b.more > 0 ? b.more : 0; older = [...first, ...rest];
+    if (wanted) {
+      try { const x = Board.ledger((await get("ledger-older.json")).body); if (x.length) rest = x; lost = x.length < more; } catch { lost = true; }
+      older = [...first, ...rest];
+    }
+  } catch { }
+  answered = true;
+  if (known().snap) show();
+}
 
 const who = x => x ? [x.state, x.issue, x.agent].join(" ") : "", claimed = x => x ? [x.state, x.run, x.issue].join(" ") : "";
 // Do the kept values alone break a reading?
@@ -196,7 +211,6 @@ async function read() {
     if (e.unusable) { discard(until); setTimeout(tick, 100); } else note({ at, done: true, trouble: { ...kept, [full ? "full" : claim ? "claim" : "switch"]: e.message }, until: Math.max(until, e.until || 0), early });
   }
   show();
-  ledger();
 }
 
 async function alone() {
@@ -237,8 +251,10 @@ function draw() {
   const { now, snap, attempt, next, until, trouble: failed } = known(), clock = t => HOURS.format(new Date(t)), focus = held();
   const trouble = failed || (until > now && next > now ? (log().length >= CAP ? "The page's own limit of " + CAP + " calls an hour is reached" : "GitHub's hourly limit for this connection is reached") : "");
   const readAt = snap && Math.min(snap.times.claim, snap.times.full);
-  const m = snap ? Board.model(snap.data, snap.cfg, now, readAt, snap.sure, failed, older || []) : null;
+  const m = snap ? Board.model(snap.data, snap.cfg, now, readAt, snap.sure, failed, older || [], grants) : null;
   drawn = now; shown = m ? snap.at : 0; present = m && { m, at: snap.at };
+  const reading = (snap && snap.at) + " " + (attempt && attempt.at);
+  if (reading !== followed) { followed = reading; ledger(); }
   const state = m ? m.office.title : trouble ? "Nothing can be shown: " + trouble + "." : "";
   if (state !== said) $("say").textContent = said = state;
   const odd = m && ["Unreadable record", "No record", "Wrong date", "Contradictory record"].includes(m.office.title);
@@ -264,17 +280,17 @@ function draw() {
   person(m);
   place(m, snap);
   briefing(m.brief, m.team);
-  $("ledger").textContent = older ? "" : "Older entries could not be read; only recent ones are shown.";
+  fill("ledger", older ? lost ? "Older entries could not be read. " : null : "Older entries could not be read; only recent ones are shown.", more && (lost || !rest.length) ? el("button", { id: "older", onclick: () => { wanted = true; ledger(); } }, "Show " + more + " older " + (more === 1 ? "entry" : "entries")) : null);
   fill("short", ...(snap.short.length ? [el("p", { className: "quiet" }, "Past: began and ended between two readings"), el("ul", {}, ...snap.short.map(x => el("li", {}, x.call + " on ", link(x.url, "#" + x.n), ", ", when(x.from, true), " to ", when(x.to, true))))] : []));
   past_work(m.history, failed);
   $("plan").replaceChildren(...(m.roadmap.length ? m.roadmap.map(g => el("section", {}, el("h3", {}, g.what), el("ul", {}, ...g.tasks.map(i => el("li", {}, link(i.url, i.title), i.about ? el("p", { className: "quiet" }, i.about) : null))))) : [el("p", {}, "Nothing is planned on GitHub.")]));
   for (const x of document.querySelectorAll("#history details")) if (open.includes(x.id)) x.open = true;
   if (focus && document.activeElement === document.body) { const e = held.find(focus); if (e) e.focus(); }
-  tell([...m.attention, ...m.resumed]);
+  if (answered) tell([...m.attention, ...m.resumed]);
   fresh();
 }
 
-const REDRAWN = ["attention", "person", "tags", "objective", "parts", "latest", "short", "spans", "history", "plan"];
+const REDRAWN = ["attention", "person", "tags", "objective", "parts", "latest", "short", "spans", "ledger", "history", "plan"];
 const controls = id => [...document.querySelectorAll("#" + id + " a, #" + id + " button, #" + id + " summary")], sign = e => e.id || e.href || e.value;
 function held() {
   const on = document.activeElement;
@@ -409,7 +425,7 @@ $("places").append(...[["At the desk, screen on", "Working, testing or reviewing
   ["At your desk", "Needs your decision. The papers on it are the things that wait."], ["Under the clock", "The office's share of runs is used up for now."], ["In the lounge", "Available: no record in the last day."], ["Drawn in outline", "Nobody can say: the record is old or could not be read."],
   ["Walking across", "Passed the work to a colleague. Seen once per record, or in a replay."], ["Board on the wall", "Tasks queued, running, waiting for you and blocked."]].flatMap(([k, v]) => fact(k, v)));
 $("words-mean").append(...Object.entries(Board.STATES).flatMap(([k, v]) => [el("dt", {}, el("i", { className: "dot " + k }), Board.word(k)), el("dd", {}, v)]));
-chosen(); alerts(); show(); ledger();
+chosen(); alerts(); show();
 if (refused && line) { line.postMessage({ ask: true }); setTimeout(tick, 500 + Math.floor(Math.random() * 1000)); } else tick();
 setInterval(tick, 15000 + Math.floor(Math.random() * 5000));
 document.addEventListener("keydown", e => { if (e.key === "Escape" && picked) close(); });
