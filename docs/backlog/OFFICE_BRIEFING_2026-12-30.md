@@ -5,6 +5,16 @@ Kept by ACE. Night of 29 to 30 December. Times are Singapore time. Authoritative
 ## In short
 The office is not ready for acceptance. ECHO's count over 43 criteria: 21 pass, 8 fail, 14 unverified (`office_night_2026-12-30/matrix.md`). The page repair (#229) is built and passed ECHO. GHOST failed it on one low point, the page's size; the founder decides.
 
+**State at 09:20:** unchanged since 04:34. The queue has been empty since 03:58, when #227 was handed in: 5 h 22 min without queue work, because every further task waits for a decision of the founder ([notice](https://github.com/elkantongg/content-warrior/issues/227)). Runs used: 7 of 16 in 24 hours, 37 of 66 in the week.
+
+**Founder's steps, in order**
+1. [#229](https://github.com/elkantongg/content-warrior/pull/229): approve and merge with the size finding left open (ACE's recommendation), or send #227 back for the trim first.
+2. Approve the text of the next small repair (in the ACE conversation).
+3. Merge its permission, then its result.
+4. The checks at the end of this page, about 35 minutes.
+
+ACE starts the second drill by itself after step 1.
+
 ## Pull requests
 | Change | State | Exact commit | Verdicts and tests |
 |---|---|---|---|
