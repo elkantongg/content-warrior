@@ -336,9 +336,18 @@ def length(m):
     return "%d h %d min" % divmod(m, 60)
 
 
-def causes(idle, start, queued, full=False):
+def refused_for(codes):
+    """What a start was refused for, in fixed words, from the codes of CW-REFUSED (vet). Never any text of a task."""
+    kinds = ["a missing file permission" if c.startswith("grant") else "a dependency that is not met" if c.split(":")[0] in ("dep", "gone", "circle", "unready", "chain")
+             else "a task text that does not pass the rules" for c in codes if c != "unread"]
+    some = list(dict.fromkeys(kinds))
+    return " and ".join(filter(None, [", ".join(some[:-1]), some[-1]])) if some else ""
+
+
+def causes(idle, start, queued, full=False, refused=""):
     """What a pause was made of, from the records only: idle holds the free states of the claim, newest first; queued is when GitHub last saw the task
-    queued; full: GitHub's account wrote during the pause that too many reviews were open. The allowance itself cannot be read, so a start that nobody answered names it as possible, not as fact."""
+    queued; full: GitHub's account wrote during the pause that too many reviews were open; refused: of refused_for, for what GitHub's account refused
+    the task since its last assignment. The allowance itself cannot be read, so a start that nobody answered names it as possible, not as fact."""
     end, out = idle[-1]["at"], []
     calls = [s["at"] for s, older in zip(idle, idle[1:] + [{}]) if s.get("kicks") and s["kicks"] != older.get("kicks")]  # a record that only repeats them is no call
     ready = max(end, min(queued, start)) if queued else None
@@ -348,7 +357,7 @@ def causes(idle, start, queued, full=False):
         out.append("%s without a task in the queue" % length(span(end, ready)))
     if ready and span(ready, called or start) >= 5:
         why = spent(idle[-1], dt.datetime.fromisoformat(ready))
-        out.append("%s queued but not started: %s" % (length(span(ready, called or start)), "the office's share of runs was used" if why else "too many reviews were open" if full else "a late check"))
+        out.append("%s queued but not started: %s" % (length(span(ready, called or start)), "it had been refused for " + refused if refused else "the office's share of runs was used" if why else "too many reviews were open" if full else "a late check"))
     if called and span(called, start) >= 5:
         out.append("%s until a cloud run answered %d call%s: allowance used up or a late start" % (length(span(called, start)), len(calls), "" if len(calls) == 1 else "s"))
     return "; ".join(out)
@@ -367,7 +376,7 @@ def standstill(state, issues, now):
         return "reviews", "%d queued, but %s. Decide one of them and it goes on" % (queued, hold(state, issues, now))
 
 
-def resumed(history, queued=None, full=False):
+def resumed(history, queued=None, full=False, refused=""):
     """(why, since when) if the run that now holds the claim ended a pause or a stall, else None. history: states of the claim, newest first."""
     if not history or history[0]["state"] != "held":
         return None
@@ -380,7 +389,7 @@ def resumed(history, queued=None, full=False):
     if any(s.get("note", "").startswith("restart ") for s in idle):
         return "after recovery", start
     gap = minutes(dt.datetime.fromisoformat(start), idle[-1]["at"])
-    parts = causes(idle, start, queued, full)
+    parts = causes(idle, start, queued, full, refused)
     return ("after a pause of %s%s" % (length(gap), " (%s)" % parts if parts else ""), start) if gap >= PAUSE_MIN else None
 
 
@@ -1208,11 +1217,15 @@ def notify(only=None):
         tip, s = read_lock()
         again = None
         if s["state"] == "held" and s["issue"] == i["number"]:
-            put = [e["created_at"].replace("Z", "+00:00") for e in api("issues/%d/events?per_page=100" % i["number"], pages=True) if e["event"] == "labeled" and e["label"]["name"] == "cw:queued"]
+            events = [(e["label"]["name"], e["created_at"].replace("Z", "+00:00")) for e in api("issues/%d/events?per_page=100" % i["number"], pages=True) if e["event"] == "labeled"]
+            put = [at for name, at in events if name == "cw:queued"]
             past = lock_history(tip)
             k = next((k for k, x in enumerate(past) if x["state"] == "held" and x["run"] != past[0]["run"]), None)
             full = bool(k) and past[k - 1]["state"] == "free" and by_bot(past[k]["issue"], "CW-IDLE reviews", past[k - 1]["at"])
-            again = resumed(past, put[-1] if put else None, full)
+            worked = [stamp(at) for name, at in events if name == "cw:active"]  # the last is this assignment's own
+            no = [c for c in api("issues/%d/comments?per_page=100" % i["number"], pages=True) if c["user"]["login"] == "github-actions[bot]" and c["body"].startswith("CW-REFUSED ")
+                  and (len(worked) < 2 or stamp(c["created_at"]) > worked[-2])]
+            again = resumed(past, put[-1] if put else None, full, refused_for([x for c in no for x in c["body"].split("\n")[0].split()[1:]]))
         if again and not any(c["user"]["login"] == "github-actions[bot]" and c["body"].startswith("CW-RESUME") and minutes(dt.datetime.fromisoformat(c["created_at"].replace("Z", "+00:00")), again[1]) >= 0
                              for c in api("issues/%d/comments?per_page=100" % i["number"], pages=True)):
             comment(i["number"], "CW-RESUME @%s the office works again, %s. It took up this task." % (FOUNDER, again[0]))

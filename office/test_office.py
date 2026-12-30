@@ -1019,6 +1019,35 @@ class Commands(unittest.TestCase):
                                  ["CW-RESUME @%s the office works again, after a pause of 1 h 40 min (0 h 10 min without a task in the queue; 1 h 30 min queued but not started: %s). It took up this task." % (O.FOUNDER, words)])
                 O.run("git", "push", "-q", "origin", ":refs/heads/" + O.C["lock_branch"])
 
+    def test_a_refused_start_is_named_as_the_cause(self):
+        """#221, 29 December: refused at 09:22:15 for a missing permission and taken up at 10:26:44. The notice said "a late check"."""
+        t = lambda x: "2026-12-29T%s+00:00" % x
+        history = [held(221, 0) | {"at": t("10:26:44"), "run": "new"}, lock(at=t("02:10:44"), note="#218 done"), held(218, 0) | {"at": t("02:00:00"), "run": "old"}]
+        said_ = lambda refused: O.resumed(history, t("09:21:50"), refused=refused)[0]
+        self.assertIn("(7 h 11 min without a task in the queue; 1 h 4 min queued but not started: it had been refused for a missing file permission)", said_(O.refused_for(["grant"])))
+        self.assertIn("1 h 4 min queued but not started: a late check", said_(""))
+        self.assertEqual(O.refused_for(["dep:7", "depends:missing", "goal", "grant", "grants", "unread"]), "a dependency that is not met, a task text that does not pass the rules and a missing file permission")
+        self.assertEqual([O.refused_for([c]) for c in ("circle:4", "depends:form", "never:x/y")], ["a dependency that is not met"] + ["a task text that does not pass the rules"] * 2)
+
+    def test_the_notice_after_a_pause_names_a_recorded_refusal(self):
+        """Only GitHub's own refusal, posted since the task's last assignment, counts; none of its text is repeated."""
+        bot = "github-actions[bot]"
+        for who, minutes_, words in [(bot, 90, "it had been refused for a missing file permission"), ("stranger", 90, "a late check"), (bot, 200, "a late check")]:
+            with self.subTest((who, minutes_)):
+                self.world(issue(1, "cw:go"))
+                self.now = NOW
+                self.finish(self.do("claim")[1]["run"])
+                self.later(minutes=100)
+                self.hub.issues[2] = {"state": "open", **issue(2, "cw:go")}
+                at = lambda m: (self.now - dt.timedelta(minutes=m)).isoformat().replace("+00:00", "Z")
+                self.hub.comments[2] = [{"user": {"login": who}, "body": "CW-REFUSED grant\n\n@x this task is not started: SECRET.", "created_at": at(minutes_ - 1)}]
+                self.hub.events = {2: [{"event": "labeled", "label": {"name": n}, "created_at": at(m)} for n, m in (("cw:active", 150), ("cw:queued", 90))]}
+                self.do("claim")
+                self.do("notify", 2, GITHUB_ACTIONS="true")
+                self.assertEqual([c["body"] for c in self.hub.comments[2] if c["body"].startswith("CW-RESUME")],
+                                 ["CW-RESUME @%s the office works again, after a pause of 1 h 40 min (0 h 10 min without a task in the queue; 1 h 30 min queued but not started: %s). It took up this task." % (O.FOUNDER, words)])
+                O.run("git", "push", "-q", "origin", ":refs/heads/" + O.C["lock_branch"])
+
     def test_notices_come_from_github_once_and_only_when_due(self):
         bot = "github-actions[bot]"
         put = lambda n, who, body: self.hub.comments.setdefault(n, []).append({"user": {"login": who}, "body": body, "created_at": self.now.isoformat()})
@@ -2961,6 +2990,30 @@ class Dashboard(unittest.TestCase):
         self.assertEqual(self.show([neo(-1)], [a])["office"]["state"], "working")  # two clocks may differ a little
         self.assertEqual(self.show([good, "broken", lock()], [a])["office"]["state"], "working")  # an old unreadable entry changes nothing
 
+    def test_a_finished_record_beside_a_run_does_not_end_its_holders_work(self):
+        """29 December, 18:33 UTC: NEO closed a record on #227, begun before the claim, after NEO's claim record, and was shown waiting for ACE."""
+        work = lambda n, began: (n, 1, O.FOUNDER, "OFFICE-WORK " + json.dumps({"agent": "developer", "state": "done", "note": "w"}), {"created_at": ago(began).replace("+00:00", "Z")})
+        named = issue(4, "cw:active") | {"body": "**Lead:** NEO"}
+        for idle, n, began, want in [(2, 4, 13, "working"), (2, 196, 13, "working"), (2, 196, 3, "working"), (40, 4, 60, "unverified"), (60, 4, 90, "stalled")]:
+            with self.subTest((idle, n, began)):
+                claim = held(4, idle) | {"agent": "developer", "note": "planning", "assigned": {"4": {"since": ago(idle + 1), "runs": ["r"]}}}
+                m = self.show([claim], [named], comments=[work(n, max(began, idle + 2) if n == 4 else began)])
+                self.assertEqual(self.states(m)["NEO"], want)
+        claim = held(4, 9) | {"agent": "developer", "note": "planning"}  # ACE closed a record on other work after the claim: still waiting for the holder
+        for n, want in [(None, "waiting"), (199, "waiting")]:
+            m = self.show([claim], [named], comments=[] if n is None else [(n, 1, O.FOUNDER, "OFFICE-WORK " + json.dumps({"agent": "project-lead", "state": "done", "note": "w"}), {"created_at": ago(2).replace("+00:00", "Z")})])
+            ace = next(a for a in m["team"] if a["call"] == "ACE")
+            self.assertEqual((ace["state"], ace["why"]), (want, "Waiting for NEO"), n)
+
+    def test_a_record_that_closes_the_delivered_work_keeps_it_delivered(self):
+        """29 December, 18:20 UTC, #228: the verdicts of GHOST and ECHO, then their "done" records a moment later. GHOST was shown available."""
+        work = lambda n, m, who: (n, m, O.FOUNDER, "OFFICE-WORK " + json.dumps({"agent": who, "state": "done", "note": "w"}))
+        said = [(228, 9, O.FOUNDER, "GHOST PASS " + SHA), (228, 8, O.FOUNDER, "CW-QA PASS " + SHA)]
+        m = self.show([lock()], comments=said + [work(228, 7, "security-cost-auditor"), work(228, 6, "qa-engineer")])
+        self.assertEqual([self.states(m)[x] for x in ("GHOST", "ECHO")], ["completed", "completed"])
+        m = self.show([lock()], comments=said + [work(196, 7, "security-cost-auditor")])  # other work closed since: not the present state
+        self.assertEqual(self.states(m)["GHOST"], "available")
+
     def test_what_the_office_waits_for(self):
         full = {"claims": [ago(9)] * O.LIM["runs"][0][1]}
         q, go, rev = issue(1, "cw:queued"), issue(1, "cw:go"), [issue(n, "cw:review") for n in range(5, 5 + O.LIM["open_reviews"])]
@@ -3261,8 +3314,73 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
         task = self.queued(1)
         m, said = self.queue([task], comments=[self.refused(1, "goal")])
         self.assertEqual(said[1], "No queued task can start. Task #1, the first, was refused at the last check.")
-        self.assertEqual(self.queue([task], comments=[self.refused(1, "goal", 61)])[1][0], "About to start")  # the task changed after it: out of date
+        self.assertEqual(self.queue([task], comments=[self.refused(1, "goal", 61)])[1][0], "Queued task waits")  # #230, point 5: a later change does not end it
         self.assertEqual(self.queue([task], comments=[(1, 60, O.FOUNDER, "CW-REFUSED goal")])[1][0], "About to start")  # only GitHub's account refuses
+
+    def test_a_refusal_stays_until_the_task_starts_or_a_newer_one_replaces_it(self):
+        """#230, 30 December: refused at 10:19:18, a comment at 10:21:02, and shown as next from 11:45 although the permission was missing."""
+        task = issue(230, "cw:queued", body=body(files="office/control.py", stream="office"), updated_at=ago(84))
+        no, note = self.refused(230, "grant", 86), (230, 84, O.FOUNDER, "ACE, for the run of #230: a trial exists, see https://github.com/p/230")
+        m, said = self.queue([task], comments=[no, note])
+        self.assertEqual((said[0], len(m["attention"])), ("Queued task waits", 1))
+        m, said = self.queue([task], comments=[no, note, self.refused(230, "goal", 50)])  # the newer one replaces it
+        self.assertEqual((said[0], m["attention"]), ("Queued task waits", []))
+        ran = held(230, 40) | {"agent": "developer"}
+        for name, lock_, more in [("a claim record", [lock(at=ago(1)), ran], []), ("the assignment", [lock(at=ago(1), assigned={"230": {"since": ago(40), "runs": ["r"]}})], []),
+                                  ("a result", None, [(230, 30, O.FOUNDER, "CW-RESULT blocked")])]:
+            with self.subTest(name):
+                m, said = self.queue([task], comments=[no, *more], lock_=lock_)
+                self.assertEqual((said[0], m["attention"]), ("About to start", []))
+        self.assertEqual(self.queue([task], comments=[no], lock_=[lock(at=ago(1)), held(230, 90) | {"agent": "developer"}])[1][0], "Queued task waits")  # a start before the refusal
+
+    def test_a_refusal_does_not_come_back_once_a_record_proves_a_start(self):
+        """#230: refused, granted, started, blocked by recovery, queued again, the claim records of the run no longer read. The refusal was shown anew."""
+        task = issue(230, "cw:queued", body=body(files="office/control.py", stream="office"), updated_at=ago(5))
+        no, bot = self.refused(230, "grant", 600), "github-actions[bot]"
+        said_ = lambda who, words, m=300: (230, m, who, words)
+        blocked = "@x this task is blocked: two attempts ended without a result. It will not be retried. Remove `cw:blocked` and add `cw:queued` to try again."
+        free = lambda note, m=300: lock(at=ago(m), note=note)
+        pull = lambda m: (50, "claude/cw-task-230", {"created_at": ago(m).replace("+00:00", "Z")})
+        look = lambda comments=(), lock_=None, pulls=(): self.queue([task], pulls, [no, *comments], lock_ or [free("#9 done", 1)])
+        started = [("blocked by recovery", {"comments": [said_(bot, blocked)]}), ("started again", {"comments": [said_(bot, "@x recovery: silent. The task was started again.")]}),
+                   ("taken up", {"comments": [said_(bot, "CW-RESUME @x the office works again")]}), ("told", {"comments": [said_(bot, "CW-NOTICE @x this task is blocked.")]}),
+                   ("finished", {"comments": [said_(bot, "CW-DONE @x this task is finished.")]}), ("merged", {"comments": [said_(bot, "CW-MERGED #50 as abc")]}),
+                   ("a pull request", {"pulls": [pull(300)]})] + [(note, {"lock_": [free("#9 done", 1), free(note), free("start #230: x", 400)]})
+                   for note in ("block #230: silent", "restart #230: silent", "refused #230: grant", "free #230: closed", "#230 blocked")]
+        for name, k in started:
+            with self.subTest(name):
+                m, said = look(**k)
+                self.assertEqual((said[0], m["attention"]), ("About to start", []))
+        not_started = [("nothing", {}), ("a kick", {"comments": [said_(bot, "@x recovery: silent. No cloud run answered 3 calls.")]}),
+                       ("not GitHub's account", {"comments": [said_(O.FOUNDER, blocked)]}), ("before the refusal", {"comments": [said_(bot, blocked, 700)], "pulls": [pull(700)]}),
+                       ("another task's end", {"lock_": [free("block #23: silent"), free("#2300 done", 400)]}),
+                       ("an old note written anew", {"lock_": [free("#230 blocked", 1), free("#230 blocked", 700)]})]
+        for name, k in not_started:
+            with self.subTest(name):
+                m, said = look(**k)
+                self.assertEqual((said[0], len(m["attention"])), ("Queued task waits", 1))
+
+    def test_a_finished_record_ends_only_its_own_work(self):
+        """30 December, 11:51 UTC: ECHO was shown available. Its record "reviewing" on #199 was open; it had passed #233 and closed that record."""
+        work = lambda n, m, state: (n, m, O.FOUNDER, "OFFICE-WORK " + json.dumps({"agent": "qa-engineer", "state": state, "note": "observation"}), {"created_at": ago(93).replace("+00:00", "Z")})
+        open_, shut = work(199, 11, "reviewing"), work(233, 4, "done")
+        echo = lambda comments, lock_=None: next(a for a in self.show(lock_ or [lock(at=ago(60))], comments=comments)["team"] if a["call"] == "ECHO")
+        a = echo([open_, shut])
+        self.assertEqual((a["state"], a["n"]), ("reviewing", 199))
+        self.assertEqual(echo([open_, shut, (233, 4, O.FOUNDER, "CW-QA PASS " + SHA)])["state"], "completed")  # the 60 minutes after a delivery stay
+        self.assertEqual(echo([work(199, 3, "reviewing"), shut, (233, 4, O.FOUNDER, "CW-QA PASS " + SHA)])["n"], 199)  # renewed since: it decides again
+        self.assertEqual(echo([work(199, 40, "reviewing"), shut])["state"], "available")  # not fresh
+        self.assertEqual(echo([open_, work(199, 4, "done")])["state"], "available")  # its own work, ended
+        # beside a run too, and a closed record that is left out brings no older one back
+        claim = held(233, 2) | {"agent": "qa-engineer", "note": "checking"}
+        a = echo([work(9, 11, "working"), work(9, 4, "done")], [claim])
+        self.assertEqual((a["state"], a["n"], a["also"]), ("working", 233, []))
+
+    def test_the_page_and_its_ledger_leave_room(self):
+        """#230, point 4. The published ledger.json had 21,529 bytes on 30 December; a ledger.json beside the page counts when it is larger."""
+        ledger = self.ROOT / "ledger.json"
+        page = sum((self.ROOT / f).stat().st_size for f in ("page.js", "index.html", "model.js", "scene.js", "board.css"))
+        self.assertLessEqual(page + max(21_529, ledger.stat().st_size if ledger.exists() else 0), 150_000 - 6_000)
 
     def test_what_was_not_read_is_said_to_be_not_known(self):
         many = [issue(n, "cw:held") for n in range(100, 200)]
@@ -3280,7 +3398,8 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
         self.assertEqual((len(a), a[0]["text"], a[0]["more"]), (1, "Task #1 cannot start without your permission for files: Board",
                                                                ["Files to open in office/grants.json on main: office/board/page.js, office/test_office.py."]))
         self.assertTrue(a[0]["url"])
-        for name, todo, comments in [("out of date", [task], [self.refused(1, "grant", 90)]), ("started", [{**task, "labels": [{"name": "cw:task"}, {"name": "cw:active"}]}], [self.refused(1, "grant")]),
+        self.assertEqual(len(self.queue([task], comments=[self.refused(1, "grant", 90)])[0]["attention"]), 1)  # #230, point 5: a later change does not end it
+        for name, todo, comments in [("started", [{**task, "labels": [{"name": "cw:task"}, {"name": "cw:active"}]}], [self.refused(1, "grant")]),
                                      ("another reason", [task], [self.refused(1, "goal")])]:
             with self.subTest(name):
                 self.assertEqual(self.queue(todo, comments=comments)[0]["attention"], [])
