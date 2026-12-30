@@ -1,9 +1,11 @@
 {
-  "227": [
+  "230": [
     "office/board/model.js",
     "office/board/page.js",
-    "office/board/board.css",
-    "office/page_stub.js",
+    "office/control.py",
     "office/test_office.py"
+  ],
+  "232": [
+    "docs/office/ACCEPTANCE.md"
   ]
 }
