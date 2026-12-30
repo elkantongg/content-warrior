@@ -1,0 +1,897 @@
+diff --git a/office/board/model.js b/office/board/model.js
+index 8c621e4..038b2fd 100644
+--- a/office/board/model.js
++++ b/office/board/model.js
+@@ -17,13 +17,13 @@ const Board = (() => {
+     quota: "The office has used its own share of runs. The plan's real allowance cannot be read here.",
+     unverified: "Current activity cannot be verified: silent for over 30 minutes, records not read in the last 7 minutes, or not enough of them.",
+     stalled: "Silent for so long that recovery will restart or block the task."};
+-  const WORDS = { quota: "quota-limited", unverified: "unknown" }, word = s => WORDS[s] || s;  // one word for each state, in the room, the panel, the briefing and the legend
++  const WORDS = { quota: "quota-limited", unverified: "unknown" }, word = s => WORDS[s] || s;  // one word per state everywhere
+   const DUTY = {
+     "project-lead": "Takes up each task, briefs the others, checks what they deliver and hands over the result. The only one who gives out work.", "developer": "Writes one task's change with its tests and opens the pull request.",
+     "qa-engineer": "Checks each change independently against criteria fixed beforehand. Never repairs, only passes or fails.", "systems-architect": "Rules on architecture, scale and the order in which parts fit together, when a task depends on it.",
+     "ui-ux-designer": "Owns the look and interaction of this office and checks how usable the product's pages are.", "product-strategist": "Keeps the work in line with your vision and requirements, and says what comes first.",
+     "security-cost-auditor": "Watches security, exposure, spending and use of resources.", "operations": "Watches queue, runs, recovery and notices, and reports the facts."};
+-  const DOING = ["working", "testing", "reviewing", "waiting", "blocked", "done"], LAST = 60;  // what `control.py work` may record; how long a finished piece is shown as completed
++  const DOING = ["working", "testing", "reviewing", "waiting", "blocked", "done"], LAST = 60;
+   const FRESH = 30, RECENT = 24 * 60, OLD_PAGE = 7, SKEW = 2, LONGEST = 4000, BOT = "github-actions[bot]";
+   const CHECKERS = ["qa-engineer", "security-cost-auditor"], LEAD = "project-lead", STAGES = { testing: "testing", checking: "reviewing" };
+   const name = k => (TEAM.find(t => t[0] === k) || [])[1] || "Unknown agent";
+@@ -33,7 +33,7 @@ const Board = (() => {
+   const ago = (now, t) => { const m = mins(now, t); return !Number.isFinite(m) ? "at an unknown time" : m < -SKEW ? "dated in the future" : span(m) + " ago"; };
+   const line = (s, n = 180) => { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "…" : s; };
+ 
+-  // One state of the claim, or null when it does not have the shape that office/control.py writes.
++  // One claim state, or null if not as office/control.py writes it.
+   function record(c) {
+     try {
+       const s = JSON.parse(c.commit.message), list = x => x === undefined || (Array.isArray(x) && x.every(parsed));
+@@ -43,7 +43,7 @@ const Board = (() => {
+     } catch { return null; }
+   }
+ 
+-  // Work outside the queue: a comment that office/control.py `work` wrote and renews. Its time is GitHub's, not the writer's. Only the first line counts: a cloud session adds a footer. Anything of another shape is left out.
++  // A record of office/control.py `work` (first line only; GitHub's time), else null.
+   function work(c) {
+     try {
+       const w = JSON.parse(c.body.split("\n")[0].slice("OFFICE-WORK ".length));
+@@ -51,10 +51,9 @@ const Board = (() => {
+     } catch { return null; }
+   }
+ 
+-  // What a task or pull request is about and what it is for, in the words of its own text. Only the founder's account writes these.
+   const part = (body, words) => { const m = new RegExp("^(?:\\*\\*(?:" + words + ")\\.?\\*\\*[ .:]*|(?:" + words + "): +)(\\S.*)$", "m").exec(String(body || "").replace(/\r/g, "")); return m ? plain(m[1]) : ""; };
+   const plain = s => line(String(s).replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[`*]/g, ""), 260);
+-  // Who a task's text names: its Lead line, and those in front of "pass the exact commit".
++  // The Lead, and who must pass the exact commit.
+   const call = w => (TEAM.find(t => t[1] === w) || [])[0];
+   function named(body) {
+     const b = String(body || "").replace(/\r/g, ""), lead = /^(?:\*\*Lead:?\*\*|Lead:) *([A-Z]+)/m.exec(b), pass = /([^.\n]*)\bpass(?:es)? the exact commit/.exec(b);
+@@ -62,7 +61,7 @@ const Board = (() => {
+   }
+   const opening = body => plain(String(body || "").split(/\r?\n/).find(x => x.length > 30 && /^[A-Za-z*`]/.test(x) && !/^(Objective: #|Stream: |Files: |Details: )/.test(x)) || "");
+ 
+-  // A task's dependency line and Files line, read as office/control.py reads them. null: not one readable line.
++  // Dependency and Files lines, as office/control.py reads them. null: unreadable.
+   function begins(text) {
+     text = text.normalize("NFKC").toLowerCase();
+     const k = /^(?:\[[x ]\]|[^\p{L}])*/u.exec(text)[0].length, key = (text.slice(0, k).split("[x]").join("").split("[ ]").join("") + text.slice(k)).replace(/[^a-z0-9#]+/g, "").replace(/^\d+/, "");
+@@ -78,9 +77,9 @@ const Board = (() => {
+     const all = String(body || "").replace(/\r\n/g, "\n").match(/^Files: .+$/gm) || [], some = all.length === 1 ? all[0].slice(7).split(",").map(x => x.replace(/^[ `]+|[ `]+$/g, "")) : null;
+     return some && some.length === 1 && some[0] === "none" ? [] : some;
+   }
+-  const CLOSED = /(^|\/)(\.github|\.claude|office|docs\/archive|docs\/office)\/|(^|\/)(CLAUDE|AGENTS)\.md$/;  // the files that only the founder's permission opens
++  const CLOSED = /(^|\/)(\.github|\.claude|office|docs\/archive|docs\/office)\/|(^|\/)(CLAUDE|AGENTS)\.md$/;  // opened only with the founder's permission
+ 
+-  // Only what the page needs (it is also kept in the browser), and only from accounts that count: the founder's account (agents write through it) and GitHub's own.
++  // Only what the page needs (also stored), from the founder's account and GitHub's.
+   function slim(raw, cfg) {
+     const mine = x => x.user && x.user.login === cfg.founder;
+     const lock = raw.lock.map(record);
+@@ -90,14 +89,14 @@ const Board = (() => {
+         .filter(i => i.labels.includes("cw:task")),
+       pulls: raw.pulls.filter(p => mine(p) && /^(claude\/cw-task-|office\/)/.test(p.head.ref)).map(p => ({ n: p.number, title: p.title, url: p.html_url, ref: p.head.ref, base: (p.base && p.base.ref) || "main", open: p.state === "open", draft: p.draft, at: p.created_at, merged: p.merged_at, sha: p.head.sha || "", about: opening(p.body), why: part(p.body, "For|Why|Goal"), goal: +(/^Objective: #(\d+)\s*$/m.exec(String(p.body || "").replace(/\r/g, "")) || [0, 0])[1] })),
+       work: raw.comments.filter(c => mine(c) && c.body.startsWith("OFFICE-WORK ")).map(work).filter(Boolean),
+-      more: { issues: raw.issues.length >= 100, pulls: raw.pulls.length >= 50 },  // the list was full: what is not in it was not read
+-      since: raw.comments.length < 100 ? "" : raw.comments[raw.comments.length - 1].updated_at,  // the list is ordered by last change: what changed before this was not read
++      more: { issues: raw.issues.length >= 100, pulls: raw.pulls.length >= 50 },
++      since: raw.comments.length < 100 ? "" : raw.comments[raw.comments.length - 1].updated_at,
+       comments: raw.comments.filter(c => mine(c) || (c.user && c.user.login === BOT)).filter(c => /^(CW-[A-Z]+|GHOST (PASS|FAIL))\b/.test(c.body) || (c.user.login === BOT && /^@\S+ (recovery|this task is blocked)/.test(c.body)))
+         .map(c => ({ at: c.created_at, url: c.html_url, n: +c.issue_url.split("/").pop(), bot: c.user.login === BOT, edited: !!c.updated_at && c.updated_at !== c.created_at, body: line(c.body, 400) })),
+       runs: raw.runs.map(r => ({ event: r.event, conclusion: r.conclusion, at: r.updated_at }))};
+   }
+ 
+-  // The last record of each person on each task or pull request outside the queue. A closed one is over, whatever the record says; one that nobody renewed for a day was abandoned.
++  // Each person's last record per item outside the queue. Closed: done. Over a day old: dropped.
+   function direct(d, now) {
+     const last = {};
+     for (const w of [...(d.work || [])].sort((a, b) => Date.parse(a.at) - Date.parse(b.at))) last[w.agent + w.n] = w;
+@@ -106,14 +105,13 @@ const Board = (() => {
+   }
+   const fresh = (w, now) => w.state !== "done" && mins(now, w.at) < FRESH && mins(now, w.at) >= -SKEW;
+ 
+-  // Is this the founder's turn? A pull request: ECHO passed its present commit, never failed it, and nobody is recorded at work on it.
++  // The founder's turn: ECHO passed the present commit, never failed it, nobody at work.
+   function ready(p, d, now) {
+     const said = d.comments.filter(c => !c.bot && !c.edited && c.n === p.n && /^CW-QA (PASS|FAIL)\b/.test(c.body)).sort((a, b) => Date.parse(b.at) - Date.parse(a.at))[0];
+-    const failed = d.comments.some(c => { const f = /^CW-QA FAIL ([0-9a-f]{10,40})\b/.exec(c.body); return !c.bot && c.n === p.n && f && p.sha.startsWith(f[1]); });  // the gate refuses such a commit too
++    const failed = d.comments.some(c => { const f = /^CW-QA FAIL ([0-9a-f]{10,40})\b/.exec(c.body); return !c.bot && c.n === p.n && f && p.sha.startsWith(f[1]); });
+     const own = /^CW-QA PASS ([0-9a-f]{10,40})\b/.exec(said ? said.body : "");
+     return !!own && !failed && !!p.sha && p.sha.startsWith(own[1]) && !direct(d, now).some(w => w.n === p.n && fresh(w, now));
+   }
+-  // A task in review: GitHub's account asked the founder, or an hour went by, or its result is older than what was read. Before that the gate may still merge it.
+   function asked(i, d, now) {
+     const own = d.comments.filter(c => c.n === i.n), result = own.filter(c => !c.bot && /^CW-RESULT review\b/.test(c.body)).sort((a, b) => Date.parse(b.at) - Date.parse(a.at))[0];
+     return !result || mins(now, result.at) >= LAST || own.some(c => c.bot && /^CW-NOTICE\b/.test(c.body) && Date.parse(c.at) >= Date.parse(result.at));
+@@ -123,12 +121,12 @@ const Board = (() => {
+   const order = (a, b) => b.labels.includes("cw:first") - a.labels.includes("cw:first") || a.n - b.n;
+ 
+   const several = list => list.length < 2 ? list.join("") : list.slice(0, -1).join(", ") + " and " + list[list.length - 1];
+-  // A refusal of GitHub's account that is still the newest thing on the task: any later change of the task puts it out of date. GitHub gives both times to the second.
++  // GitHub's refusal, if nothing newer changed the task (times to the second).
+   function refusal(i, d) {
+     const c = d.comments.filter(c => c.bot && c.n === i.n && /^CW-REFUSED /.test(c.body)).sort((a, b) => Date.parse(b.at) - Date.parse(a.at))[0];
+     return c && !(Date.parse(i.updated) - Date.parse(c.at) > 2000) ? { ...c, grant: c.body.split("@")[0].split(" ").includes("grant") } : null;
+   }
+-  // Why task #n is not finished, as office/control.py `waits_for` reads it, or "" when it is. Who merged is not read.
++  // Why #n is unfinished (control.py `waits_for`, merger not read), or "".
+   function unfinished(n, d) {
+     const i = d.issues.find(i => i.n === n), unknown = "waits for #" + n + ", and whether that one is finished is not known: not all of its records were read.";
+     if (!i) return d.more && d.more.issues ? unknown : "waits for #" + n + ", which is not finished: it is not a task of the office.";
+@@ -140,7 +138,7 @@ const Board = (() => {
+     }
+     return "waits for #" + n + ", which " + (has(i, "cw:blocked") ? "is blocked." : has(i, "cw:review") || has(i, "cw:held") ? "waits for you (the founder)." : "is not finished.");
+   }
+-  // Why a queued task cannot start, or "" when nothing that was read stands against it.
++  // Why a queued task cannot start, or "".
+   function holdback(i, d) {
+     const no = refusal(i, d);
+     if (no) return "was refused at the last check" + (no.grant ? ": it needs your permission for files." : ".");
+@@ -179,7 +177,6 @@ const Board = (() => {
+         : say("waiting", "Starting", "Task #" + go[0].n + " waits for a cloud run to take it up.");
+     }
+     const asks = review.filter(i => asked(i, d, now)), yours = asks.length;
+-    // What an empty queue says: how many tasks are on hold and which decisions wait for the founder.
+     const nothing = () => {
+       const held = of("cw:held").length, waits = [...blocked, ...asks].map(i => "task #" + i.n).concat(d.pulls.filter(p => p.open && !p.draft && p.ref.startsWith("office/") && ready(p, d, now)).map(p => "office pull request #" + p.n));
+       return "Nothing is queued. " + (held ? held + (held === 1 ? " task is" : " tasks are") + " on hold until you release " + (held === 1 ? "it" : "them") + ". " : "No task is on hold. ")
+@@ -196,19 +193,18 @@ const Board = (() => {
+     return say("idle", "Idle", nothing() + (review.length > yours ? " " + (review.length - yours) + " finished task(s) are with the merge gate." : ""));
+   }
+ 
+-  // What goes on beside the queue. Only where the queue itself says nothing is under way; a sign of work without a fresh record is unknown, not idle.
++  // Beside the queue, only if it is idle or blocked. No fresh record: unknown, not idle.
+   const EMPTY = ["Idle", "Blocked"], QUEUE = [...EMPTY, "About to start", "Queued task waits"];
+-  // An open office pull request that nobody is recorded on: beside an empty queue it follows as second fact, and the state is unknown.
+   const lone = (d, now, open) => d.pulls.find(p => p.open && p.ref.startsWith("office/") && !ready(p, d, now) && !open.some(w => w.n === p.n));
+   const noted = p => p ? "Office pull request #" + p.n + " is open and not ready, and nobody is recorded at work on it." : "";
+   function beside(o, d) {
+-    if (o.empty) {  // the review limit with nothing queued: the title stays, so that the room still shows who waits for the founder
++    if (o.empty) {
+       const note = noted(lone(d, o.now, direct(d, o.now).filter(w => w.state !== "done")));
+       return note ? { ...o, queue: { state: o.state, title: o.title, text: o.text }, state: "unverified", text: o.text + " " + note, note } : o;
+     }
+     if (!QUEUE.includes(o.title)) return o;
+     const empty = EMPTY.includes(o.title);
+-    o = { ...o, queue: { state: o.state, title: o.title, text: o.text } };  // ACE answers for the queue, not for what others do beside it
++    o = { ...o, queue: { state: o.state, title: o.title, text: o.text } };
+     const open = direct(d, o.now).filter(w => w.state !== "done"), now = open.filter(w => fresh(w, o.now)), busy = now.filter(w => !["waiting", "blocked"].includes(w.state));
+     const say = w => name(w.agent) + " " + w.state + " on #" + w.n;
+     if (busy.length) return { ...o, state: "working", title: "Office work", text: "Outside the queue: " + busy.map(say).join(", ") + "." };
+@@ -220,27 +216,27 @@ const Board = (() => {
+     return o;
+   }
+ 
+-  // What does not fit together in one reading, or null. Labels and claim change seconds apart, so only the same misfit in two readings in a row is reported (`sure`).
++  // A claim and label misfit, or null. Reported only if two readings show it (`sure`).
+   function misfit(d) {
+     const s = d.lock[0], on = s && d.issues.find(i => s.state === "held" ? i.n === s.issue : has(i, "cw:active"));
+     if (!on || d.broken || (s.state === "held" && has(on, "cw:active"))) return null;
+     return [s.state, s.run || s.at, on.n, on.open, ...on.labels].join(" ");
+   }
+ 
+-  // The one rule for what an employee does (#221, point 3). Room, panel and briefing take nothing else. First match wins.
+-  // c: what the records say, made once for all eight by facts().
++  // The one status rule (#221, point 3). First match wins.
++  // c: made once by facts().
+   function facts(d, cfg, now, readAt, sure, trouble, partial) {
+     const s = d.lock[0] || {}, held = s.state === "held", at = t => Date.parse(t);
+     const task = n => { const p = d.pulls.find(p => p.n === n && p.ref.startsWith("claude/cw-task-")); return p ? +p.ref.slice(15) || n : n; };
+     const since = n => { const a = (s.assigned || {})[n]; return a && parsed(a.since) ? a.since : ""; };
+     const claimed = (s.claims || []).slice(-1)[0] || "";
+-    // Where the present assignment of a task began: its record in the claim, else the claim; after a restart the latest claim.
++    // Start of the present assignment (after a restart: latest claim).
+     const start = n => !held || s.issue !== n ? since(n) : (s.attempts || {})[n] > 1 ? claimed : since(n) || claimed;
+     const after = (a, b) => !b || at(a) >= at(b);
+     const shut = n => d.pulls.some(p => p.n === n && !p.open) || d.issues.some(i => i.n === n && !i.open);
+     const records = [
+       ...d.lock.filter(r => r.state === "held").map(r => ({ agent: r.agent, n: r.issue, tn: r.issue, at: r.at, url: r.url, note: line(r.note), state: STAGES[r.stage] || "working", queue: true, past: !(held && r.issue === s.issue && r.run === s.run) })),
+-      ...(d.work || []).map(w => ({ ...w, tn: task(w.n), state: shut(w.n) ? "done" : w.state, past: !after(w.at, start(task(w.n))) }))].sort((a, b) => at(b.at) - at(a.at));
++      ...(d.work || []).map(w => ({ ...w, tn: task(w.n), state: shut(w.n) ? "done" : w.state, past: !after(w.at, start(task(w.n))), begun: after(w.since, start(task(w.n))) }))].sort((a, b) => at(b.at) - at(a.at));
+     const made = [], add = (by, n, when, url, more) => { if (TEAM.some(t => t[0] === by) && parsed(when) && after(when, since(n))) made.push({ by, n, tn: n, at: when, url, ...more }); };
+     for (const c of d.comments.filter(c => !c.bot)) {
+       const report = /^CW-REPORT ([A-Z]+)\b/.exec(c.body), verdict = /^(CW-QA|GHOST) (PASS|FAIL) ([0-9a-f]{10,40})\b/.exec(c.body);
+@@ -248,7 +244,7 @@ const Board = (() => {
+       if (verdict) add(verdict[1] === "GHOST" ? "security-cost-auditor" : "qa-engineer", task(c.n), c.at, c.url, { verdict: true, fail: verdict[2] === "FAIL", sha: verdict[3] });
+     }
+     for (const r of d.lock) if (r.completion && Number.isInteger(r.completion.task)) add(r.completion.by, r.completion.task, r.at, r.completion.link);
+-    for (const p of d.pulls) {  // the Lead's: the task's pull request, merged or named by the completion record; open alone it proves nothing
++    for (const p of d.pulls) {
+       if (!p.ref.startsWith("claude/cw-task-") || !(p.merged || d.lock.some(r => r.completion && r.completion.link === p.url))) continue;
+       const i = d.issues.find(i => i.n === +p.ref.slice(15));
+       if (i && i.lead) add(i.lead, i.n, p.merged || p.at, p.url);
+@@ -265,12 +261,14 @@ const Board = (() => {
+ 
+   function status(key, c) {
+     const { d, cfg, s, held, records, made, age, ahead } = c, at = t => Date.parse(t), later = (a, b) => !b || at(a) > at(b.at);
+-    const last = records.find(r => r.agent === key), own = records.find(r => r.agent === key && !r.past);
++    const holds = held && s.agent === key;  // a holder is at work
++    const closed = r => holds && !r.queue && r.state === "done" && !(r.tn === s.issue && r.begun);  // other or earlier work, closed
++    const theirs = records.filter(r => r.agent === key && !closed(r)), last = theirs[0], own = theirs.find(r => !r.past);
+     const issue = n => d.issues.find(i => i.n === n), say = (state, why, more = {}) => ({ state, why, next: "", n: 0, at: "", url: "", planned: false, ...more });
+     const from = r => r ? { n: r.n, at: r.at, url: r.url } : {};
+     const names = i => !!i && (i.lead === key || (i.checkers || []).includes(key)), part = held && names(issue(s.issue));
+-    const counting = made.filter(m => m.by === key && !(part && m.tn !== s.issue)), mine = counting[0];  // on a task that names them, a delivery elsewhere is past work
+-    // a. nothing can be said
++    const counting = made.filter(m => m.by === key && !(part && m.tn !== s.issue)), mine = counting[0];
++    // a. unknown
+     if (c.bad) return say("unverified", c.bad, from(last));
+     if (last && ahead(last.at)) return say("unverified", "own record is dated in the future", from(last));
+     if (mine && ahead(mine.at)) return say("unverified", "own delivery is dated in the future", from(mine));
+@@ -278,7 +276,7 @@ const Board = (() => {
+     if (key === LEAD && held && s.agent !== key && !recovering && !(own && at(own.at) > at(s.at)) && !(mine && at(mine.at) > at(s.at))) return say("waiting", "Waiting for " + name(s.agent), { n: s.issue, at: s.at, url: s.url });
+     // b. delivered
+     const makes = (who, n) => { const i = issue(n); return i && i.lead ? who === i.lead : !CHECKERS.includes(who) && who !== LEAD; };
+-    if (mine && later(mine.at, last) && age(mine.at) < LAST && !(mine.fail && records.some(r => r.tn === mine.tn && makes(r.agent, mine.tn) && at(r.at) > at(mine.at))))
++    if (mine && (later(mine.at, last) || (last.state === "done" && last.tn === mine.tn)) && age(mine.at) < LAST && !(mine.fail && records.some(r => r.tn === mine.tn && makes(r.agent, mine.tn) && at(r.at) > at(mine.at))))
+       return say("completed", "delivered", from(mine));
+     const verdict = counting.find(m => m.verdict);
+     if (verdict && verdict.fail) {
+@@ -286,10 +284,10 @@ const Board = (() => {
+       if (maker && !(last && at(last.at) > at(maker.at))) return say("waiting", "Waiting for " + name(maker.agent), { next: "check the repair", ...from(maker) });
+     }
+     const fresh = own && own.state !== "done" && age(own.at) < FRESH;
+-    // c. only the Lead of a blocked task; ACE where none is named
++    // c. blocked: Lead
+     const block = d.issues.find(i => i.open && i.labels.includes("cw:blocked") && (i.lead || LEAD) === key);
+     if (block && !(fresh && own.tn !== block.n)) return say("blocked", "waits for a decision", { next: "you (the founder) decide", n: block.n, url: block.url });
+-    // d. a fresh record of their own
++    // d. own record
+     if (fresh && !(recovering && own.note === "claimed")) {
+       const check = !CHECKERS.includes(key) && key !== LEAD && records.find(r => !r.past && r.tn === own.tn && CHECKERS.includes(r.agent) && !["done", "waiting", "blocked"].includes(r.state) && at(r.at) > at(own.at));
+       return check ? say("waiting", "Waiting for " + name(check.agent), from(own)) : say(own.state, own.note, from(own));
+@@ -299,13 +297,13 @@ const Board = (() => {
+     // f. silent
+     if (held && s.agent === key && age(s.at) >= cfg.limits.stale_min) return say("stalled", "no sign of life", { next: "recovery restarts it once, then blocks it", n: s.issue, at: s.at, url: s.url });
+     if (own && own.state !== "done" && age(own.at) >= FRESH && age(own.at) <= cfg.limits.stale_min) return say("unverified", "the last record is over " + FRESH + " minutes old", from(own));
+-    // the office's own limit of runs: no employee is named by it, so ACE answers for it
++    // run limit: ACE answers for it
+     const labelled = l => d.issues.filter(i => i.open && i.labels.includes(l));
+     if (key === LEAD && !held && (labelled("cw:go").length || labelled("cw:queued").length)) {
+       const full = cfg.limits.runs.map(([h, n]) => [h, n, (s.claims || []).filter(t => age(t) < h * 60).sort()]).filter(([, n, x]) => x.length >= n).map(([h, n, x]) => [at(x[x.length - n]) + h * 3600000, h, n]).sort((a, b) => b[0] - a[0])[0];
+       if (full) return say("quota", "the office's limit of " + full[2] + " runs in " + full[1] + " hours is used", { next: "next start from " + new Date(full[0]).toLocaleString("en-GB", { timeZone: "Asia/Singapore", dateStyle: "medium", timeStyle: "short" }) + " Singapore time" });
+     }
+-    // g. a part that the task's text plans
++    // g. planned
+     const todo = ["cw:active", "cw:go", "cw:review"].flatMap(labelled).filter(names).sort((a, b) => (held && b.n === s.issue) - (held && a.n === s.issue));
+     for (const i of todo) {
+       const p = d.pulls.find(p => p.ref === "claude/cw-task-" + i.n && (p.open || p.merged)), leads = i.lead === key, review = i.labels.includes("cw:review");
+@@ -313,7 +311,7 @@ const Board = (() => {
+       const whom = held && s.issue === i.n && s.agent !== key ? name(s.agent) : !leads ? name(i.lead || LEAD) : review ? "you (the founder)" : key === LEAD ? "a run to start" : name(LEAD);
+       return say("waiting", "Waiting for " + whom, { next: leads ? (review ? "your decision" : "build") : "check the pull request", n: i.n, url: i.url, planned: true });
+     }
+-    // h, i. nothing recorded
++    // h, i. none
+     const ended = last && (last.state === "done" || last.past) && !made.some(m => m.by === key && m.tn === last.tn) ? "; ended without proof" : "";
+     const more = ended ? from(last) : {};
+     if (c.partial) return say("unverified", "only the claim's records are known for that moment" + ended, more);
+@@ -325,8 +323,7 @@ const Board = (() => {
+     const { d } = c;
+     return TEAM.map(([key, who, role]) => {
+       const x = status(key, c), records = c.records.filter(r => r.agent === key), last = records[0], proof = c.made.find(m => m.by === key);
+-      const at = proof && (!last || Date.parse(proof.at) > Date.parse(last.at)) ? proof : last;  // last working time: a record or a delivery, whichever is newer
+-      // Further work of their own that a fresh record shows, beside what the rule named.
++      const at = proof && (!last || Date.parse(proof.at) > Date.parse(last.at)) ? proof : last;
+       const also = c.bad ? [] : records.filter((r, k) => !r.queue && !r.past && r.state !== "done" && r.n !== x.n && c.age(r.at) < FRESH && c.age(r.at) >= -SKEW && records.findIndex(o => o.n === r.n) === k)
+         .map(r => ({ n: r.n, state: r.state, why: r.note, at: r.at, url: r.url }));
+       const shown = records.find(r => r.n === x.n && !r.queue), doing = !x.n ? "No assignment" : (d.issues.some(i => i.n === x.n) ? "Task #" : "Office work on #") + x.n;
+@@ -337,8 +334,7 @@ const Board = (() => {
+ 
+   const pull = (i, d) => { const all = d.pulls.filter(p => p.ref === "claude/cw-task-" + i.n); return all.find(p => p.merged) || all[0] || null; };
+ 
+-  // What was accomplished: tasks that ended with a merge or as done, and merged office changes that belong to no task. A closed task without either was given up and is no accomplishment.
+-  // older: entries of the ledger, which was made from all records by the same code; the reading knows only the newest. Who took part is said only by records.
++  // older: the ledger, same code. Only records say who.
+   function history(d, older = []) {
+     const out = {}, who = (n, pulls) => {
+       const on = x => x === n || pulls.some(p => p.n === x), seen = new Set([...d.lock.filter(s => s.issue === n).map(s => s.agent), ...(d.work || []).filter(w => on(w.n)).map(w => w.agent)]);
+@@ -355,10 +351,9 @@ const Board = (() => {
+     return Object.values(out).filter(e => parsed(e.at)).sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+   }
+ 
+-  // The ledger is a file beside the page. What does not have its shape is left out.
+   const ledger = x => (x && Array.isArray(x.entries) ? x.entries : []).filter(e => e && Number.isInteger(e.n) && typeof e.what === "string" && typeof e.why === "string" && parsed(e.at) && Array.isArray(e.who) && e.who.every(w => TEAM.some(t => t[1] === w)) && Array.isArray(e.pulls) && e.pulls.every(p => p && Number.isInteger(p.n) && typeof p.sha === "string"));
+ 
+-  // The history by day, week or month, always in Singapore time (UTC+8, no summer time). A week begins on Monday.
++  // Singapore time (UTC+8); weeks begin Monday.
+   const SGT = 8 * 3600000, DAY = 86400000, SPANS = ["day", "week", "month"];
+   function periods(entries, span) {
+     const out = [], date = (n, o) => new Date(n * DAY).toLocaleDateString("en-GB", { timeZone: "UTC", ...o }), full = { day: "numeric", month: "long", year: "numeric" };
+@@ -370,13 +365,12 @@ const Board = (() => {
+     return out;
+   }
+ 
+-  // What the whole office is doing, and why nothing is done when that is so. Read from the same people as the room.
++  // What the office does, or why nothing.
+   const CAUSE = { "Quota-limited": "The office's share of runs is used", "Start not taken up": "The plan's allowance is probably used up", "Stalled": "Recovery is under way", "Interrupted": "Recovery is under way", "Waiting for you": "Awaiting your decision", "Blocked": "Awaiting your decision",
+     "Queued task waits": "The next task waits", "Starting": "The next assignment is starting", "About to start": "The next assignment is starting", "Between two tasks": "One assignment ends, the next begins", "Finished work is being merged": "Waiting for finished work to be merged", "Switched off": "The office is switched off" };
+   function brief(d, o, people, wants, past) {
+     const s = d.lock[0], find = n => { const p = d.pulls.find(p => p.n === n), i = d.issues.find(i => i.n === (p && p.goal ? p.goal : n)); return i || p || null; };
+     const held_ = !!s && s.state === "held", on = held_ && d.issues.find(i => i.n === s.issue), open = direct(d, o.now).filter(w => w.state !== "done");
+-    // With nobody holding the claim, work recorded outside the queue in the last 30 minutes is the present objective: the newest whose issue or pull request was read.
+     const works = held_ ? [] : open.filter(w => fresh(w, o.now)), read_ = works.find(w => find(w.n));
+     const outside = read_ ? find(read_.n) : works[0] ? { n: works[0].n, title: "Office work on #" + works[0].n, url: works[0].url, about: "" } : null;
+     const old = (held_ || o.stale) && [...open].sort((a, b) => fresh(b, o.now) - fresh(a, o.now))[0];
+@@ -385,29 +379,27 @@ const Board = (() => {
+     const url = n => ([...d.pulls, ...d.issues].find(x => x.n === n) || {}).url, free = a => a.state === "available" && !a.ended;
+     const rows = people.flatMap(a => free(a) && !a.also.length ? [] : [a, ...a.also].map(x => ({ call: a.call, state: x.state, part: x.why, n: x.n, url: url(x.n) || (x.n ? x.url : undefined), at: x.at, proof: x.url, next: x.next || "", planned: !!x.planned })));
+     const word = o.note ? o.queue.title : o.title, cause = now ? "" : word === "Idle" ? (wants.length ? "Awaiting your decision" : "No eligible assignment is queued") : CAUSE[word] || word;
+-    const reason = o.empty || QUEUE.includes(word) ? (o.queue || o).text : "";  // the queue's reason; beside other work it follows as second fact
++    const reason = o.empty || QUEUE.includes(word) ? (o.queue || o).text : "";
+     return { title: now ? now.title.replace(/^Office: (.)/, (_, c) => c.toUpperCase()) : cause, url: now ? now.url : null, n: now ? now.n : 0, about: now ? now.about : "", why: now ? now.why || "" : reason, none: !now,
+       then: [works.length ? (o.queue || o).text : "", o.note].filter(Boolean).join(" "),
+-      people: rows.filter(mine), others: rows.filter(r => !mine(r)),  // whoever is recorded on something else has no part in this objective
++      people: rows.filter(mine), others: rows.filter(r => !mine(r)),
+       free: people.filter(a => free(a) && !a.also.length).map(a => a.call), last: past[0] || null };
+   }
+ 
+-  // Stretches of the claim that began and ended between two readings: past, never present. since: the reading before.
+   function between(d, since) {
+     const out = [], same = (a, b) => !!a && !!b && a.state === "held" && b.state === "held" && a.run === b.run && a.agent === b.agent && a.issue === b.issue;
+     for (let k = 1; k < d.lock.length; k++) {
+-      if (d.lock[k].state !== "held" || same(d.lock[k - 1], d.lock[k])) continue;  // the newest of an ended stretch
++      if (d.lock[k].state !== "held" || same(d.lock[k - 1], d.lock[k])) continue;
+       let first = k;
+       while (same(d.lock[first + 1], d.lock[k])) first++;
+       const from = d.lock[first].at;
+-      const goes = d.lock[0].state === "held" && d.lock[k].run === d.lock[0].run;  // of the run that holds the claim: still its present work
++      const goes = d.lock[0].state === "held" && d.lock[k].run === d.lock[0].run;
+       if (!goes && Date.parse(from) > since) out.push({ call: name(d.lock[k].agent), n: d.lock[k].issue, from, to: d.lock[k - 1].at, url: d.lock[k].url });
+       k = first;
+     }
+     return out;
+   }
+ 
+-  // What comes next, in the queue's own order. Office packages worked on directly come before it.
+   function roadmap(d, o, now) {
+     const open = d.issues.filter(i => i.open && i.n !== now.n), of = (what, list) => ({ what, tasks: list.map(i => ({ n: i.n, title: i.title, url: i.url, about: i.why || i.about })) });
+     return [of("Next", [...open.filter(i => i.labels.includes("cw:direct") && !i.labels.includes("cw:held")).sort(order), ...[...o.go, ...o.queued].filter(i => i.n !== now.n)]), of("On hold", open.filter(i => i.labels.includes("cw:held")).sort(order))].filter(x => x.tasks.length);
+@@ -426,7 +418,6 @@ const Board = (() => {
+     return out.sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+   }
+ 
+-  // Only what is the founder's: a decision, a block, a switch. What the office repairs itself stands in the briefing.
+   function attention(d, o) {
+     const item = (key, text, url, more) => ({ key, text, url, more: more.filter(Boolean) }), told = i => d.comments.find(c => c.n === i.n && /^CW-RESULT/.test(c.body)), again = i => (told(i) || { at: "" }).at, said = i => told(i) ? line(told(i).body.replace(/^CW-RESULT \w+\s*/, ""), 400) : "";
+     const steps = p => "Read it, then comment on the pull request: CW-APPROVE " + p.sha + ". When cw-gate is green, choose Squash and merge.";
+@@ -440,26 +431,24 @@ const Board = (() => {
+       ...(o.off ? [item("off", "The office is switched off.", null, ["Nothing starts until CW_OFFICE is on again (GitHub, Settings, Variables)."])] : [])];
+   }
+ 
+-  // After a failed reading the older one may still be read, but it proves nothing about now.
++  // An old reading proves nothing about now.
+   function failed(o, readAt, trouble) {
+     const old = o.title === "Not up to date";
+     return { ...o, state: "unverified", title: old ? o.title : "Reading failed", text: "The last reading failed: " + trouble + ". " + (old ? o.text : "What is shown below was read " + span(mins(o.now, readAt)) + " ago and may have changed.") };
+   }
+ 
+-  // readAt: when GitHub was read; sure: the reading before showed the same misfit; trouble: why the last reading failed.
++  // sure: the misfit was seen twice; trouble: why reading failed.
+   function model(d, cfg, now, readAt, sure = false, trouble = "", older = []) {
+     const read = beside(office(d, cfg, now, readAt, sure), d), o = trouble ? failed(read, readAt, trouble) : read, people = team(facts(d, cfg, now, readAt, sure, trouble, false)), wants = attention(d, read), done = history(d, older), present = brief(d, o, people, wants, done);
+     return { office: o, team: people, attention: wants, queue: [...o.go, ...o.queued], brief: present, history: done, roadmap: roadmap(d, o, present),
+       resumed: d.comments.filter(c => c.bot && /^CW-RESUME/.test(c.body)).map(c => ({ key: "resume:" + c.url, text: "The office works again on task #" + c.n + ".", url: c.url })) };
+   }
+ 
+-  // Who passed work on to whom: two records in a row of one run that name different agents. Oldest first; `since` leaves out what was already shown.
+   function handovers(d, since = 0) {
+     return d.lock.map((s, k) => [d.lock[k + 1], s]).filter(([a, b]) => a && a.state === "held" && b.state === "held" && a.run === b.run && a.agent !== b.agent && Date.parse(b.at) > since)
+       .map(([a, b]) => ({ from: a.agent, to: b.agent, issue: b.issue, at: b.at, url: b.url })).reverse();
+   }
+ 
+-  // The office at an earlier record, for looking back. Labels of that time are not known, so tasks and decisions stay out and only the records of the claim speak.
+   function past(d, k, cfg) {
+     const s = d.lock[k], now = Date.parse(s.at), then = { ...d, lock: d.lock.slice(k), broken: false, issues: [], pulls: [], comments: [], runs: [], work: [] }, o = office(then, cfg, now, now, false);
+     if (s.state !== "held") Object.assign(o, { state: "idle", title: "Between tasks" });
+@@ -470,7 +459,7 @@ const Board = (() => {
+ 
+   function chat(key, words, repo) {
+     const call = name(key), text = String(words || "").trim() || "How is the work going, and what do you need from me?";
+-    if (text.length > LONGEST) return null;  // never cut silently
++    if (text.length > LONGEST) return null;
+     const p = call + ", " + text + "\n\n(The founder is speaking to " + call + " of the Claude Project Office. Follow .claude/skills/office/SKILL.md and answer as " + call + ". This chat is the front desk: do not claim or carry out office tasks here.)";
+     return "https://claude.ai/code?prompt=" + encodeURIComponent(p) + "&repositories=" + encodeURIComponent(repo);
+   }
+diff --git a/office/board/page.js b/office/board/page.js
+index 2e8dc7f..f3457d8 100644
+--- a/office/board/page.js
++++ b/office/board/page.js
+@@ -1,26 +1,26 @@
+-// Reads GitHub's public interface without a login and shows Board.model. GitHub allows 60 calls an hour: the claim is read every 3 minutes, tasks, pull requests and comments every 6 (at once after a change,
+-// at most twice an hour early), the switch every 30. Every call is noted before it is sent; the page sends no more than 58 in any 60 minutes. Reading and attempt are kept in the browser. Everything is written as text, never as HTML.
++// Reads GitHub without login and shows Board.model, within 60 calls an hour: claim every 3 minutes, lists every 6 (sooner after a change,
++// twice an hour at most), switch every 30. Calls are noted first, at most 58 an hour. Reading and attempt are kept in the browser. Text only, never HTML.
+ "use strict";
+ const REPO = "elkantongg/content-warrior", API = "https://api.github.com/repos/" + REPO + "/", CFG = "https://raw.githubusercontent.com/" + REPO + "/main/office/office.json";
+ const $ = id => document.getElementById(id);
+ const el = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter(k => k !== null && k !== undefined)); return e; };
+ const fill = (id, ...kids) => $(id).replaceChildren(...kids.filter(k => k !== null));
+ const link = (url, text) => /^https:\/\/github\.com\//.test(url || "") ? el("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, text) : el("span", {}, text);
+-const memory = {};  // what the browser refused to keep; it still holds while the page is open
+-// Where the browser refuses storage, or it is full, the tabs tell each other about readings, and a tab keeps them over a reload in its own history entry, which no other site can write. Only public records go there.
++const memory = {};
++// Without storage, tabs share readings and keep them in their history entry. Public records only.
+ const CARRY = ["attempt", "snap", "seen", "told"];
+-const refused = (() => { try { localStorage.setItem("office.try", "x".repeat(4000)); localStorage.removeItem("office.try"); return false; } catch { return true; } })();  // room for a whole record of an attempt with its call log, not for one letter
++const refused = (() => { try { localStorage.setItem("office.try", "x".repeat(4000)); localStorage.removeItem("office.try"); return false; } catch { return true; } })();  // room for a full attempt record
+ const line = (() => { try { return new BroadcastChannel("office"); } catch { return null; } })();
+-const lone = refused && !line;  // nobody can say what other tabs read: then each tab reads seldom
++const lone = refused && !line;
+ const CLAIM = 3 * 60000, FULL = 6 * 60000, SWITCH = 30 * 60000, ALONE = 30 * 60000, GIVE_UP = 40000, HOUR = 3600000, CAP = 58, EARLY = 2, LIVE = 7 * 60000, ELECT = 300;
+ const TAB = String((typeof crypto !== "undefined" && crypto.randomUUID && crypto.randomUUID()) || Math.random().toString(36)).slice(0, 8);
+ const KEYS = ["snap", "attempt", "seen", "told"];
+-let discarded = false;  // thrown away once in this opening
+-const sent = new Set(), rivals = {};  // sent: every call to api.github.com that this tab knows of, "time/tab/number"
++let discarded = false;
++const sent = new Set(), rivals = {};  // sent: known API calls, "time/tab/number"
+ const logged = entries => { if (Array.isArray(entries)) for (const e of entries) if (typeof e === "string" && e.length < 60) sent.add(e); };
+-try { const old = history.state.office; for (const k of CARRY) if (old[k] !== undefined) memory[k] = old[k]; } catch { /* a new tab */ }
++try { const old = history.state.office; for (const k of CARRY) if (old[k] !== undefined) memory[k] = old[k]; } catch { /* new tab */ }
+ function keepsake() {
+-  try { history.replaceState({ office: Object.fromEntries(CARRY.map(x => [x, memory[x]])) }, ""); } catch { /* the open page still knows */ }
++  try { history.replaceState({ office: Object.fromEntries(CARRY.map(x => [x, memory[x]])) }, ""); } catch { /* memory holds */ }
+ }
+ function carry(k) {
+   if (!CARRY.includes(k)) return;
+@@ -31,24 +31,23 @@ if (line) line.onmessage = e => {
+   const { ask, k, v } = e.data || {};
+   if (ask) { for (const x of ["snap", "attempt"]) if (memory[x]) line.postMessage({ k: x, v: memory[x] }); return; }
+   if (k === "reading") { rivals[v] = Date.now(); return; }
+-  if (k === "attempt" && v) logged(v.log);  // also from an older message: no call of another tab is forgotten
++  if (k === "attempt" && v) logged(v.log);  // old messages' calls count too
+   if (!["attempt", "snap"].includes(k) || !v || !Number.isFinite(v.at) || v.at > Date.now() || !written(k, v, Date.now()) || (memory[k] && Number.isFinite(memory[k].at) && memory[k].at > v.at)) return;
+   memory[k] = v; keepsake(); if (k === "snap" || v.done) show();
+ };
+ const store = {
+   get(k, d) {
+     let kept = null;
+-    try { kept = JSON.parse(localStorage.getItem("office." + k)); } catch { /* refused or not JSON */ }
++    try { kept = JSON.parse(localStorage.getItem("office." + k)); } catch { /* unreadable */ }
+     return (k in memory && !(kept && memory[k] && Number.isFinite(kept.at) && Number.isFinite(memory[k].at) && kept.at > memory[k].at) ? memory[k] : kept) ?? d;
+   },
+   set(k, v) { try { localStorage.setItem("office." + k, JSON.stringify(v)); if (k in memory) { delete memory[k]; if (CARRY.includes(k)) keepsake(); } } catch { memory[k] = v; carry(k); } } };
+-let present = null, shown = 0, drawn = 0, picked = null, older = null, seen = store.get("seen", 0), scene = null, back = null, returning = false, said = "", soon = 0, busy = false, calls = 0;  // seen: newest handover already walked; back: looking back at the records; said: the state a screen reader has heard; older: accomplishments from the ledger beside this page, null while it could not be read
++let present = null, shown = 0, drawn = 0, picked = null, older = null, seen = store.get("seen", 0), scene = null, back = null, returning = false, said = "", soon = 0, busy = false, calls = 0;
+ 
+-const past = (x, now) => x && Number.isFinite(x.at) && x.at <= now ? x : null;  // a time ahead of the clock is worth nothing
++const past = (x, now) => x && Number.isFinite(x.at) && x.at <= now ? x : null;
+ const when_ = (t, now) => Number.isFinite(t) && t <= now ? t : 0;
+-// What the browser keeps is used only with its lists and times in the form this page writes, and with no time of a reading ahead of the clock.
+ const text_ = x => x === undefined || x === null || typeof x === "string", list = (x, ok) => Array.isArray(x) && x.every(ok), words = x => list(x, w => typeof w === "string"), record_ = x => x && typeof x === "object" ? x : {};
+-const CALL = /^\d+\/[^/]*\/[^/]*$/;  // one noted call: "time/tab/number"
++const CALL = /^\d+\/[^/]*\/[^/]*$/;
+ const plain_ = x => !!x && typeof x === "object" && !Array.isArray(x);
+ const passed_ = x => !!x && typeof x.call === "string" && Number.isInteger(x.n) && typeof x.from === "string" && Number.isFinite(Date.parse(x.from)) && typeof x.to === "string" && Number.isFinite(Date.parse(x.to));
+ const sound = (x, now) => !!past(x, now) && !!x.cfg && !!x.data && ["lock", "issues", "pulls", "comments", "work", "runs"].every(k => Array.isArray(x.data[k])) && x.data.lock.every(r => !!r && typeof r.at === "string" && Number.isFinite(Date.parse(r.at)) && (r.claims === undefined || words(r.claims)))
+@@ -62,14 +61,13 @@ function written(k, v, now) {
+   return plain_(v) && ["at", "claim", "full", "sw", "until"].every(x => v[x] === undefined || Number.isFinite(v[x])) && (v.log === undefined || list(v.log, e => typeof e === "string" && CALL.test(e)))
+     && (v.early === undefined || list(v.early, Number.isFinite)) && !(v.at === undefined && v.until > now + HOUR);
+ }
+-const usable = {};  // the stored text of each key that passed: it is walked once, not at every look
++const usable = {};  // stored texts already checked, walked once
+ function unfit(now) {
+   return KEYS.some(k => {
+     try {
+       let raw = null;
+-      try { raw = localStorage.getItem("office." + k); } catch { /* refused: nothing is kept there */ }
++      try { raw = localStorage.getItem("office." + k); } catch { /* refused */ }
+       if (raw !== null && raw === usable[k] && !(k in memory)) return false;
+-      // the record of attempts holds the noted calls: anything but a plain object, stored or in memory, loses them
+       if (k === "attempt" && ((k in memory && !plain_(memory[k])) || (raw !== null && !plain_(JSON.parse(raw))))) return true;
+       if (raw !== null && !(k in memory)) JSON.parse(raw);
+       const v = store.get(k, null);
+@@ -80,14 +78,13 @@ function unfit(now) {
+   });
+ }
+ 
+-// What cannot be used is thrown away, from storage, memory and history entry. The noted calls and GitHub's hold stay; calls that cannot be read count as made just now.
+-// The first time in an opening, the next reading is due at once; after that the usual schedule holds, so that a value that fails again and again cannot make the page read again and again.
++// Discards unusable values; calls and GitHub's hold stay (unreadable calls count as just made).
+ function discard(hold = 0) {
+   const now = Date.now(), found = "attempt" in memory ? [memory.attempt] : [];
+   let raw = null;
+-  try { raw = localStorage.getItem("office.attempt"); } catch { /* refused: nothing is kept there */ }
+-  if (raw !== null) try { found.push(JSON.parse(raw)); } catch { found.push(raw); }  // not JSON: a text, no record
+-  let lost = found.every(plain_) ? 0 : CAP;  // a record that is none: which calls it noted cannot be read
++  try { raw = localStorage.getItem("office.attempt"); } catch { /* refused */ }
++  if (raw !== null) try { found.push(JSON.parse(raw)); } catch { found.push(raw); }
++  let lost = found.every(plain_) ? 0 : CAP;
+   for (const a of found.filter(plain_)) {
+     if (a.log !== undefined && a.log !== null) lost = Math.max(lost, Array.isArray(a.log) ? a.log.filter(e => !(typeof e === "string" && CALL.test(e))).length : CAP);
+     if (Number.isFinite(a.until) && !(Number.isFinite(a.at) && a.at > now)) hold = Math.max(hold, Math.min(a.until, (Number.isFinite(a.at) ? a.at : now) + HOUR));
+@@ -101,26 +98,24 @@ function discard(hold = 0) {
+   discarded = true;
+ }
+ 
+-// Every call noted in the last hour, by this tab or any other that shares storage or a channel.
+ function log() {
+   const now = Date.now();
+   logged((memory.attempt || {}).log);
+-  try { logged(JSON.parse(localStorage.getItem("office.attempt")).log); } catch { /* none, refused or not JSON */ }
++  try { logged(JSON.parse(localStorage.getItem("office.attempt")).log); } catch { /* unreadable */ }
+   for (const e of sent) { const t = parseInt(e, 10); if (!(t > now - HOUR && t <= now + 60000)) sent.delete(e); }
+   return [...sent].sort();
+ }
+ const note = patch => { store.set("attempt", { ...record_(store.get("attempt", null)), ...patch, log: log() }); };
+ 
+-// The last reading that can be shown, the last attempt, and when the next one is due.
+ function known() {
+   const now = Date.now();
+   if (unfit(now)) discard();
+   const raw = store.get("attempt", null), stored = past(raw, now), snap = past(store.get("snap", null), now);
+-  const lost = stored && !stored.done && now - stored.at > GIVE_UP;  // the page that began it was closed
++  const lost = stored && !stored.done && now - stored.at > GIVE_UP;
+   const attempt = stored && lost ? { ...stored, trouble: { ...record_(stored.trouble), full: "The last reading did not finish" } } : stored;
+-  const t = k => attempt ? when_(attempt[k], now) || attempt.at : 0, troubles = [record_(attempt && attempt.trouble).full, record_(attempt && attempt.trouble).claim].filter(x => typeof x === "string");  // the switch is none of the four sources
++  const t = k => attempt ? when_(attempt[k], now) || attempt.at : 0, troubles = [record_(attempt && attempt.trouble).full, record_(attempt && attempt.trouble).claim].filter(x => typeof x === "string");
+   const due = { full: t("full") + (lone ? ALONE : FULL), claim: snap && !lone ? t("claim") + CLAIM : Infinity, sw: snap && !lone ? t("sw") + SWITCH : Infinity };
+-  // After a discard there is no last attempt, but GitHub's hold stays.
++  // GitHub's hold outlives a discard.
+   const until = attempt ? Math.min(Number.isFinite(attempt.until) ? attempt.until : 0, attempt.at + HOUR) : raw && raw.at === undefined && Number.isFinite(raw.until) ? Math.min(raw.until, now + HOUR) : 0;
+   let next = !attempt ? Math.max(now, until) : lost ? attempt.at + GIVE_UP : Math.max(Math.min(due.full, due.claim, due.sw), until);
+   if (lost) due.full = 0;
+@@ -128,7 +123,7 @@ function known() {
+ }
+ 
+ async function get(url) {
+-  if (url.startsWith(API)) {  // the call is noted before it is sent, and is not sent beyond the limit
++  if (url.startsWith(API)) {
+     const l = log();
+     if (l.length >= CAP) throw Object.assign(new Error("The page's own limit of " + CAP + " calls an hour is reached"), { until: parseInt(l[l.length - CAP], 10) + HOUR });
+     sent.add(Date.now() + "/" + TAB + "/" + ++calls);
+@@ -141,12 +136,11 @@ async function get(url) {
+   try { return { until, body: await r.json() }; } catch { throw new Error("GitHub's answer could not be understood"); }
+ }
+ 
+-// The ledger lies beside the page and costs no call to GitHub.
++// The ledger costs no GitHub call.
+ async function ledger() { try { older = Board.ledger((await get("ledger.json")).body); } catch { /* the page says so */ } if (known().snap) show(); }
+ 
+-// One reading: the claim, the rest, the switch, each as far as it is due. The claim alone refreshes only the claim.
+ const who = x => x ? [x.state, x.issue, x.agent].join(" ") : "", claimed = x => x ? [x.state, x.run, x.issue].join(" ") : "";
+-// Do the kept values alone make a reading fail, without any new answer?
++// Do the kept values alone break a reading?
+ function unusable(x, at) {
+   try { who(x.data.lock[0]); claimed(x.data.lock[0]); Board.misfit(x.data); Board.between(x.data, x.times.claim); Board.model(x.data, x.cfg, at, Math.min(x.times.claim, x.times.full)); return false; } catch { return true; }
+ }
+@@ -155,7 +149,7 @@ async function read() {
+   let full = !before || at >= due.full, claim = full || at >= due.claim;
+   const sw = !before || at >= due.sw || (full && at - before.times.sw >= SWITCH);
+   if (!full && !claim && !sw) return;
+-  const kept = record_(last && last.trouble), hold = stopped > at ? stopped : 0;  // a failure stays on show until a reading succeeds
++  const kept = record_(last && last.trouble), hold = stopped > at ? stopped : 0;
+   let early = ((last && last.early) || []).filter(t => t > at - HOUR && t <= at), until = hold, unanswered = false;
+   note({ at, done: false, trouble: kept, ...(claim ? { claim: at } : {}), ...(full ? { full: at } : {}), ...(sw ? { sw: at } : {}) });
+   const some = async urls => {
+@@ -182,7 +176,6 @@ async function read() {
+         rest = await some(REST);
+       }
+       if (full) { const [issues, pulls, comments] = rest, f = slim({ issues, pulls, comments }); data = { ...data, issues: f.issues, pulls: f.pulls, work: f.work, comments: f.comments, since: f.since, more: f.more }; }
+-      // The reading of the claim alone counts for no contradiction check. Another claim than the one then seen ends what the last full reading found.
+       const prior = before && claimed(before.data.lock[0]) === claimed(data.lock[0]) ? before.misfit : null;
+       const misfit = full ? Board.misfit(data) : prior, sure = full ? !!misfit && prior === misfit : !!before && before.sure && !!prior && Board.misfit(data) === prior;
+       const times = { claim: claim ? at : before.times.claim, full: full ? at : before.times.full, sw: sw ? at : before.times.sw };
+@@ -190,7 +183,7 @@ async function read() {
+       const short = [...passed, ...(before ? before.short : []).filter(x => !seen_.has(x.url))].filter(x => Date.parse(x.to) > at - HOUR).slice(0, 8);
+       Board.model(data, cfg, at, Math.min(times.claim, times.full));
+       const next = { at, cfg: { limits: cfg.limits, founder: cfg.founder }, data, misfit, sure, times, short };
+-      if (!sound(next, Date.now())) throw new Error("unfit");  // what would be thrown away at once is not kept
++      if (!sound(next, Date.now())) throw new Error("unfit");
+       store.set("snap", next);
+     } catch (e) {
+       if (e.until !== undefined || unanswered) throw e;
+@@ -209,7 +202,6 @@ async function read() {
+   ledger();
+ }
+ 
+-// One tab at a time, where the browser can say so: tabs reloaded in the same instant do not all read. Tabs that only hear each other say first that they will read, and the lower name goes.
+ async function alone() {
+   if (busy) return;
+   busy = true;
+@@ -229,19 +221,19 @@ async function alone() {
+   } finally { busy = false; }
+ }
+ 
+-// A due reading starts within 2 seconds: the last wait before it is timed on its own.
++// A due reading starts within 2 s.
+ function tick() {
+   const k = known();
+-  if (k.now - drawn >= 60000 || (k.snap && k.snap.at !== shown)) show();  // also while a reading is due and another tab has it: ages go on
++  if (k.now - drawn >= 60000 || (k.snap && k.snap.at !== shown)) show();
+   if (k.now >= k.next) return alone();
+   if (!soon && k.next - k.now < 20000) soon = setTimeout(() => { soon = 0; tick(); }, k.next - k.now + 100);
+ }
+ 
+-const SGT = { timeZone: "Asia/Singapore", hour: "numeric", minute: "2-digit" }, HOURS = new Intl.DateTimeFormat("en-US", SGT), DAYS = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Singapore", day: "numeric", month: "short" }), DATES = { format: d => DAYS.format(d) + ", " + HOURS.format(d) };  // made once: making one for each time is slow
++const SGT = { timeZone: "Asia/Singapore", hour: "numeric", minute: "2-digit" }, HOURS = new Intl.DateTimeFormat("en-US", SGT), DAYS = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Singapore", day: "numeric", month: "short" }), DATES = { format: d => DAYS.format(d) + ", " + HOURS.format(d) };
+ function when(t, short) { return el("time", { dateTime: t, title: new Date(t).toString() }, (short ? HOURS : DATES).format(new Date(t))); }
+ function fact(term, ...value) { return [el("dt", {}, term), el("dd", {}, ...value)]; }
+ 
+-// A drawing that fails with what is kept throws it away and shows that there is no reading.
++// A failed drawing discards what was kept.
+ function show() {
+   try { draw(); } catch { discard(); draw(); }
+ }
+@@ -252,23 +244,23 @@ function draw() {
+   const m = snap ? Board.model(snap.data, snap.cfg, now, readAt, snap.sure, failed, older || []) : null;
+   drawn = now; shown = m ? snap.at : 0; present = m && { m, at: snap.at };
+   const state = m ? m.office.title : trouble ? "Nothing can be shown: " + trouble + "." : "";
+-  if (state !== said) $("say").textContent = said = state;  // the banner's ages change every minute; only a new state is read out
+-  // Live only while claim, tasks, pull requests and comments were each read successfully at most 7 minutes ago.
++  if (state !== said) $("say").textContent = said = state;
++  // Live: all sources read within 7 minutes.
+   const odd = m && ["Unreadable record", "No record", "Wrong date", "Contradictory record"].includes(m.office.title);
+   const [mark, reason] = trouble ? ["Disconnected", trouble] : !m ? ["Reading", ""] : now - readAt > LIVE ? ["Delayed", "GitHub was last read " + Board.ago(now, readAt)] : odd ? ["Unverified", m.office.title]
+     : lone ? ["Delayed", "This tab reads every 30 minutes"] : ["Live", ""];
+-  const fresh = () => { $("fresh").textContent = mark; $("fresh").className = mark === "Live" ? "" : "bad"; };  // last: "Live" stands only over a drawn reading
++  const fresh = () => { $("fresh").textContent = mark; $("fresh").className = mark === "Live" ? "" : "bad"; };
+   $("source").textContent = (reason ? reason + ". " : "") + (m ? "GitHub read at " + clock(snap.times.full) + (snap.times.claim > snap.times.full ? ", the claim alone " + Board.ago(now, snap.times.claim) : "") + ". Office switch read " + Board.ago(now, snap.times.sw) + ". " : "")
+     + (lone ? "This browser keeps nothing between tabs, so each tab reads when opened and every 30 minutes. More than six such tabs, or twelve newly opened in an hour, pass GitHub's limit. " : "")
+     + "Singapore time. Next reading by itself at " + clock(Math.max(next, now)) + ", then every " + (lone ? "30 minutes." : "3 minutes for the claim and 6 for the rest.");
+   if (!m) { $("banner").className = "unverified"; $("banner").replaceChildren(el("p", {}, trouble ? "Nothing can be shown: " + trouble + "." : "Reading GitHub…"));
+-    for (const id of ["attention", "parts"]) $(id).replaceChildren(el("li", { className: "rest" }, "Unknown"));  // one line: not a row of the grid
++    for (const id of ["attention", "parts"]) $(id).replaceChildren(el("li", { className: "rest" }, "Unknown"));
+     $("count").textContent = "Unknown"; $("banner").hidden = false;
+     for (const id of ["objective", "history", "plan"]) $(id).replaceChildren(el("p", {}, "Unknown"));
+     $("latest").replaceChildren(); $("short").replaceChildren();
+     person(null); fresh(); return; }
+-  const ago = Board.ago, none = text => el("li", { className: "quiet" }, failed ? "Unknown" : text), open = [...document.querySelectorAll("#history details")].filter(x => x.open).map(x => x.id);  // an empty list proves nothing after a failed reading
+-  $("banner").className = m.office.state; $("banner").hidden = m.office.state === "working";  // said in words only where the list of people does not say it already
++  const ago = Board.ago, none = text => el("li", { className: "quiet" }, failed ? "Unknown" : text), open = [...document.querySelectorAll("#history details")].filter(x => x.open).map(x => x.id);  // empty proves nothing after a failure
++  $("banner").className = m.office.state; $("banner").hidden = m.office.state === "working";
+   $("banner").replaceChildren(el("strong", {}, m.office.title), el("p", {}, m.office.text));
+   document.title = (m.attention.length ? "(" + m.attention.length + ") " : "") + "Claude Project Office: " + m.office.title;
+   $("needs").className = m.attention.length ? "waits" : "";
+@@ -287,7 +279,6 @@ function draw() {
+   fresh();
+ }
+ 
+-// The control with the keyboard, named by the part it stands in, so that a redraw gives the focus back to the same one and not to its twin elsewhere.
+ const REDRAWN = ["attention", "person", "tags", "objective", "parts", "latest", "short", "spans", "history", "plan"];
+ const controls = id => [...document.querySelectorAll("#" + id + " a, #" + id + " button, #" + id + " summary")], sign = e => e.id || e.href || e.value;
+ function held() {
+@@ -300,8 +291,7 @@ held.find = f => controls(f.id).filter(x => sign(x) === f.sign)[f.k];
+ const fold = (id, title, ...kids) => el("details", { id }, el("summary", { id: id + "-title" }, title), ...kids);
+ const listed = names => names.length < 2 ? names.join("") : names.slice(0, -1).join(", ") + " and " + names[names.length - 1];
+ 
+-// What the office works on, who has which part, and the last thing it accomplished. The words come from the records.
+-// The reason behind the word, without saying the word twice: "waiting for NEO", "working: building".
++// Reason without repeating the word.
+ function reason(x, text) {
+   if (!text || text === Board.word(x.state)) return [];
+   const own = new RegExp("^" + Board.word(x.state) + " (?=for )", "i");
+@@ -316,7 +306,7 @@ function briefing(b, people) {
+   $("latest").replaceChildren(el("p", { className: "quiet" }, "Last verified accomplishment"), b.last ? el("p", { className: "tick" }, link(b.last.url, b.last.what), " ", el("span", { className: "quiet" }, when(b.last.at))) : el("p", {}, "Not recorded."));
+ }
+ 
+-// One entry answers: what, what for, who, when. The newest day, week or month is open, the others are one press away, and so is the proof.
++// Newest period open, others folded.
+ let span = Board.SPANS[0];
+ const done = g => el("ul", {}, ...g.entries.map(e => el("li", { className: "tick" }, el("div", { className: "head" }, el("b", {}, e.what), when(e.at, span === "day")), el("p", {}, e.why || "What for: not recorded." + (e.about ? " Its text begins: “" + e.about + "”" : "")), el("p", { className: "who" }, e.who.join(" · ") || "Who: not recorded"),
+   fold("proof-" + e.n, "Evidence", el("p", {}, link(e.url, "#" + e.n), ...e.pulls.filter(p => p.n !== e.n).flatMap(p => [", ", link(p.url, "pull request #" + p.n)]), ...e.pulls.filter(p => p.sha).flatMap(p => [", commit " + p.sha]))))));
+@@ -325,7 +315,7 @@ function past_work(entries, unread) {
+   $("history").replaceChildren(...(entries.length ? Board.periods(entries, span).map((g, k) => k ? fold("past-" + g.title, g.title + " (" + g.entries.length + ")", done(g)) : el("section", {}, el("h3", {}, g.title), done(g))) : [el("p", {}, unread ? "Unknown" : "Nothing is recorded yet.")]));
+ }
+ 
+-// The chosen agent: purpose, state with its reason, next action, task, last working time with its evidence. Closed until somebody is chosen.
++// The chosen agent's panel.
+ function person(m) {
+   const a = m && m.team.find(x => x.key === picked);
+   $("person").hidden = !a; $("room").className = a ? "open" : "";
+@@ -344,15 +334,15 @@ function pick(key, reveal = true) {
+   if (key === "you") { $("needs").open = true; $("needs").scrollIntoView({ block: "nearest" }); const a = $("attention").querySelector("a"); if (a) a.focus(); return; }
+   picked = key; $("who").value = key; chosen(); show();
+   if (scene) scene.chosen(key);
+-  if (reveal && window.matchMedia && window.matchMedia("(max-width: 900px)").matches) { $("person").scrollIntoView({ block: "nearest" }); $("person").focus({ preventScroll: true }); }  // there the panel lies below the room
++  if (reveal && window.matchMedia && window.matchMedia("(max-width: 900px)").matches) { $("person").scrollIntoView({ block: "nearest" }); $("person").focus({ preventScroll: true }); }
+ }
+ 
+-// The room. A handover is walked once, when its record is first read; opening the page later does not repeat old ones.
++// The room. Each handover is walked once.
+ function place(m, snap) {
+   if (!scene) {
+     scene = Scene.mount($("scene"), $("tags"), Board.TEAM, pick);
+     scene.chosen(picked);
+-    if ("IntersectionObserver" in window) new IntersectionObserver(e => { $("stage").className = e[e.length - 1].isIntersecting ? "" : "hushed"; }).observe($("stage"));  // out of sight, nothing is drawn
++    if ("IntersectionObserver" in window) new IntersectionObserver(e => { $("stage").className = e[e.length - 1].isIntersecting ? "" : "hushed"; }).observe($("stage"));  // not drawn out of sight
+   }
+   const passed = Board.handovers(snap.data, seen), last = passed[passed.length - 1];
+   $("moment").max = snap.data.lock.length;
+@@ -360,14 +350,14 @@ function place(m, snap) {
+   if (back) return;
+   const newest = m.team.map(a => a.last ? a.last.at : "").concat(snap.data.lock[0] ? snap.data.lock[0].at : "").filter(Boolean).sort((a, b) => Date.parse(b) - Date.parse(a))[0];
+   $("moment").value = snap.data.lock.length;
+-  const s = snap.data.lock[0], id = JSON.stringify([s ? [s.at, s.url] : null, snap.data.issues.map(i => [i.n, i.open, i.labels]), (snap.data.work || []).map(w => [w.agent, w.n, w.state, w.at])]);  // everything that may move somebody
++  const s = snap.data.lock[0], id = JSON.stringify([s ? [s.at, s.url] : null, snap.data.issues.map(i => [i.n, i.open, i.labels]), (snap.data.work || []).map(w => [w.agent, w.n, w.state, w.at])]);
+   scene.show(m, { id, move: !returning, handovers: passed.filter(h => Date.now() - Date.parse(h.at) < 15 * 60000).map(h => [h.from, h.to]) });
+   returning = false;
+   if (last) { seen = Date.parse(last.at); store.set("seen", seen); }
+   $("moment-text").textContent = "Newest record " + (newest ? Board.ago(Date.now(), newest) : "unknown") + ".";
+ }
+ 
+-// Looking back: the same records once more, one after another. Never shown as live.
++// Looking back, never shown as live.
+ function look(n, move) {
+   const snap = known().snap;
+   if (!snap || !scene) return;
+@@ -381,7 +371,7 @@ function replay(snap, all, n, move) {
+   $("floor").className = document.body.className = "past"; $("live").setAttribute("aria-pressed", "false"); $("live").textContent = "Return to live"; $("moment").value = n;
+   scene.show(p, { handovers: p.handover ? [p.handover] : [], move, when: new Date(p.at) });
+   $("moment-text").textContent = "Replay, not live. " + DATES.format(new Date(p.at)) + " Singapore time: " + p.text;
+-  if (begun && picked) show();  // the open panel says that it is not part of the replay
++  if (begun && picked) show();
+ }
+ function stop() { if (back && back.timer) clearTimeout(back.timer); if (back) back.timer = 0; $("play-text").textContent = "Replay records"; }
+ function live() { stop(); returning = !!back; back = null; $("floor").className = document.body.className = ""; $("live").setAttribute("aria-pressed", "true"); $("live").textContent = "Viewing now"; if (scene) scene.settle(); show(); tick(); }
+@@ -397,7 +387,7 @@ function tell(items) {
+   const known = store.get("told", null);
+   store.set("told", items.map(i => i.key));
+   if (!Array.isArray(known) || !("Notification" in window) || Notification.permission !== "granted") return;
+-  for (const i of items.filter(i => !known.includes(i.key)).slice(0, 4)) try { new Notification("Claude Project Office", { body: i.text, tag: i.key }); } catch { /* some phones refuse; GitHub's mention still arrives */ }
++  for (const i of items.filter(i => !known.includes(i.key)).slice(0, 4)) try { new Notification("Claude Project Office", { body: i.text, tag: i.key }); } catch { }
+ }
+ 
+ function alerts() {
+@@ -411,7 +401,6 @@ function chosen() { $("code").href = Board.chat($("who").value || "project-lead"
+ $("who").append(...Board.TEAM.map(([key, call, role]) => el("option", { value: key, title: role }, call)));
+ $("who").onchange = chosen;
+ $("live").onclick = live; $("play").onclick = play; $("moment").oninput = () => { stop(); look(+$("moment").value, false); };
+-// One permanent conversation for each employee and the boardroom, in the founder's own Claude account. The addresses open for nobody else. Nothing travels along.
+ const CHATS = {
+   "project-lead": "session_01ToXH26sFcqaUjt1qGC6Ts7",
+   "developer": "session_01ToXH27Zt8cAQ7rtcVecUWQ",
+@@ -431,7 +420,7 @@ $("places").append(...[["At the desk, screen on", "Working, testing or reviewing
+   ["Walking across", "Passed the work to a colleague. Seen once per record, or in a replay."], ["Board on the wall", "Tasks queued, running, waiting for you and blocked."]].flatMap(([k, v]) => fact(k, v)));
+ $("words-mean").append(...Object.entries(Board.STATES).flatMap(([k, v]) => [el("dt", {}, el("i", { className: "dot " + k }), Board.word(k)), el("dd", {}, v)]));
+ chosen(); alerts(); show(); ledger();
+-if (refused && line) { line.postMessage({ ask: true }); setTimeout(tick, 500 + Math.floor(Math.random() * 1000)); } else tick();  // first hears what other tabs know
+-setInterval(tick, 15000 + Math.floor(Math.random() * 5000));  // looks whether a reading is due; two tabs opened together do not stay in step
++if (refused && line) { line.postMessage({ ask: true }); setTimeout(tick, 500 + Math.floor(Math.random() * 1000)); } else tick();
++setInterval(tick, 15000 + Math.floor(Math.random() * 5000));
+ document.addEventListener("keydown", e => { if (e.key === "Escape" && picked) close(); });
+ document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { show(); tick(); } else { stop(); if (scene) scene.settle(); } });
+diff --git a/office/control.py b/office/control.py
+index f2b72a2..8a265d9 100644
+--- a/office/control.py
++++ b/office/control.py
+@@ -336,9 +336,18 @@ def length(m):
+     return "%d h %d min" % divmod(m, 60)
+ 
+ 
+-def causes(idle, start, queued, full=False):
++def refused_for(codes):
++    """What a start was refused for, in fixed words, from the codes of CW-REFUSED (vet). Never any text of a task."""
++    said_ = [("a file permission" if c.startswith("grant") else "a dependency" if c.split(":")[0] in ("depends", "dep", "gone", "circle", "unready", "chain") else "a task text") for c in codes if c != "unread"]
++    words = {"a file permission": "a missing file permission", "a dependency": "a dependency that is not met", "a task text": "a task text that does not pass the rules"}
++    some = [words[x] for x in dict.fromkeys(said_)]
++    return " and ".join(filter(None, [", ".join(some[:-1]), some[-1]])) if some else ""
++
++
++def causes(idle, start, queued, full=False, refused=""):
+     """What a pause was made of, from the records only: idle holds the free states of the claim, newest first; queued is when GitHub last saw the task
+-    queued; full: GitHub's account wrote during the pause that too many reviews were open. The allowance itself cannot be read, so a start that nobody answered names it as possible, not as fact."""
++    queued; full: GitHub's account wrote during the pause that too many reviews were open; refused: of refused_for, for what GitHub's account refused
++    the task since its last assignment. The allowance itself cannot be read, so a start that nobody answered names it as possible, not as fact."""
+     end, out = idle[-1]["at"], []
+     calls = [s["at"] for s, older in zip(idle, idle[1:] + [{}]) if s.get("kicks") and s["kicks"] != older.get("kicks")]  # a record that only repeats them is no call
+     ready = max(end, min(queued, start)) if queued else None
+@@ -348,7 +357,7 @@ def causes(idle, start, queued, full=False):
+         out.append("%s without a task in the queue" % length(span(end, ready)))
+     if ready and span(ready, called or start) >= 5:
+         why = spent(idle[-1], dt.datetime.fromisoformat(ready))
+-        out.append("%s queued but not started: %s" % (length(span(ready, called or start)), "the office's share of runs was used" if why else "too many reviews were open" if full else "a late check"))
++        out.append("%s queued but not started: %s" % (length(span(ready, called or start)), "it had been refused for " + refused if refused else "the office's share of runs was used" if why else "too many reviews were open" if full else "a late check"))
+     if called and span(called, start) >= 5:
+         out.append("%s until a cloud run answered %d call%s: allowance used up or a late start" % (length(span(called, start)), len(calls), "" if len(calls) == 1 else "s"))
+     return "; ".join(out)
+@@ -367,7 +376,7 @@ def standstill(state, issues, now):
+         return "reviews", "%d queued, but %s. Decide one of them and it goes on" % (queued, hold(state, issues, now))
+ 
+ 
+-def resumed(history, queued=None, full=False):
++def resumed(history, queued=None, full=False, refused=""):
+     """(why, since when) if the run that now holds the claim ended a pause or a stall, else None. history: states of the claim, newest first."""
+     if not history or history[0]["state"] != "held":
+         return None
+@@ -380,7 +389,7 @@ def resumed(history, queued=None, full=False):
+     if any(s.get("note", "").startswith("restart ") for s in idle):
+         return "after recovery", start
+     gap = minutes(dt.datetime.fromisoformat(start), idle[-1]["at"])
+-    parts = causes(idle, start, queued, full)
++    parts = causes(idle, start, queued, full, refused)
+     return ("after a pause of %s%s" % (length(gap), " (%s)" % parts if parts else ""), start) if gap >= PAUSE_MIN else None
+ 
+ 
+@@ -1208,11 +1217,15 @@ def notify(only=None):
+         tip, s = read_lock()
+         again = None
+         if s["state"] == "held" and s["issue"] == i["number"]:
+-            put = [e["created_at"].replace("Z", "+00:00") for e in api("issues/%d/events?per_page=100" % i["number"], pages=True) if e["event"] == "labeled" and e["label"]["name"] == "cw:queued"]
++            events = [(e["label"]["name"], e["created_at"].replace("Z", "+00:00")) for e in api("issues/%d/events?per_page=100" % i["number"], pages=True) if e["event"] == "labeled"]
++            put = [at for name, at in events if name == "cw:queued"]
+             past = lock_history(tip)
+             k = next((k for k, x in enumerate(past) if x["state"] == "held" and x["run"] != past[0]["run"]), None)
+             full = bool(k) and past[k - 1]["state"] == "free" and by_bot(past[k]["issue"], "CW-IDLE reviews", past[k - 1]["at"])
+-            again = resumed(past, put[-1] if put else None, full)
++            worked = [stamp(at) for name, at in events if name == "cw:active"]  # the last is this assignment's own
++            no = [c for c in api("issues/%d/comments?per_page=100" % i["number"], pages=True) if c["user"]["login"] == "github-actions[bot]" and c["body"].startswith("CW-REFUSED ")
++                  and (len(worked) < 2 or stamp(c["created_at"]) > worked[-2])]
++            again = resumed(past, put[-1] if put else None, full, refused_for([x for c in no for x in c["body"].split("\n")[0].split()[1:]]))
+         if again and not any(c["user"]["login"] == "github-actions[bot]" and c["body"].startswith("CW-RESUME") and minutes(dt.datetime.fromisoformat(c["created_at"].replace("Z", "+00:00")), again[1]) >= 0
+                              for c in api("issues/%d/comments?per_page=100" % i["number"], pages=True)):
+             comment(i["number"], "CW-RESUME @%s the office works again, %s. It took up this task." % (FOUNDER, again[0]))
+diff --git a/office/test_office.py b/office/test_office.py
+index df70a77..cc147d6 100644
+--- a/office/test_office.py
++++ b/office/test_office.py
+@@ -1019,6 +1019,32 @@ class Commands(unittest.TestCase):
+                                  ["CW-RESUME @%s the office works again, after a pause of 1 h 40 min (0 h 10 min without a task in the queue; 1 h 30 min queued but not started: %s). It took up this task." % (O.FOUNDER, words)])
+                 O.run("git", "push", "-q", "origin", ":refs/heads/" + O.C["lock_branch"])
+ 
++    def test_a_refused_start_is_named_as_the_cause(self):
++        """#221: queued, refused for a missing permission, permitted an hour later. The notice said "a late check"."""
++        me, old = held(4, 1) | {"run": "new"}, held(3, 900) | {"run": "old"}
++        history = [me, lock(at=ago(1), note="start #4: x", kicks={"4": {"n": 0, "at": ago(1)}}), lock(at=ago(731), note="#3 done"), old]
++        self.assertIn("(12 h 10 min queued but not started: it had been refused for a missing file permission)", O.resumed(history, ago(731), refused=O.refused_for(["grant"]))[0])
++        self.assertEqual(O.refused_for(["depends:missing", "dep:7", "goal", "never:x/y", "grant"]), "a dependency that is not met, a task text that does not pass the rules and a missing file permission")
++
++    def test_the_notice_after_a_pause_names_a_recorded_refusal(self):
++        """Only GitHub's own refusal, posted since the task's last assignment, counts; none of its text is repeated."""
++        bot = "github-actions[bot]"
++        for who, minutes_, words in [(bot, 90, "it had been refused for a missing file permission"), ("stranger", 90, "a late check"), (bot, 200, "a late check")]:
++            with self.subTest((who, minutes_)):
++                self.world(issue(1, "cw:go"))
++                self.now = NOW
++                self.finish(self.do("claim")[1]["run"])
++                self.later(minutes=100)
++                self.hub.issues[2] = {"state": "open", **issue(2, "cw:go")}
++                at = lambda m: (self.now - dt.timedelta(minutes=m)).isoformat().replace("+00:00", "Z")
++                self.hub.comments[2] = [{"user": {"login": who}, "body": "CW-REFUSED grant\n\n@x this task is not started: SECRET.", "created_at": at(minutes_ - 1)}]
++                self.hub.events = {2: [{"event": "labeled", "label": {"name": n}, "created_at": at(m)} for n, m in (("cw:active", 150), ("cw:queued", 90))]}
++                self.do("claim")
++                self.do("notify", 2, GITHUB_ACTIONS="true")
++                self.assertEqual([c["body"] for c in self.hub.comments[2] if c["body"].startswith("CW-RESUME")],
++                                 ["CW-RESUME @%s the office works again, after a pause of 1 h 40 min (0 h 10 min without a task in the queue; 1 h 30 min queued but not started: %s). It took up this task." % (O.FOUNDER, words)])
++                O.run("git", "push", "-q", "origin", ":refs/heads/" + O.C["lock_branch"])
++
+     def test_notices_come_from_github_once_and_only_when_due(self):
+         bot = "github-actions[bot]"
+         put = lambda n, who, body: self.hub.comments.setdefault(n, []).append({"user": {"login": who}, "body": body, "created_at": self.now.isoformat()})
+@@ -2961,6 +2987,25 @@ class Dashboard(unittest.TestCase):
+         self.assertEqual(self.show([neo(-1)], [a])["office"]["state"], "working")  # two clocks may differ a little
+         self.assertEqual(self.show([good, "broken", lock()], [a])["office"]["state"], "working")  # an old unreadable entry changes nothing
+ 
++    def test_a_finished_record_beside_a_run_does_not_end_its_holders_work(self):
++        """29 December, 18:33 UTC: NEO closed a record on #227, begun before the claim, after NEO's claim record, and was shown waiting for ACE."""
++        work = lambda n, began: (n, 1, O.FOUNDER, "OFFICE-WORK " + json.dumps({"agent": "developer", "state": "done", "note": "w"}), {"created_at": ago(began).replace("+00:00", "Z")})
++        named = issue(4, "cw:active") | {"body": "**Lead:** NEO"}
++        for idle, n, began, want in [(2, 4, 13, "working"), (2, 196, 13, "working"), (2, 196, 3, "working"), (40, 4, 60, "unverified"), (60, 4, 90, "stalled")]:
++            with self.subTest((idle, n, began)):
++                claim = held(4, idle) | {"agent": "developer", "note": "planning", "assigned": {"4": {"since": ago(idle + 1), "runs": ["r"]}}}
++                m = self.show([claim], [named], comments=[work(n, max(began, idle + 2) if n == 4 else began)])
++                self.assertEqual(self.states(m)["NEO"], want)
++
++    def test_a_record_that_closes_the_delivered_work_keeps_it_delivered(self):
++        """29 December, 18:20 UTC, #228: the verdicts of GHOST and ECHO, then their "done" records a moment later. GHOST was shown available."""
++        work = lambda n, m, who: (n, m, O.FOUNDER, "OFFICE-WORK " + json.dumps({"agent": who, "state": "done", "note": "w"}))
++        said = [(228, 9, O.FOUNDER, "GHOST PASS " + SHA), (228, 8, O.FOUNDER, "CW-QA PASS " + SHA)]
++        m = self.show([lock()], comments=said + [work(228, 7, "security-cost-auditor"), work(228, 6, "qa-engineer")])
++        self.assertEqual([self.states(m)[x] for x in ("GHOST", "ECHO")], ["completed", "completed"])
++        m = self.show([lock()], comments=said + [work(196, 7, "security-cost-auditor")])  # other work closed since: not the present state
++        self.assertEqual(self.states(m)["GHOST"], "available")
++
+     def test_what_the_office_waits_for(self):
+         full = {"claims": [ago(9)] * O.LIM["runs"][0][1]}
+         q, go, rev = issue(1, "cw:queued"), issue(1, "cw:go"), [issue(n, "cw:review") for n in range(5, 5 + O.LIM["open_reviews"])]
+@@ -3051,7 +3096,9 @@ class Dashboard(unittest.TestCase):
+ 
+     def test_the_page_can_only_read(self):
+         page, html, model, scene, css = ((self.ROOT / f).read_text() for f in ("page.js", "index.html", "model.js", "scene.js", "board.css"))
+-        self.assertLess(sum(len(x.encode()) for x in (page, html, model, scene, css)), 150_000)
++        # The published page holds ledger.json too, which grows: 20,755 bytes for 47 entries on 29 December, about 441 each. Room for about ten more.
++        ledger = self.ROOT / "ledger.json"
++        self.assertLess(sum(len(x.encode()) for x in (page, html, model, scene, css)) + max(25_000, ledger.stat().st_size if ledger.exists() else 0), 150_000)
+         for f, text in (("page.js", page), ("scene.js", scene), ("board.css", css)):
+             self.assertNotRegex(text.replace("http://www.w3.org/2000/svg", ""), r"http://|@import|url\(", f)
+         self.assertNotIn("setInterval", scene)

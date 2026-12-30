@@ -66,6 +66,7 @@ Left out: this map itself and `docs/archive/`.
 | `docs/backlog/OFFICE_ASSIGNMENTS_4_7.md` | Ready task texts for office assignments 4 to 7 (#199), gaps found on the page, permissions needed. |
 | `docs/backlog/OFFICE_ASSIGNMENTS_8_10.md` | Proposed task texts for office assignments 8 to 10 (#199): repair after ECHO's fails, second drill, final evidence. |
 | `docs/backlog/office_a8_trial/` | NEO's trial for assignment 8 (#227): defects reproduced, draft repair, design. |
+| `docs/backlog/office_230_trial/` | NEO's trial for #230: draft repair on `68f3fd5`, bytes, tests, risks. |
 | `docs/backlog/OFFICE_BRIEFING_2026-12-30.md` | Founder's briefing of 30 December 2026: results, exact commits, lag, open criteria, founder's checks. |
 | `docs/backlog/office_night_2026-12-30/` | The night's independent reviews for #199: acceptance matrix (ECHO), recovery and concurrency (ORION), page (LUNA), operations (PULSE), cost and privacy (GHOST). |
 | `docs/backlog/OFFICE_HANDOVER.md` | ACE's handover to the founder of 28 December 2026: state, proof, founder's steps, estimate. |
