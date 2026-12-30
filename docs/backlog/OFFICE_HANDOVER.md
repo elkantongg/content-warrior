@@ -1,6 +1,6 @@
 # Office handover
 
-Kept by ACE for the founder. First part: state at 00:35 Singapore time (16:35 UTC) on 31 December 2026. Everything from "Earlier state" on is as last checked at 01:50 on 30 December and is kept as history. Authoritative: issue #199, `docs/office/ACCEPTANCE.md`.
+Kept by ACE for the founder. First part: state at 00:20 Singapore time (16:20 UTC) on 31 December 2026. Everything from "Earlier state" on is as last checked at 01:50 on 30 December and is kept as history. Authoritative: issue #199, `docs/office/ACCEPTANCE.md`.
 
 ## State on 31 December
 | Item | State | Proof |
