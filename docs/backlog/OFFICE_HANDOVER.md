@@ -1,6 +1,42 @@
-# Office handover, morning of 29 December 2026
+# Office handover
 
-Kept by ACE for the founder. Written 02:55 Singapore time, last checked 01:50 on 30 December. Authoritative: issue #199, `docs/office/ACCEPTANCE.md`.
+Kept by ACE for the founder. First part: state at 00:35 Singapore time (16:35 UTC) on 31 December 2026. Everything from "Earlier state" on is as last checked at 01:50 on 30 December and is kept as history. Authoritative: issue #199, `docs/office/ACCEPTANCE.md`.
+
+## State on 31 December
+| Item | State | Proof |
+|---|---|---|
+| True reason for a standstill (8, #227, #229) | Merged by the founder as `513a557`. ECHO passed; GHOST failed it for the page's size, repaired in #230 | #229 |
+| Second drill (9, #231) | Done. Silent 61 minutes, restarted once, each part once. ECHO's comparison: fail (two faults), F2 open | #231, #199 |
+| Permission for #230 and #232 | Merged by the founder as `8130e94` | #233 |
+| Repair (#230, #234) | Merged by the founder at 15:51 UTC as `ae3e355`, published 15:52. `c4f35ab` failed at ECHO, `19b32f0` passed at ECHO and GHOST; office tests 297 of 297 | #234 |
+| Final evidence (10, #232, #235) | Waits for the founder. `80b5398` failed at ECHO (three defects), `35f54efc4c0876a66fa23141868619474b72e62f` passed at ECHO and GHOST, `cw-tests` success | #235 |
+| #163 to #166 | On hold | their labels |
+
+### ECHO's check of the page during #230 and #232 (not posted on #199: the cloud guard refused the comment because it named the founder's approval command; it was not sent again)
+The recording ran from 14:41 to 16:12 UTC on the page as it was before #234. A fresh opening from 16:13 to 16:14 showed the present page, whose five files equal `main`. Most readings went through ECHO's logged-in helper, so they prove the page's logic and delay, not what a visitor without login gets.
+| Criterion | Verdict | Reason |
+|---|---|---|
+| F2 | open | 20 records shown, median 40 seconds late, at most 186; NEO, ECHO and GHOST seen at work. Not met as worded: the page was opened after both tasks were queued |
+| G1, G2, F11, assignment 6 | fail | faults 1 to 3 below |
+| G8 | fail in the recording | fault 2; correct in the fresh opening |
+| Assignment 7, point 4 | not met | nothing was interrupted in these runs |
+| F6 | open | no pause since #234; needs one of 30 minutes or more while a refusal stands |
+| A11, size only | pass | 144,144 bytes with `ledger.json`; GHOST measured the same. 5,856 bytes left, about 13 more entries |
+| F5, F7, G15 | pass, with limits | judged for #209 to #211 from GitHub's records alone. #210 and #211 were claimed 2 and 4 seconds before the merge before them; labels set by the office and by hand carry the same account |
+
+Faults:
+1. Present page: GHOST's verdict is read only as `GHOST PASS <commit>` or `GHOST FAIL <commit>`. The runs wrote "GHOST verdict: pass", and no rule names the form, so GHOST showed as waiting after it had passed #234 and #235. Confirmed by ACE in `office/board/model.js`.
+2. Recording: "#232 cannot start without your permission" stayed for 70 minutes after #233 had granted it. Point 5 of #230 keeps a refusal until a start, so the present code very likely still does this.
+3. Recording: the banner said "Unknown" about an old record of ECHO on #199 while room, panel and briefing said "available". Not tried on the present page.
+
+### Next
+1. The founder decides on #235.
+2. The founder decides whether faults 1 to 3 and a limit for the growing ledger go into one last repair, or are accepted as known.
+3. Only the founder: the steps listed in #235 under "What only the founder can confirm".
+
+Acceptance on 31 December is possible only if the known faults are accepted as they are. With one more repair, 1 or 2 January is more likely. An estimate.
+
+# Earlier state (30 December, 01:50)
 
 ## Where it stands
 | Item | State | Proof |
