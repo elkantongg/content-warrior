@@ -226,7 +226,7 @@ an older one (`8ac034c`), and one test machine hung for an hour during an instal
 ## Where each criterion stands (read from GitHub on 2026-12-30)
 This table replaces the older "Still open" lines above as the present reading; those lines stay as written then. Result is the last recorded verdict or record. Where a repair was merged afterwards and nobody judged the criterion again, the old result stands and the line says so.
 Evidence kinds: **live** = seen on the real system or page; **stand-in** = test or probe with a made-up GitHub or stand-in answers; **record** = what the repository or GitHub records, nothing observed for this line; **unknown** = no record.
-Count: 16 met, 5 not met, 15 open, 7 only the founder's (43). Nothing here is the founder's acceptance.
+Count: 16 met, 7 not met, 13 open, 7 only the founder's (43). Nothing here is the founder's acceptance.
 
 | # | Result | Evidence kind | Proof | Note |
 |---|---|---|---|---|
@@ -255,13 +255,13 @@ Count: 16 met, 5 not met, 15 open, 7 only the founder's (43). Nothing here is th
 | F10 | open | record | [ECHO #196](https://github.com/elkantongg/content-warrior/pull/196#issuecomment-8101979754) | later address, dashboard and freshness not covered |
 | F11 | not met | live | [#230](https://github.com/elkantongg/content-warrior/issues/230) | holder's state overridden; fault not reproduced in #231. Repair merged in #234, stand-in tests only, not re-judged |
 | G1 | not met | live | [second comparison](https://github.com/elkantongg/content-warrior/issues/199#issuecomment-8221314754) | repair merged in #234, stand-in tests only, not re-judged |
-| G2 | open | live; stand-in | [second comparison](https://github.com/elkantongg/content-warrior/issues/199#issuecomment-8221314754) | live check failed (D1); repair merged in #234 after it, no later live check |
-| G3 | met | live; stand-in | [first comparison](https://github.com/elkantongg/content-warrior/issues/199#issuecomment-8193952221) | live check predates the merges of #229 and #234 |
+| G2 | not met | live; stand-in | [second comparison](https://github.com/elkantongg/content-warrior/issues/199#issuecomment-8221314754) | live check failed (D1); repair merged in #234 after it, not re-judged |
+| G3 | met | live; stand-in | [second comparison](https://github.com/elkantongg/content-warrior/issues/199#issuecomment-8221314754) | replay pass at 12:45 UTC on 30 December, after the merge of #229; predates the merge of #234 |
 | G4 | only the founder's | unknown | [main, still open](https://github.com/elkantongg/content-warrior/blob/513a557b77d5a85e68e4f06880a5fcb56cbc4888/docs/office/ACCEPTANCE.md?plain=1#L101) | one genuine round with each of the eight not on record |
 | G5 | only the founder's | unknown | [main, still open](https://github.com/elkantongg/content-warrior/blob/513a557b77d5a85e68e4f06880a5fcb56cbc4888/docs/office/ACCEPTANCE.md?plain=1#L101) | no meeting of the founder on record |
 | G6 | only the founder's | unknown | [main, still open](https://github.com/elkantongg/content-warrior/blob/513a557b77d5a85e68e4f06880a5fcb56cbc4888/docs/office/ACCEPTANCE.md?plain=1#L101) | no assignment approved in a meeting |
-| G7 | met | record | [ECHO #200](https://github.com/elkantongg/content-warrior/pull/200#issuecomment-8113042472) | [repairs](https://github.com/elkantongg/content-warrior/pull/200#issuecomment-8114140392); findings 4 and 5 of a verdict that failed; no comparison with today's entries |
-| G8 | open | live; record | [second comparison](https://github.com/elkantongg/content-warrior/issues/199#issuecomment-8221314754) | met on [#200](https://github.com/elkantongg/content-warrior/pull/200#issuecomment-8113042472); failed live (D1); repair merged in #234, no later live check |
+| G7 | met | record | [ECHO #200](https://github.com/elkantongg/content-warrior/pull/200#issuecomment-8113042472) | [repairs](https://github.com/elkantongg/content-warrior/pull/200#issuecomment-8114140392); "Met except findings 4 and 5" (inside a verdict that failed), both repaired; no comparison with today's entries |
+| G8 | not met | live; record | [second comparison](https://github.com/elkantongg/content-warrior/issues/199#issuecomment-8221314754) | met on [#200](https://github.com/elkantongg/content-warrior/pull/200#issuecomment-8113042472); failed live (D1); repair merged in #234, not re-judged |
 | G9 | open | stand-in | [ECHO #201](https://github.com/elkantongg/content-warrior/pull/201#issuecomment-8115080021) | nothing for the Claude conversations |
 | G10 | open | stand-in | [ECHO #201](https://github.com/elkantongg/content-warrior/pull/201#issuecomment-8115080021) | the same |
 | G11 | open | stand-in | [ECHO #200](https://github.com/elkantongg/content-warrior/pull/200#issuecomment-8113042472) | page changed since; no real screen reader tried |
@@ -302,7 +302,7 @@ Both are live observation with a limit ECHO states: answers came directly and th
 - Lags: 20 values, median 64 s, longest 305 s. 41 panel passes, 328 comparisons, the room's word stood in panel and briefing in all; one contradicting second row (D2). Page calls: 106, at most 55 in any 60 minutes.
 - Limits it states: from 20:12 the page showed Disconnected (a gap in the observer); recovery from it unknown; records of 20:18, 20:38 and 20:44 not shown.
 
-Between the two, NEO measured 11 real claim records on the built page of #225 (branch, headless Chrome, requests forwarded through curl; not reproduced by ECHO): median 111.1 s, longest 181.3 s ([#225](https://github.com/elkantongg/content-warrior/pull/225)).
+Before both comparisons, NEO measured 11 real claim records for point 13 of #221 on the built page of #225 (branch, headless Chrome, requests forwarded through curl; not reproduced by ECHO): median 111.1 s, longest 181.3 s ([#225](https://github.com/elkantongg/content-warrior/pull/225)). These figures were not measured again after the rework ([#221 result](https://github.com/elkantongg/content-warrior/issues/221#issuecomment-8188388187)).
 No later comparison of the published page is on record after #234 was merged (the [last record on #199](https://github.com/elkantongg/content-warrior/issues/199#issuecomment-8224374622) is ECHO watching for #230; no result was posted by the time of this reading).
 
 ### Results of the tasks
