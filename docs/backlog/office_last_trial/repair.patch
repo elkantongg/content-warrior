@@ -1,0 +1,452 @@
+diff --git a/office/board/model.js b/office/board/model.js
+index da72cd8..db1fd16 100644
+--- a/office/board/model.js
++++ b/office/board/model.js
+@@ -90,7 +90,7 @@ const Board = (() => {
+       work: raw.comments.filter(c => mine(c) && c.body.startsWith("OFFICE-WORK ")).map(work).filter(Boolean),
+       more: { issues: raw.issues.length >= 100, pulls: raw.pulls.length >= 50 },
+       since: raw.comments.length < 100 ? "" : raw.comments[raw.comments.length - 1].updated_at,
+-      comments: raw.comments.filter(c => mine(c) || (c.user && c.user.login === BOT)).filter(c => /^(CW-[A-Z]+|GHOST (PASS|FAIL))\b/.test(c.body) || (c.user.login === BOT && /^@\S+ (recovery|this task is blocked)/.test(c.body)))
++      comments: raw.comments.filter(c => mine(c) || (c.user && c.user.login === BOT)).filter(c => /^(CW-[A-Z]+|GHOST (PASS|FAIL))\b|^GHOST verdict: (pass|fail)[ \t]*\r?\ncommit: [0-9a-f]{10,40}[ \t]*(\r?\n|$)/.test(c.body) || (c.user.login === BOT && /^@\S+ (recovery|this task is blocked)/.test(c.body)))
+         .map(c => ({ at: c.created_at, url: c.html_url, n: +c.issue_url.split("/").pop(), bot: c.user.login === BOT, edited: !!c.updated_at && c.updated_at !== c.created_at, body: line(c.body, 400) })),
+       runs: raw.runs.map(r => ({ event: r.event, conclusion: r.conclusion, at: r.updated_at }))};
+   }
+@@ -129,7 +129,13 @@ const Board = (() => {
+       || later(r.at) && (r.state === "held" ? r.issue === i.n : ended.test(r.note) && (d.lock[k + 1] || {}).note !== r.note))  // a rewritten note proves nothing
+       || own.some(x => later(x.at) && (x.bot ? /^(CW-(RESUME|NOTICE|DONE|MERGED)\b|@\S+ (this task is blocked|recovery: .*The task was started again))/ : /^CW-RESULT /).test(x.body))
+       || d.pulls.some(p => p.ref === "claude/cw-task-" + i.n && later(p.at));
+-    return started ? null : { ...c, grant: c.body.split("@")[0].split(" ").includes("grant") };
++    const codes = c.body.split("@")[0].trim().split(" ").slice(1), asks = codes.includes("grant"), lifted = asks && granted(i, d.given, c.at);
++    return started ? null : { ...c, codes, grant: asks && !lifted, lifted };
++  }
++  // Does main open exactly this task's closed files? Only a ledger made after the refusal can say so.
++  function granted(i, g, refused) {
++    const open = g && Date.parse(g.made) > Date.parse(refused) && g.grants[i.n], need = (i.files || []).filter(f => CLOSED.test(f));
++    return Array.isArray(open) && need.length > 0 && open.length === need.length && need.every(f => open.includes(f));
+   }
+   // Why #n is unfinished (control.py `waits_for`, merger not read), or "".
+   function unfinished(n, d) {
+@@ -145,8 +151,10 @@ const Board = (() => {
+   }
+   function holdback(i, d) {
+     const no = refusal(i, d);
+-    if (no) return "was refused at the last check" + (no.grant ? ": it needs your permission for files." : ".");
+-    if (d.since && Date.parse(i.updated) < Date.parse(d.since)) return "may have been refused at a check: that is not known, comments that old were not read.";
++    if (no && !no.lifted) return "was refused at the last check" + (no.grant ? ": it needs your permission for files." : ".");
++    // The permission was given since: the other reason counts, and dependencies as they stand now.
++    if (no && no.codes.some(c => !/^(grant|chain$|(dep|gone|circle|unready|depends):)/.test(c))) return "was refused at the last check: its text does not pass the rules.";
++    if (!no && d.since && Date.parse(i.updated) < Date.parse(d.since)) return "may have been refused at a check: that is not known, comments that old were not read.";
+     if (!i.depends) return "has no single readable `Depends on:` line.";
+     for (const n of i.depends) { const why = unfinished(n, d); if (why) return why; }
+     return "";
+@@ -201,21 +209,24 @@ const Board = (() => {
+   const EMPTY = ["Idle", "Blocked"], QUEUE = [...EMPTY, "About to start", "Queued task waits"];
+   const lone = (d, now, open) => d.pulls.find(p => p.open && p.ref.startsWith("office/") && !ready(p, d, now) && !open.some(w => w.n === p.n));
+   const noted = p => p ? "Office pull request #" + p.n + " is open and not ready, and nobody is recorded at work on it." : "";
+-  function beside(o, d) {
++  function beside(o, d, people, stale) {
++    const open = direct(d, o.now).filter(w => w.state !== "done"), live = open.filter(w => mins(o.now, w.at) <= stale);  // older: lapsed, as in status()
+     if (o.empty) {
+-      const note = noted(lone(d, o.now, direct(d, o.now).filter(w => w.state !== "done")));
++      const note = noted(lone(d, o.now, live));
+       return note ? { ...o, queue: { state: o.state, title: o.title, text: o.text }, state: "unverified", text: o.text + " " + note, note } : o;
+     }
+     if (!QUEUE.includes(o.title)) return o;
+     const empty = EMPTY.includes(o.title);
+     o = { ...o, queue: { state: o.state, title: o.title, text: o.text } };
+-    const open = direct(d, o.now).filter(w => w.state !== "done"), now = open.filter(w => fresh(w, o.now)), busy = now.filter(w => !["waiting", "blocked"].includes(w.state));
++    const now = open.filter(w => fresh(w, o.now)), busy = now.filter(w => !["waiting", "blocked"].includes(w.state));
+     const say = w => name(w.agent) + " " + w.state + " on #" + w.n;
+     if (busy.length) return { ...o, state: "working", title: "Office work", text: "Outside the queue: " + busy.map(say).join(", ") + "." };
+     if (now.length) return { ...o, state: "waiting", title: "Office work waits", text: "Outside the queue: " + now.map(say).join(", ") + "." };
+     if (!empty) return o;
+-    const lost = lone(d, o.now, open), note = noted(lost);
+-    if (open.length) return { ...o, state: "unverified", title: "Unknown", text: say(open[0]) + ", last recorded " + ago(o.now, open[0].at) + ". Nobody can say whether it goes on.", stale: true };
++    // What the people read, the office says: unknown for a record only while its owner is shown as unknown.
++    const doubt = open.find(w => people.some(a => a.key === w.agent && a.n === w.n && a.state === "unverified"));
++    if (doubt) return { ...o, state: "unverified", title: "Unknown", text: say(doubt) + ", last recorded " + ago(o.now, doubt.at) + ". Nobody can say whether it goes on." + (live.includes(doubt) ? "" : " It ended without proof."), stale: true };
++    const lost = lone(d, o.now, live), note = noted(lost);
+     if (lost) return { ...o, state: "unverified", title: "Unknown", text: o.text + " " + note, note };
+     return o;
+   }
+@@ -241,7 +252,7 @@ const Board = (() => {
+       ...(d.work || []).map(w => ({ ...w, tn: task(w.n), state: shut(w.n) ? "done" : w.state, past: !after(w.at, start(task(w.n))), begun: after(w.since, start(task(w.n))) }))].sort((a, b) => at(b.at) - at(a.at));
+     const made = [], add = (by, n, when, url, more) => { if (TEAM.some(t => t[0] === by) && parsed(when) && after(when, since(n))) made.push({ by, n, tn: n, at: when, url, ...more }); };
+     for (const c of d.comments.filter(c => !c.bot)) {
+-      const report = /^CW-REPORT ([A-Z]+)\b/.exec(c.body), verdict = /^(CW-QA|GHOST) (PASS|FAIL) ([0-9a-f]{10,40})\b/.exec(c.body);
++      const report = /^CW-REPORT ([A-Z]+)\b/.exec(c.body), verdict = /^(CW-QA|GHOST) (PASS|FAIL) ([0-9a-f]{10,40})\b/.exec(c.body.replace(/^GHOST verdict: (pass|fail) commit: /, (m, v) => "GHOST " + v.toUpperCase() + " "));
+       if (report) add(call(report[1]), task(c.n), c.at, c.url);
+       if (verdict) add(verdict[1] === "GHOST" ? "security-cost-auditor" : "qa-engineer", task(c.n), c.at, c.url, { verdict: true, fail: verdict[2] === "FAIL", sha: verdict[3] });
+     }
+@@ -277,10 +288,13 @@ const Board = (() => {
+     if (last && ahead(last.at)) return say("unverified", "own record is dated in the future", from(last));
+     if (mine && ahead(mine.at)) return say("unverified", "own delivery is dated in the future", from(mine));
+     const recovering = !!c.recovery && (key === LEAD || key === c.recovery.holder);
+-    if (key === LEAD && held && s.agent !== key && !recovering && !(own && at(own.at) > at(s.at)) && !(mine && at(mine.at) > at(s.at))) return say("waiting", "Waiting for " + name(s.agent), { n: s.issue, at: s.at, url: s.url });
++    // Their newest record is one outside the queue, open, and silent too long: nobody knows how it ended.
++    const newest = all[0], gone = !!newest && !newest.queue && newest.state !== "done" && age(newest.at) > cfg.limits.stale_min && age(newest.at) < RECENT && !(held && s.agent === key) && !recovering;
++    if (key === LEAD && held && s.agent !== key && !recovering && !gone && !(own && at(own.at) > at(s.at)) && !(mine && at(mine.at) > at(s.at))) return say("waiting", "Waiting for " + name(s.agent), { n: s.issue, at: s.at, url: s.url });
+     const makes = (who, n) => { const i = issue(n); return i && i.lead ? who === i.lead : !CHECKERS.includes(who) && who !== LEAD; };
+     if (mine && later(mine.at, theirs.find(r => r.state !== "done" || r.tn !== mine.tn)) && age(mine.at) < LAST && !(mine.fail && records.some(r => r.tn === mine.tn && makes(r.agent, mine.tn) && at(r.at) > at(mine.at))))
+       return say("completed", "delivered", from(mine));
++    if (gone) return say("unverified", "no news for over " + cfg.limits.stale_min + " minutes; ended without proof", { ...from(newest), ended: true });
+     const verdict = counting.find(m => m.verdict);
+     if (verdict && verdict.fail) {
+       const maker = records.find(r => !r.past && r.tn === verdict.tn && makes(r.agent, verdict.tn) && at(r.at) > at(verdict.at));
+@@ -346,6 +360,7 @@ const Board = (() => {
+     return Object.values(out).filter(e => parsed(e.at)).sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+   }
+ 
++  const given = x => x && parsed(x.made) ? { made: x.made, grants: x.grants && typeof x.grants === "object" ? x.grants : {} } : null;  // office/grants.json when the ledger was made
+   const ledger = x => (x && Array.isArray(x.entries) ? x.entries : []).filter(e => e && Number.isInteger(e.n) && typeof e.what === "string" && typeof e.why === "string" && parsed(e.at) && Array.isArray(e.who) && e.who.every(w => TEAM.some(t => t[1] === w)) && Array.isArray(e.pulls) && e.pulls.every(p => p && Number.isInteger(p.n) && typeof p.sha === "string"));
+ 
+   const SGT = 8 * 3600000, DAY = 86400000, SPANS = ["day", "week", "month"];
+@@ -430,8 +445,8 @@ const Board = (() => {
+   }
+ 
+   // sure: the misfit was seen twice; trouble: why reading failed.
+-  function model(d, cfg, now, readAt, sure = false, trouble = "", older = []) {
+-    const read = beside(office(d, cfg, now, readAt, sure), d), o = trouble ? failed(read, readAt, trouble) : read, people = team(facts(d, cfg, now, readAt, sure, trouble, false)), wants = attention(d, read), done = history(d, older), present = brief(d, o, people, wants, done);
++  function model(data, cfg, now, readAt, sure = false, trouble = "", older = [], grants = null) {
++    const d = { ...data, given: grants }, sound = team(facts(d, cfg, now, readAt, sure, "", false)), read = beside(office(d, cfg, now, readAt, sure), d, sound, cfg.limits.stale_min), o = trouble ? failed(read, readAt, trouble) : read, people = team(facts(d, cfg, now, readAt, sure, trouble, false)), wants = attention(d, read), done = history(d, older), present = brief(d, o, people, wants, done);
+     return { office: o, team: people, attention: wants, queue: [...o.go, ...o.queued], brief: present, history: done, roadmap: roadmap(d, o, present),
+       resumed: d.comments.filter(c => c.bot && /^CW-RESUME/.test(c.body)).map(c => ({ key: "resume:" + c.url, text: "The office works again on task #" + c.n + ".", url: c.url })) };
+   }
+@@ -455,6 +470,6 @@ const Board = (() => {
+     const p = call + ", " + text + "\n\n(The founder is speaking to " + call + " of the Claude Project Office. Follow .claude/skills/office/SKILL.md and answer as " + call + ". This chat is the front desk: do not claim or carry out office tasks here.)";
+     return "https://claude.ai/code?prompt=" + encodeURIComponent(p) + "&repositories=" + encodeURIComponent(repo);
+   }
+-  return { TEAM, STATES, LONGEST, word, slim, misfit, model, between, handovers, past, history, ledger, periods, SPANS, timeline, chat, ago };
++  return { TEAM, STATES, LONGEST, word, slim, misfit, model, between, handovers, past, history, ledger, given, periods, SPANS, timeline, chat, ago };
+ })();
+ if (typeof module !== "undefined") module.exports = Board;
+diff --git a/office/board/page.js b/office/board/page.js
+index 4bc3682..e623390 100644
+--- a/office/board/page.js
++++ b/office/board/page.js
+@@ -41,7 +41,7 @@ const store = {
+     return (k in memory && !(kept && memory[k] && Number.isFinite(kept.at) && Number.isFinite(memory[k].at) && kept.at > memory[k].at) ? memory[k] : kept) ?? d;
+   },
+   set(k, v) { try { localStorage.setItem("office." + k, JSON.stringify(v)); if (k in memory) { delete memory[k]; if (CARRY.includes(k)) keepsake(); } } catch { memory[k] = v; carry(k); } } };
+-let present = null, shown = 0, drawn = 0, picked = null, older = null, seen = store.get("seen", 0), scene = null, back = null, returning = false, said = "", soon = 0, busy = false, calls = 0;
++let present = null, shown = 0, drawn = 0, picked = null, older = null, grants = null, more = 0, wanted = false, rest = [], lost = false, followed = "", seen = store.get("seen", 0), scene = null, back = null, returning = false, said = "", soon = 0, busy = false, calls = 0;
+ 
+ const past = (x, now) => x && Number.isFinite(x.at) && x.at <= now ? x : null;
+ const when_ = (t, now) => Number.isFinite(t) && t <= now ? t : 0;
+@@ -134,7 +134,22 @@ async function get(url) {
+   try { return { until, body: await r.json() }; } catch { throw new Error("GitHub's answer could not be understood"); }
+ }
+ 
+-async function ledger() { try { older = Board.ledger((await get("ledger.json")).body); } catch { } if (known().snap) show(); }
++// Every tab reads it after each reading, its own or another tab's. The older entries are read only when asked for, and then with each new ledger.
++let answered = false;  // until the ledger answered, nothing is announced: a permission may be on main already
++async function ledger() {
++  try {
++    const b = (await get("ledger.json")).body, first = Board.ledger(b);
++    const g = Board.given(b);
++    if (g && !(grants && Date.parse(grants.made) > Date.parse(g.made))) grants = g;  // the newest read counts
++    more = b.more > 0 ? b.more : 0; older = [...first, ...rest];
++    if (wanted) {
++      try { const x = Board.ledger((await get("ledger-older.json")).body); if (x.length) rest = x; lost = x.length < more; } catch { lost = true; }
++      older = [...first, ...rest];
++    }
++  } catch { }
++  answered = true;
++  if (known().snap) show();
++}
+ 
+ const who = x => x ? [x.state, x.issue, x.agent].join(" ") : "", claimed = x => x ? [x.state, x.run, x.issue].join(" ") : "";
+ // Do the kept values alone break a reading?
+@@ -196,7 +211,6 @@ async function read() {
+     if (e.unusable) { discard(until); setTimeout(tick, 100); } else note({ at, done: true, trouble: { ...kept, [full ? "full" : claim ? "claim" : "switch"]: e.message }, until: Math.max(until, e.until || 0), early });
+   }
+   show();
+-  ledger();
+ }
+ 
+ async function alone() {
+@@ -237,8 +251,10 @@ function draw() {
+   const { now, snap, attempt, next, until, trouble: failed } = known(), clock = t => HOURS.format(new Date(t)), focus = held();
+   const trouble = failed || (until > now && next > now ? (log().length >= CAP ? "The page's own limit of " + CAP + " calls an hour is reached" : "GitHub's hourly limit for this connection is reached") : "");
+   const readAt = snap && Math.min(snap.times.claim, snap.times.full);
+-  const m = snap ? Board.model(snap.data, snap.cfg, now, readAt, snap.sure, failed, older || []) : null;
++  const m = snap ? Board.model(snap.data, snap.cfg, now, readAt, snap.sure, failed, older || [], grants) : null;
+   drawn = now; shown = m ? snap.at : 0; present = m && { m, at: snap.at };
++  const reading = (snap && snap.at) + " " + (attempt && attempt.at);
++  if (reading !== followed) { followed = reading; ledger(); }
+   const state = m ? m.office.title : trouble ? "Nothing can be shown: " + trouble + "." : "";
+   if (state !== said) $("say").textContent = said = state;
+   const odd = m && ["Unreadable record", "No record", "Wrong date", "Contradictory record"].includes(m.office.title);
+@@ -264,17 +280,17 @@ function draw() {
+   person(m);
+   place(m, snap);
+   briefing(m.brief, m.team);
+-  $("ledger").textContent = older ? "" : "Older entries could not be read; only recent ones are shown.";
++  fill("ledger", older ? lost ? "Older entries could not be read. " : null : "Older entries could not be read; only recent ones are shown.", more && (lost || !rest.length) ? el("button", { id: "older", onclick: () => { wanted = true; ledger(); } }, "Show " + more + " older " + (more === 1 ? "entry" : "entries")) : null);
+   fill("short", ...(snap.short.length ? [el("p", { className: "quiet" }, "Past: began and ended between two readings"), el("ul", {}, ...snap.short.map(x => el("li", {}, x.call + " on ", link(x.url, "#" + x.n), ", ", when(x.from, true), " to ", when(x.to, true))))] : []));
+   past_work(m.history, failed);
+   $("plan").replaceChildren(...(m.roadmap.length ? m.roadmap.map(g => el("section", {}, el("h3", {}, g.what), el("ul", {}, ...g.tasks.map(i => el("li", {}, link(i.url, i.title), i.about ? el("p", { className: "quiet" }, i.about) : null))))) : [el("p", {}, "Nothing is planned on GitHub.")]));
+   for (const x of document.querySelectorAll("#history details")) if (open.includes(x.id)) x.open = true;
+   if (focus && document.activeElement === document.body) { const e = held.find(focus); if (e) e.focus(); }
+-  tell([...m.attention, ...m.resumed]);
++  if (answered) tell([...m.attention, ...m.resumed]);
+   fresh();
+ }
+ 
+-const REDRAWN = ["attention", "person", "tags", "objective", "parts", "latest", "short", "spans", "history", "plan"];
++const REDRAWN = ["attention", "person", "tags", "objective", "parts", "latest", "short", "spans", "ledger", "history", "plan"];
+ const controls = id => [...document.querySelectorAll("#" + id + " a, #" + id + " button, #" + id + " summary")], sign = e => e.id || e.href || e.value;
+ function held() {
+   const on = document.activeElement;
+@@ -409,7 +425,7 @@ $("places").append(...[["At the desk, screen on", "Working, testing or reviewing
+   ["At your desk", "Needs your decision. The papers on it are the things that wait."], ["Under the clock", "The office's share of runs is used up for now."], ["In the lounge", "Available: no record in the last day."], ["Drawn in outline", "Nobody can say: the record is old or could not be read."],
+   ["Walking across", "Passed the work to a colleague. Seen once per record, or in a replay."], ["Board on the wall", "Tasks queued, running, waiting for you and blocked."]].flatMap(([k, v]) => fact(k, v)));
+ $("words-mean").append(...Object.entries(Board.STATES).flatMap(([k, v]) => [el("dt", {}, el("i", { className: "dot " + k }), Board.word(k)), el("dd", {}, v)]));
+-chosen(); alerts(); show(); ledger();
++chosen(); alerts(); show();
+ if (refused && line) { line.postMessage({ ask: true }); setTimeout(tick, 500 + Math.floor(Math.random() * 1000)); } else tick();
+ setInterval(tick, 15000 + Math.floor(Math.random() * 5000));
+ document.addEventListener("keydown", e => { if (e.key === "Escape" && picked) close(); });
+diff --git a/office/ledger.js b/office/ledger.js
+index 55bb8f6..757e1d3 100644
+--- a/office/ledger.js
++++ b/office/ledger.js
+@@ -13,6 +13,17 @@ async function make(get, now) {
+   return { made: new Date(now).toISOString(), entries: Board.history(Board.slim({ lock, issues, pulls, comments, runs: [] }, cfg)) };
+ }
+ 
++// The page's first load stays small however long the history is: ledger.json takes the newest entries up to CAP bytes, the older file the rest.
++// grants: office/grants.json as checked out from main; unread, it is left out, and the page asks for the permission as before.
++const CAP = 14000, bytes = x => Buffer.byteLength(JSON.stringify(x));
++function split({ made, entries }, grants) {
++  const first = { made, grants, more: entries.length, entries: [] };
++  if (bytes(first) > CAP) delete first.grants;
++  for (let size = bytes(first), k = 0; k < entries.length && (size += bytes(entries[k]) + 1) <= CAP; k++) first.entries.push(entries[k]);
++  first.more -= first.entries.length;
++  return { "ledger.json": first, "ledger-older.json": { entries: entries.slice(first.entries.length) } };
++}
++
+ module.exports = make;
+ if (require.main === module) (async () => {
+   const get = async address => {
+@@ -21,6 +32,8 @@ if (require.main === module) (async () => {
+     return r.json();
+   };
+   const ledger = await make(get, Date.now());
+-  fs.writeFileSync(path.join(__dirname, "board", "ledger.json"), JSON.stringify(ledger));
++  let grants;
++  try { grants = JSON.parse(fs.readFileSync(path.join(__dirname, "grants.json"), "utf8")); } catch { console.log("grants.json not read"); }
++  for (const [file, x] of Object.entries(split(ledger, grants))) fs.writeFileSync(path.join(__dirname, "board", file), JSON.stringify(x));
+   console.log(ledger.entries.length + " entries");
+ })().catch(e => { console.error(e.message); process.exit(1); });
+diff --git a/office/page_stub.js b/office/page_stub.js
+index 4d43525..564d639 100644
+--- a/office/page_stub.js
++++ b/office/page_stub.js
+@@ -38,7 +38,8 @@ module.exports = function open(start, github, kept = {}) {
+     document: { title: "", body, visibilityState: "visible", get activeElement() { return active || body; }, getElementById: i => { if (!ids[i]) throw new Error("no element " + i); return ids[i]; }, createElement: t => new Node(t), createElementNS: (_, t) => new Node(t),
+       querySelectorAll: q => q.startsWith("main ") || q.includes("details") ? Object.values(ids).flatMap(n => (q.includes("details") ? ["details"] : ["a", "button", "summary"]).flatMap(k => n.all(k))) : q.split(", ").flatMap(x => { const [id, tag] = x.slice(1).split(" "); return ids[id].all(tag); }), addEventListener: (k, f) => { listeners[k] = f; } },
+     fetch: async (url, options = {}) => {
+-      if (url === "ledger.json") return { ok: !!kept.ledger, status: kept.ledger ? 200 : 404, headers: { get: () => null }, json: async () => JSON.parse(JSON.stringify(kept.ledger)) };  // beside the page: no call to GitHub
++      const file = { "ledger.json": "ledger", "ledger-older.json": "older" }[url], there = kept[file];  // beside the page: no call to GitHub
++      if (file) return { ok: !!there, status: there ? 200 : 404, headers: { get: () => null }, json: async () => JSON.parse(JSON.stringify(there)) };
+       calls.push({ at: now, url, method: options.method || "GET", headers: Object.keys(options.headers || {}), credentials: options.credentials, ends: options.signal instanceof AbortSignal });
+       const a = github(url, now);
+       if (a.slow) {  // a.slow: the answer takes so many milliseconds of page time; `pass` and `seconds` move it on
+diff --git a/office/test_office.py b/office/test_office.py
+index 4f498e3..4121234 100644
+--- a/office/test_office.py
++++ b/office/test_office.py
+@@ -2907,7 +2907,7 @@ def traced(test, team, raw):
+             pass
+     for c in raw["comments"]:
+         records.add((c["html_url"], c["updated_at"] if c["body"].startswith("OFFICE-WORK ") else c["created_at"]))
+-        if re.match(r"(CW-REPORT [A-Z]+|(CW-QA|GHOST) (PASS|FAIL) [0-9a-f]{10,40})\b", c["body"]) and c["user"]["login"] == O.FOUNDER:
++        if re.match(r"(CW-REPORT [A-Z]+|(CW-QA|GHOST) (PASS|FAIL) [0-9a-f]{10,40}|GHOST verdict: (pass|fail)\r?\ncommit: [0-9a-f]{10,40})\b", c["body"]) and c["user"]["login"] == O.FOUNDER:
+             delivery.add((c["html_url"], c["created_at"]))
+     for p in raw["pulls"]:
+         delivery.add((p["html_url"], p["merged_at"] or p["created_at"]))
+@@ -2931,14 +2931,14 @@ class Dashboard(unittest.TestCase):
+         self.assertEqual(r.returncode, 0, r.stderr)
+         return json.loads(r.stdout)
+ 
+-    def show(self, states, issues=(), pulls=(), comments=(), runs=(), read=0, sure=False, older=()):
++    def show(self, states, issues=(), pulls=(), comments=(), runs=(), read=0, sure=False, older=(), given=None, now=None):
+         z = lambda t: t.replace("+00:00", "Z")
+         raw = {"lock": [{"sha": str(k), "html_url": "https://github.com/lock/%d" % k, "commit": {"message": s if isinstance(s, str) else json.dumps(s)}} for k, s in enumerate(states)],
+                "issues": [{"state": "open", "html_url": "https://github.com/i/%d" % i["number"], "closed_at": None, **i} for i in issues],
+                "pulls": [{"number": n, "title": "p", "html_url": "https://github.com/p/%d" % n, "head": {"ref": ref}, "state": "open", "draft": False, "created_at": z(ago(50)), "merged_at": None, "user": {"login": O.FOUNDER}, **k} for n, ref, k in pulls],
+                "comments": [{"created_at": z(ago(m)), "updated_at": z(ago(m)), "html_url": "https://github.com/c/%d" % n, "issue_url": "https://api.github.com/x/issues/%d" % n, "user": {"login": who}, "body": body, **dict(*more)} for n, m, who, body, *more in comments],
+                "runs": [{"event": e, "conclusion": c, "updated_at": z(ago(5))} for e, c in runs]}
+-        m, self.timeline = self.js("const s=B.slim(d.raw,d.cfg);return [B.model(s,d.cfg,d.now,d.now-d.read*60000,d.sure,'',d.older),B.timeline(s)]", raw=raw, read=read, sure=sure, older=older)
++        m, self.timeline = self.js("const s=B.slim(d.raw,d.cfg);return [B.model(s,d.cfg,d.now,d.now-d.read*60000,d.sure,'',d.older,d.given),B.timeline(s)]", raw=raw, read=read, sure=sure, older=older, given=given, **({"now": dt.datetime.fromisoformat(now).timestamp() * 1000} if now else {}))
+         traced(self, m["team"], raw)
+         # in every reading that any test here makes: room, panel and briefing say the same of each person, and only who has nothing rests
+         b, rows = m["brief"], {}
+@@ -3109,7 +3109,7 @@ class Dashboard(unittest.TestCase):
+             self.assertNotRegex(text.replace("http://www.w3.org/2000/svg", ""), r"http://|@import|url\(", f)
+         self.assertNotIn("setInterval", scene)
+         self.assertNotIn("fetch", scene + model)
+-        self.assertEqual({p.name for p in self.ROOT.iterdir()}, {"index.html", "board.css", "model.js", "scene.js", "page.js"} | ({"ledger.json"} if (self.ROOT / "ledger.json").exists() else set()))
++        self.assertEqual({p.name for p in self.ROOT.iterdir()}, {"index.html", "board.css", "model.js", "scene.js", "page.js"} | {f for f in ("ledger.json", "ledger-older.json") if (self.ROOT / f).exists()})
+         self.assertIn("""<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">\n""", html)
+         self.assertLess(html.index("Content-Security-Policy"), html.index("<link"))
+         for bad in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval(", "Authorization", "method:"):
+@@ -3376,11 +3376,154 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
+         a = echo([work(9, 11, "working"), work(9, 4, "done")], [claim])
+         self.assertEqual((a["state"], a["n"], a["also"]), ("working", 233, []))
+ 
++    # Records of 30 December 2026 (#199, #227, #230 to #235): ids, times and first lines as GitHub holds them.
++    T = staticmethod(lambda t: "2026-12-30T%s+00:00" % t)
++
++    def record(self, n, comment, time, body, who=O.FOUNDER, updated=None):
++        return (n, 0, who, body, {"created_at": self.T(time), "updated_at": self.T(updated or time), "html_url": "https://github.com/elkantongg/content-warrior/issues/%d#issuecomment-%d" % (n, comment)})
++
++    GHOST_235 = (235, 8226833328, "16:09:03", "GHOST verdict: pass\ncommit: 35f54efc4c0876a66fa23141868619474b72e62f\nscope: privacy and cost, issue #232 point 5")
++
++    def test_ghosts_verdict_with_a_commit_line_is_read(self):
++        """Point 1. #234 and #235: "GHOST verdict: pass", then "commit: <sha>". The refused forms are made from them."""
++        for now, records in [("15:16:00", [(234, 8225342075, "15:15:02", "GHOST verdict: pass\ncommit: c4f35ab1389bc48bd26908e410d197e79ed2ca81\npoint 8: met.")]),
++                             ("15:36:00", [(234, 8225893272, "15:34:55", "GHOST verdict: pass\ncommit: 19b32f094181cddbb7e35706dc9a572350de98ee\nchanges since c4f35ab")]),
++                             ("16:10:00", [(235, 8226801295, "16:07:52", "CW-QA PASS 35f54efc4c0876a66fa23141868619474b72e62f"), self.GHOST_235])]:
++            m = self.show([lock(at=self.T("15:00:00"))], comments=[self.record(*r) for r in records], now=self.T(now))
++            ghost = next(a for a in m["team"] if a["call"] == "GHOST")
++            self.assertEqual((ghost["state"], ghost["url"].split("-")[-1]), ("completed", str(records[-1][1])), now)
++        ghost = lambda body, who=O.FOUNDER: self.states(self.show([lock(at=self.T("15:00:00"))], comments=[self.record(235, 8226833328, "16:09:03", body, who)], now=self.T("16:10:00")))["GHOST"]
++        sha = "35f54efc4c0876a66fa23141868619474b72e62f"
++        self.assertEqual(ghost("GHOST verdict: fail\r\ncommit: %s\r\n" % sha), "completed")
++        for body in ("GHOST verdict: pass commit: " + sha, "GHOST verdict: pass\n\ncommit: " + sha, "GHOST verdict: pass\ncommit: " + sha + " and more", "GHOST verdict: passed\ncommit: " + sha,
++                     "**GHOST (Security & Cost Auditor): PASS** for `%s`" % sha, "note\nGHOST verdict: pass\ncommit: " + sha):
++            self.assertEqual(ghost(body), "available", body)
++        self.assertEqual(ghost(self.GHOST_235[3], "stranger"), "available")
++
++    def real_queue(self, now, given, state230="cw:queued", only232=False):
++        task = lambda n, label, deps, files, **k: issue(n, label, title="Task %d" % n, updated_at=self.T(k.pop("updated", "10:19:51")), body=body(deps=deps, files=files, stream="office"), **k)
++        t227 = task(227, "cw:review", "none", "none", state="closed", updated="10:16:51", closed_at=self.T("10:16:51"))
++        t231 = task(231, "cw:done", "#227", "none", state="closed", updated="11:43:40", closed_at=self.T("11:43:40"))
++        t230 = task(230, state230, "#227", "office/control.py, office/board/model.js, office/board/page.js, office/test_office.py", updated="10:18:44", state="closed" if state230 == "closed" else "open", closed_at=self.T("15:51:08") if state230 == "closed" else None)
++        if state230 == "closed":
++            t230["labels"] = [{"name": "cw:task"}, {"name": "cw:review"}]
++        t232 = task(232, "cw:queued", "#231, #230", "docs/office/ACCEPTANCE.md")
++        pulls = [(229, "claude/cw-task-227", {"state": "closed", "created_at": self.T("09:00:00"), "merged_at": self.T("10:16:50")}),
++                 (234, "claude/cw-task-230", {"state": "closed" if state230 == "closed" else "open", "created_at": self.T("15:05:14"), "merged_at": self.T("15:51:06") if state230 == "closed" else None})]
++        comments = [self.record(230, 8217694043, "10:19:18", "CW-REFUSED grant\n\n@elkantongg this task is not started: office/grants.json on main must open exactly ...", "github-actions[bot]"),
++                    self.record(232, 8217726952, "10:20:39", "CW-REFUSED grant dep:231 dep:230\n\n@elkantongg this task is not started: office/grants.json on main must open exactly docs/office/ACCEPTANCE.md", "github-actions[bot]")]
++        todo = [t227, t231, t232] + ([] if only232 and state230 == "cw:queued" else [t230])
++        m = self.show([lock(at=self.T("12:00:00"))], todo, pulls[:1] if state230 == "cw:queued" else pulls, comments, given=given, now=self.T(now))
++        return m, m["office"]["text"]
++
++    GRANT_233 = {"made": "2026-12-30T14:43:42Z", "grants": {"230": ["office/board/model.js", "office/board/page.js", "office/control.py", "office/test_office.py"], "232": ["docs/office/ACCEPTANCE.md"]}}  # #233, merged 14:42:56
++
++    def test_a_permission_that_is_on_main_is_not_asked_for_again(self):
++        """Point 2. #232: refused "grant dep:231 dep:230", granted by #233, listed until 15:53 because it also waited for #230."""
++        asks = lambda m: [a["text"].split(" cannot")[0] for a in m["attention"] if "permission" in a["text"]]
++        m, said = self.real_queue("15:45:00", self.GRANT_233, "cw:review")
++        self.assertEqual((asks(m), said), ([], "No queued task can start. Task #232, the first, waits for #230, which waits for you (the founder)."))
++        m, said = self.real_queue("15:51:30", self.GRANT_233, "closed")
++        self.assertEqual((asks(m), said), ([], "Task #232 is next. Recovery starts it at its next check."))
++        m, said = self.real_queue("14:44:00", self.GRANT_233)
++        self.assertEqual((asks(m), said), ([], "Task #230 is next. Recovery starts it at its next check."))
++        grants = lambda x, made="2026-12-30T14:43:42Z": {"made": made, "grants": x}
++        for name, g in [("no ledger", None), ("the ledger before #233", grants({}, "2026-12-30T10:16:55Z")), ("made before the refusal", {**self.GRANT_233, "made": "2026-12-30T10:19:00Z"}),
++                        ("partial", grants({"232": []})), ("another file", grants({"232": ["office/control.py"]})), ("one too many", grants({"232": ["docs/office/ACCEPTANCE.md", "office/control.py"]})), ("no list", grants({"232": "docs/office/ACCEPTANCE.md"})), ("no grants read", {"made": "2026-12-30T14:43:42Z", "grants": {}})]:
++            with self.subTest(name):
++                m, said = self.real_queue("15:45:00", g, "cw:review")
++                self.assertEqual((asks(m)[-1:], said.endswith("it needs your permission for files.")), (["Task #232"], True))
++
++    def test_every_open_tab_follows_the_new_ledger(self):
++        """Point 2, "every open tab follows at its next reading": two tabs, with storage and without."""
++        for blocked in (False, True):
++            with self.subTest(blocked=blocked):
++                r = self.page("""const T=t=>'2026-12-30T'+t+'Z';hub.lock=()=>[claim(T('14:40:00'),{state:'free',issue:undefined,run:undefined})];
++                  hub.issues=[{...task,number:232,body:'Depends on: none\\nFiles: docs/office/ACCEPTANCE.md',updated_at:T('10:19:51'),labels:[{name:'cw:task'},{name:'cw:queued'}]}];
++                  hub.comments=[{user:{login:'github-actions[bot]'},created_at:T('10:20:39'),updated_at:T('10:20:39'),html_url:'https://github.com/c/1',issue_url:'https://api.github.com/x/issues/232',body:'CW-REFUSED grant dep:231 dep:230'}];
++                  const kept={blocked:%s,ledger:{made:T('10:16:55'),entries:[],grants:{}}},at=Date.parse(T('14:41:00'));const a=open(at,github,kept);await a.settle();const b=open(at,github,kept);await b.settle();await together([a,b],1);
++                  const asks=()=>[a,b].map(p=>p.text('attention').includes('#232 cannot start without your permission'));const before=asks();
++                  kept.ledger={made:T('14:43:42'),entries:[],grants:{232:['docs/office/ACCEPTANCE.md']}};await together([a,b],%d);return [before,asks()]""" % (("true", 32) if blocked else ("false", 7)))
++                self.assertEqual(r, [[True, True], [False, False]])
++
++    ECHO_199 = (199, 8217674740, "10:18:30", 'OFFICE-WORK {"agent": "qa-engineer", "state": "reviewing", "note": "observation for assignment 9"}')
++
++    def test_a_record_that_lapsed_reads_the_same_everywhere(self):
++        """Point 3. ECHO's record on #199, "reviewing" at 11:38 (ECHO's report of #231, D2); read later with its later renewals left out. #230 and #232 were queued and refused."""
++        rec = lambda: self.record(*self.ECHO_199, updated="11:38:00")
++        look = lambda now, comments, todo=(), pulls=(): self.show([lock(at=self.T("11:30:00"))], todo, pulls, comments, now=self.T(now))
++        echo = lambda m: next(a for a in m["team"] if a["call"] == "ECHO")
++        m = look("13:08:00", [rec()])
++        self.assertEqual((m["office"]["title"], echo(m)["state"], "ended without proof" in echo(m)["why"]), ("Unknown", "unverified", True))
++        self.assertIn("ECHO reviewing on #199, last recorded 1 h 30 min ago. Nobody can say whether it goes on. It ended without proof.", m["office"]["text"])
++        row = next(r for r in m["brief"]["people"] + m["brief"]["others"] if r["call"] == "ECHO")
++        self.assertEqual((row["state"], "ended without proof" in row["part"]), ("unverified", True))
++        queued = [issue(n, "cw:queued", updated_at=self.T("10:19:51"), body=body(deps="none")) for n in (230, 232)]
++        m = look("13:08:00", [rec()], queued)  # a queued task keeps the banner
++        self.assertEqual((m["office"]["title"], "ECHO" in m["office"]["text"], echo(m)["state"]), ("About to start", False, "unverified"))
++        # its end: a newer record of the owner, the item closed, or 24 hours
++        later = self.record(233, 8219830595, "11:46:42", 'OFFICE-WORK {"agent": "qa-engineer", "state": "done", "note": "PASS 09ed583"}', updated="11:47:18")
++        closed = [(199, "office/p", {"state": "closed", "created_at": self.T("10:00:00")})]
++        for name, m in [("newer record", look("13:08:00", [rec(), later])), ("closed", look("13:08:00", [rec()], pulls=closed))]:
++            with self.subTest(name):
++                self.assertEqual((echo(m)["state"], m["office"]["title"]), ("available", "Idle"))
++        day = self.show([lock(at=self.T("11:30:00"))], comments=[rec()], now="2026-12-31T11:39:00+00:00")
++        self.assertEqual((echo(day)["state"], day["office"]["title"]), ("available", "Idle"))
++        # an open office change on which nobody is recorded stays unknown (F11)
++        m = look("13:08:00", [rec(), later], pulls=[(217, "office/x", {"created_at": self.T("10:00:00")})])
++        self.assertEqual((m["office"]["title"], "nobody is recorded" in m["office"]["text"]), ("Unknown", True))
++
++    def test_the_ledger_carries_the_grants(self):
++        with tempfile.TemporaryDirectory() as d:
++            self.ledger_of(d, "[]", grants='{"232": ["docs/office/ACCEPTANCE.md"]}')
++            self.assertEqual(json.loads((Path(d) / "board/ledger.json").read_text())["grants"], {"232": ["docs/office/ACCEPTANCE.md"]})
++
++    def ledger_of(self, d, tasks, grants="{}"):
++        """office/ledger.js run as cw-board runs it, against a GitHub whose task list is the JavaScript expression `tasks` (page number: p)."""
++        for f in ("ledger.js", "office.json", "board/model.js"):
++            (Path(d) / f).parent.mkdir(exist_ok=True)
++            shutil.copy(self.ROOT.parent / f, Path(d) / f)
++        (Path(d) / "grants.json").write_text(grants)
++        (Path(d) / "answer.js").write_text("const me={login:'%s'};globalThis.fetch=async a=>({ok:true,json:async()=>{const p=+/&page=(\\d+)/.exec(a)[1];return a.includes('/issues?')?%s:[]}})" % (O.FOUNDER, tasks))
++        r = subprocess.run(["node", "-r", d + "/answer.js", d + "/ledger.js"], capture_output=True, text=True)
++        self.assertEqual(r.returncode, 0, r.stderr)
++
++    def history_of(self, count, why):
++        return ("p>%d?[]:Array.from({length:100},(_,k)=>{const n=p*1000+k;return{number:n,title:'T',body:%s,user:me,state:'closed',closed_at:new Date(Date.UTC(2026,0,1)+n*60000).toISOString(),"
++                "html_url:'https://github.com/i/'+n,labels:[{name:'cw:task'},{name:'cw:done'}]}})") % (count // 100, why)
++
++    def page_bytes(self):
++        return sum((self.ROOT / f).stat().st_size for f in ("page.js", "index.html", "model.js", "scene.js", "board.css"))
++
++    def test_the_first_load_stays_small_however_long_the_history_is(self):
++        with tempfile.TemporaryDirectory() as d:
++            self.ledger_of(d, self.history_of(600, "'**Goal.** '+'é'.repeat(200)"))
++            first, older = Path(d) / "board/ledger.json", Path(d) / "board/ledger-older.json"
++            self.assertLessEqual(self.page_bytes() + first.stat().st_size, 144_000)
++            a, b = json.loads(first.read_text()), json.loads(older.read_text())
++            self.assertEqual((a["more"], len({e["n"] for e in a["entries"] + b["entries"]})), (len(b["entries"]), 600))
++            self.assertGreater(min(e["at"] for e in a["entries"]), max(e["at"] for e in b["entries"]))
++
++    def test_older_entries_are_read_when_asked_for(self):
++        e = lambda n: {"n": n, "what": "Entry %d" % n, "why": "w", "who": [], "at": ago(60 * 24 * n), "url": "https://github.com/i/%d" % n, "pulls": []}
++        r = self.page("""const p=open(d.now,github,{ledger:{entries:[%s],more:1},older:{entries:[%s]}});await p.settle();const b=p.ids.ledger.all('button')[0],out=[p.text('history').includes('Entry 9'),b&&b.textContent,api(p).length];
++          if(b){b.onclick();await p.settle();await p.pass(7)}return [...out,p.text('history').includes('Entry 9'),p.ids.ledger.all('button').length]""" % (json.dumps(e(2)), json.dumps(e(9))))
++        self.assertEqual(r, [False, "Show 1 older entry", 5, True, 0])
++
++    def test_older_entries_that_cannot_be_read_are_named(self):
++        e = {"n": 9, "what": "Entry 9", "why": "w", "who": [], "at": ago(60 * 24 * 9), "url": "https://github.com/i/9", "pulls": []}
++        r = self.page("""const kept={ledger:{entries:[],more:1}},p=open(d.now,github,kept);await p.settle();const L=p.ids.ledger,press=async()=>{const b=L.all('button')[0];if(b){b.onclick();await p.settle()}return [L.textContent,p.text('history').includes('Entry 9')]};
++          const out=[await press()];kept.older={entries:'broken'};out.push(await press());kept.older={entries:[%s]};out.push(await press());return out""" % json.dumps(e))
++        said = "Older entries could not be read. Show 1 older entry"
++        self.assertEqual(r, [[said, False], [said, False], ["", True]])
++
+     def test_the_page_and_its_ledger_leave_room(self):
+-        """#230, point 4. The published ledger.json had 21,529 bytes on 30 December; a ledger.json beside the page counts when it is larger."""
++        """Point 4. The five files with the largest ledger.json that office/ledger.js writes: many small entries fill its bound closest; a ledger.json beside the page counts when it is larger."""
++        with tempfile.TemporaryDirectory() as d:
++            self.ledger_of(d, self.history_of(2000, "''"), grants='{"232": ["docs/office/ACCEPTANCE.md"]}')
++            most = (Path(d) / "board/ledger.json").stat().st_size
+         ledger = self.ROOT / "ledger.json"
+-        page = sum((self.ROOT / f).stat().st_size for f in ("page.js", "index.html", "model.js", "scene.js", "board.css"))
+-        self.assertLessEqual(page + max(21_529, ledger.stat().st_size if ledger.exists() else 0), 150_000 - 6_000)
++        self.assertLessEqual(self.page_bytes() + max(most, ledger.stat().st_size if ledger.exists() else 0), 150_000 - 6_000)
+ 
+     def test_what_was_not_read_is_said_to_be_not_known(self):
+         many = [issue(n, "cw:held") for n in range(100, 200)]
