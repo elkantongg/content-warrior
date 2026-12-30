@@ -3333,6 +3333,33 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
                 self.assertEqual((said[0], m["attention"]), ("About to start", []))
         self.assertEqual(self.queue([task], comments=[no], lock_=[lock(at=ago(1)), held(230, 90) | {"agent": "developer"}])[1][0], "Queued task waits")  # a start before the refusal
 
+    def test_a_refusal_does_not_come_back_once_a_record_proves_a_start(self):
+        """#230: refused, granted, started, blocked by recovery, queued again, the claim records of the run no longer read. The refusal was shown anew."""
+        task = issue(230, "cw:queued", body=body(files="office/control.py", stream="office"), updated_at=ago(5))
+        no, bot = self.refused(230, "grant", 600), "github-actions[bot]"
+        said_ = lambda who, words, m=300: (230, m, who, words)
+        blocked = "@x this task is blocked: two attempts ended without a result. It will not be retried. Remove `cw:blocked` and add `cw:queued` to try again."
+        free = lambda note, m=300: lock(at=ago(m), note=note)
+        pull = lambda m: (50, "claude/cw-task-230", {"created_at": ago(m).replace("+00:00", "Z")})
+        look = lambda comments=(), lock_=None, pulls=(): self.queue([task], pulls, [no, *comments], lock_ or [free("#9 done", 1)])
+        started = [("blocked by recovery", {"comments": [said_(bot, blocked)]}), ("started again", {"comments": [said_(bot, "@x recovery: silent. The task was started again.")]}),
+                   ("taken up", {"comments": [said_(bot, "CW-RESUME @x the office works again")]}), ("told", {"comments": [said_(bot, "CW-NOTICE @x this task is blocked.")]}),
+                   ("finished", {"comments": [said_(bot, "CW-DONE @x this task is finished.")]}), ("merged", {"comments": [said_(bot, "CW-MERGED #50 as abc")]}),
+                   ("a pull request", {"pulls": [pull(300)]})] + [(note, {"lock_": [free("#9 done", 1), free(note), free("start #230: x", 400)]})
+                   for note in ("block #230: silent", "restart #230: silent", "refused #230: grant", "free #230: closed", "#230 blocked")]
+        for name, k in started:
+            with self.subTest(name):
+                m, said = look(**k)
+                self.assertEqual((said[0], m["attention"]), ("About to start", []))
+        not_started = [("nothing", {}), ("a kick", {"comments": [said_(bot, "@x recovery: silent. No cloud run answered 3 calls.")]}),
+                       ("not GitHub's account", {"comments": [said_(O.FOUNDER, blocked)]}), ("before the refusal", {"comments": [said_(bot, blocked, 700)], "pulls": [pull(700)]}),
+                       ("another task's end", {"lock_": [free("block #23: silent"), free("#2300 done", 400)]}),
+                       ("an old note written anew", {"lock_": [free("#230 blocked", 1), free("#230 blocked", 700)]})]
+        for name, k in not_started:
+            with self.subTest(name):
+                m, said = look(**k)
+                self.assertEqual((said[0], len(m["attention"])), ("Queued task waits", 1))
+
     def test_a_finished_record_ends_only_its_own_work(self):
         """30 December, 11:51 UTC: ECHO was shown available. Its record "reviewing" on #199 was open; it had passed #233 and closed that record."""
         work = lambda n, m, state: (n, m, O.FOUNDER, "OFFICE-WORK " + json.dumps({"agent": "qa-engineer", "state": state, "note": "observation"}), {"created_at": ago(93).replace("+00:00", "Z")})

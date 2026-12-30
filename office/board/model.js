@@ -120,13 +120,16 @@ const Board = (() => {
   const order = (a, b) => b.labels.includes("cw:first") - a.labels.includes("cw:first") || a.n - b.n;
 
   const several = list => list.length < 2 ? list.join("") : list.slice(0, -1).join(", ") + " and " + list[list.length - 1];
-  // GitHub's newest refusal, until the claim or a result shows a later start.
+  // GitHub's newest refusal, until a record shows a later start.
   function refusal(i, d) {
     const own = d.comments.filter(c => c.n === i.n), c = own.filter(c => c.bot && /^CW-REFUSED /.test(c.body)).sort((a, b) => Date.parse(b.at) - Date.parse(a.at))[0];
-    const later = t => Date.parse(t) > Date.parse(c.at);
-    const started = c && (d.lock.some(r => (r.state === "held" && r.issue === i.n && later(r.at)) || later(((r.assigned || {})[i.n] || {}).since))
-      || own.some(x => !x.bot && /^CW-RESULT /.test(x.body) && later(x.at)));
-    return c && !started ? { ...c, grant: c.body.split("@")[0].split(" ").includes("grant") } : null;
+    if (!c) return null;
+    const later = t => Date.parse(t) > Date.parse(c.at), ended = new RegExp("^(#" + i.n + " |(block|restart|refused|free) #" + i.n + ":)");
+    const started = d.lock.some((r, k) => later(((r.assigned || {})[i.n] || {}).since)
+      || later(r.at) && (r.state === "held" ? r.issue === i.n : ended.test(r.note) && (d.lock[k + 1] || {}).note !== r.note))  // a rewritten note proves nothing
+      || own.some(x => later(x.at) && (x.bot ? /^(CW-(RESUME|NOTICE|DONE|MERGED)\b|@\S+ (this task is blocked|recovery: .*The task was started again))/ : /^CW-RESULT /).test(x.body))
+      || d.pulls.some(p => p.ref === "claude/cw-task-" + i.n && later(p.at));
+    return started ? null : { ...c, grant: c.body.split("@")[0].split(" ").includes("grant") };
   }
   // Why #n is unfinished (control.py `waits_for`, merger not read), or "".
   function unfinished(n, d) {
