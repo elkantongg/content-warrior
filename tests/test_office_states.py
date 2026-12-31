@@ -87,6 +87,49 @@ class Unseen(unittest.TestCase):
                 self.assertEqual(self.states(m), eight("available", ACE="recovering", NEO="recovering", ECHO="waiting", GHOST="waiting"))
                 self.assertEqual((m["brief"]["n"], [self.rows(m)[x]["part"] for x in ("ACE", "NEO")]), (1, ["the run is restarted"] * 2))
 
+    def test_an_open_record_reads_unknown_after_a_day_too(self):
+        # #252: no age ends an open record of a task that is listed as open, as an issue or as a pull request.
+        issue = [T.issue(196, "cw:direct")]
+        for minutes in (1439, 1441, 10000):
+            for name, todo, pulls in [("issue", issue, []), ("pull request", [], self.CHANGE)]:
+                with self.subTest(minutes=minutes, listed=name):
+                    m = self.show([T.lock(at=T.ago(20000))], todo, pulls, [record("developer", "working", minutes, minutes + 9)])
+                    self.assertEqual((self.states(m), m["office"]["state"]), (eight("available", NEO="unverified"), "unverified"))
+                    self.assertIn("ended without proof", self.rows(m)["NEO"]["part"])
+                    self.assertIn("NEO working on #196", m["office"]["text"])
+
+    def test_the_end_of_the_task_ends_an_old_record(self):
+        # #252: closed, merged (pull request, or the task's own while its issue stays open), or not listed at all.
+        old = record("developer", "working", 3000, 3009)
+        merged = [(197, "claude/cw-task-196", {"state": "closed", "merged_at": stamp(2000)})]
+        for name, todo, pulls in [("issue closed", [T.issue(196, "cw:direct", state="closed", closed_at=T.ago(2000))], []),
+                                  ("pull request closed", [], [(196, "office/x", {"state": "closed"})]),
+                                  ("task merged", [T.issue(196, "cw:direct")], merged), ("not listed", [], [])]:
+            with self.subTest(name):
+                m = self.show([T.lock(at=T.ago(20000))], todo, pulls, [old])
+                self.assertEqual((self.states(m), m["office"]["title"]), (eight("available"), "Idle"))
+
+    def test_only_a_later_record_on_the_same_task_or_a_delivery_ends_it(self):
+        # #252: a record on another task hides nothing; on the same task, or a verdict after it, ends it.
+        todo, old = [T.issue(196, "cw:direct")], record("qa-engineer", "reviewing", 3000, 3009)
+        other = (233, 2000, O.FOUNDER, "OFFICE-WORK " + json.dumps({"agent": "qa-engineer", "state": "done", "note": "n"}))
+        for name, later, want in [("another task", other, "unverified"), ("same task", record("qa-engineer", "done", 2000, 2009), "available"),
+                                  ("delivery", (196, 2000, O.FOUNDER, "CW-QA PASS " + T.SHA), "available"),
+                                  ("delivery before it", (196, 4000, O.FOUNDER, "CW-QA PASS " + T.SHA), "unverified")]:
+            with self.subTest(name):
+                m = self.show([T.lock(at=T.ago(20000))], todo, comments=[old, later])
+                self.assertEqual((self.states(m)["ECHO"], m["office"]["title"]), (want, "Unknown" if want == "unverified" else "Idle"))
+
+    def test_a_replay_of_a_release_denies_no_proof(self):
+        # #252, G3: the verdict is on GitHub, but a replay has the claim's records only.
+        lock = [T.lock(at=T.ago(10), note="#1 review"), T.held(1, 20) | {"agent": "qa-engineer", "note": "n", "stage": "checking"}]
+        verdict = (1, 12, O.FOUNDER, "CW-QA PASS " + T.SHA)
+        live = self.show(lock, [T.issue(1, "cw:review")], comments=[verdict])
+        self.assertNotIn("proof", next(a for a in live["team"] if a["call"] == "ECHO")["why"])
+        raw = {"lock": [{"html_url": "https://github.com/lock/%d" % k, "commit": {"message": json.dumps(s)}} for k, s in enumerate(lock)], "issues": [], "pulls": [], "comments": [], "runs": []}
+        team = self.js("return B.past(B.slim(d.raw,d.cfg),0,d.cfg).team", raw=raw)
+        self.assertEqual([a["why"] for a in team if "proof" in a["why"]], ["only the claim's records are known for that moment; proof is not known"])
+
     def test_replay_before_during_and_after_a_run_for_all_eight(self):
         # G3, line 59: only recorded entries. F11 (2), line 51, and G1, line 57: what a moment's records do not say is unknown, not idle.
         # NEO and ECHO during a run are also in test_replay_shows_the_records_and_never_as_live; the other six, and after a delivery, were not asked.
