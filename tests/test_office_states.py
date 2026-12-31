@@ -99,15 +99,29 @@ class Unseen(unittest.TestCase):
                     self.assertIn("NEO working on #196", m["office"]["text"])
 
     def test_the_end_of_the_task_ends_an_old_record(self):
-        # #252: closed, merged (pull request, or the task's own while its issue stays open), or not listed at all.
+        # #252: closed (issue or pull request), or not listed at all.
         old = record("developer", "working", 3000, 3009)
-        merged = [(197, "claude/cw-task-196", {"state": "closed", "merged_at": stamp(2000)})]
         for name, todo, pulls in [("issue closed", [T.issue(196, "cw:direct", state="closed", closed_at=T.ago(2000))], []),
                                   ("pull request closed", [], [(196, "office/x", {"state": "closed"})]),
-                                  ("task merged", [T.issue(196, "cw:direct")], merged), ("not listed", [], [])]:
+                                  ("not listed", [], [])]:
             with self.subTest(name):
                 m = self.show([T.lock(at=T.ago(20000))], todo, pulls, [old])
                 self.assertEqual((self.states(m), m["office"]["title"]), (eight("available"), "Idle"))
+
+    def test_a_merge_after_the_record_ends_it_while_the_issue_stays_open(self):
+        # #252. ECHO, who is not the lead, so no delivery is counted from the merge: only the merge itself can end the record.
+        for name, merged, want in [("merged after", 2000, "available"), ("merged before", 4000, "unverified")]:
+            with self.subTest(name):
+                pulls = [(197, "claude/cw-task-196", {"state": "closed", "merged_at": stamp(merged)})]
+                m = self.show([T.lock(at=T.ago(20000))], [T.issue(196, "cw:direct")], pulls, [record("qa-engineer", "reviewing", 3000, 3009)])
+                self.assertEqual(self.states(m)["ECHO"], want)
+
+    def test_a_delivered_record_stays_ended_when_the_task_is_assigned_again(self):
+        # #252: the verdict is older than the present assignment, but it still ended the record before it.
+        comments = [record("qa-engineer", "reviewing", 3000, 3009), (196, 2000, O.FOUNDER, "CW-QA PASS " + T.SHA)]
+        again = T.lock(at=T.ago(100), assigned={"196": {"since": T.ago(100)}})
+        m = self.show([again], [T.issue(196, "cw:direct")], comments=comments)
+        self.assertEqual((self.states(m)["ECHO"], m["office"]["title"]), ("available", "Idle"))
 
     def test_only_a_later_record_on_the_same_task_or_a_delivery_ends_it(self):
         # #252: a record on another task hides nothing; on the same task, or a verdict after it, ends it.

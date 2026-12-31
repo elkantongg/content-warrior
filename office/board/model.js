@@ -253,7 +253,7 @@ const Board = (() => {
     const records = [
       ...d.lock.filter(r => r.state === "held").map(r => ({ agent: r.agent, n: r.issue, tn: r.issue, at: r.at, url: r.url, note: line(r.note), state: STAGES[r.stage] || "working", queue: true, past: !(held && r.issue === s.issue && r.run === s.run) })),
       ...(d.work || []).map(w => ({ ...w, tn: task(w.n), state: shut(d, w.n) ? "done" : w.state, past: !after(w.at, start(task(w.n))), begun: after(w.since, start(task(w.n))) }))].sort((a, b) => at(b.at) - at(a.at));
-    const made = [], add = (by, n, when, url, more) => { if (TEAM.some(t => t[0] === by) && parsed(when) && after(when, since(n))) made.push({ by, n, tn: n, at: when, url, ...more }); };
+    const made = [], ever = [], add = (by, n, when, url, more) => { if (TEAM.some(t => t[0] === by) && parsed(when)) { const m = { by, n, tn: n, at: when, url, ...more }; ever.push(m); if (after(when, since(n))) made.push(m); } };
     for (const c of d.comments.filter(c => !c.bot)) {
       const report = /^CW-REPORT ([A-Z]+)\b/.exec(c.body), verdict = /^(CW-QA|GHOST) (PASS|FAIL) ([0-9a-f]{10,40})\b/.exec(c.body.replace(/^GHOST verdict: (pass|fail) commit: /, (m, v) => "GHOST " + v.toUpperCase() + " "));
       if (report) add(call(report[1]), task(c.n), c.at, c.url);
@@ -285,7 +285,7 @@ const Board = (() => {
     const age = t => mins(now, t), ahead = t => age(t) < -SKEW;
     const bad = trouble ? "the last reading failed: " + trouble : (now - readAt) / 60000 > OLD_PAGE ? "GitHub was last read more than " + OLD_PAGE + " minutes ago" : d.broken || !d.lock[0] ? "the claim cannot be read"
       : ahead(s.at) ? "the claim is dated in the future" : sure && held ? "the claim is held for a task that is closed or not active" : "";
-    return { d, cfg, now, s, held, records, made, recovery, bad, partial, age, ahead, after, task };
+    return { d, cfg, now, s, held, records, made, ever, recovery, bad, partial, age, ahead, after, task };
   }
 
   function status(key, c) {
@@ -304,8 +304,8 @@ const Board = (() => {
     if (last && ahead(last.at)) return say("unverified", "own record is dated in the future", from(last));
     if (mine && ahead(mine.at)) return say("unverified", "own delivery is dated in the future", from(mine));
     const recovering = !!c.recovery && (key === LEAD || key === c.recovery.holder);
-    // Open and silent too long; a delivery closes it.
-    const silent = r => !r.queue && r.state !== "done" && age(r.at) > cfg.limits.stale_min && !made.some(m => m.by === key && m.tn === r.tn && at(m.at) >= at(r.at));
+    // Open and silent too long; any later delivery closes it.
+    const silent = r => !r.queue && r.state !== "done" && age(r.at) > cfg.limits.stale_min && !c.ever.some(m => m.by === key && m.tn === r.tn && at(m.at) >= at(r.at));
     // Age ends none of an open, unmerged task.
     const lasting = r => still(d, r.n) && !shut(d, r.tn) && !d.pulls.some(p => p.ref === "claude/cw-task-" + r.tn && p.merged && at(p.merged) >= at(r.at));
     const newest = all[0], gone = !!newest && silent(newest) && (age(newest.at) < RECENT || lasting(newest)) && !(held && s.agent === key) && !recovering;
