@@ -1,4 +1,4 @@
-// Makes the ledger of finished work for the office page from GitHub's records: every task, office change, comment and state of the claim, not only the newest that the page can read.
+// Makes the ledger of finished work and of work never closed for the office page from GitHub's records: every task, office change, comment and state of the claim, not only the newest that the page can read.
 // Runs in cw-board before the page is published. Plain code, no model. Node only. The entries come from Board.history, the same code that the page uses.
 "use strict";
 const fs = require("fs"), path = require("path"), Board = require("./board/model.js"), cfg = JSON.parse(fs.readFileSync(path.join(__dirname, "office.json"), "utf8"));
@@ -9,22 +9,28 @@ async function all(get, address) {  // every page of a list; a page that cannot 
 }
 
 async function make(get, now) {
-  const [lock, issues, pulls, comments] = [await all(get, "commits?sha=" + encodeURIComponent(cfg.lock_branch)), await all(get, "issues?state=all&labels=cw:task&creator=" + cfg.founder), await all(get, "pulls?state=closed"), await all(get, "issues/comments?sort=created&direction=desc")];
-  return { made: new Date(now).toISOString(), entries: Board.history(Board.slim({ lock, issues, pulls, comments, runs: [] }, cfg)) };
+  const [lock, issues, pulls, comments] = [await all(get, "commits?sha=" + encodeURIComponent(cfg.lock_branch)), await all(get, "issues?state=all"), await all(get, "pulls?state=all"), await all(get, "issues/comments?sort=created&direction=desc")];
+  const data = Board.slim({ lock, issues, pulls, comments, runs: [] }, cfg), open = issues.filter(i => i.state === "open").map(i => i.number);  // GitHub lists pull requests among the issues
+  return { made: new Date(now).toISOString(), work: Board.unclosed(data, cfg, open), entries: Board.history(data) };
 }
 
 // The page's first load stays small however long the history is: ledger.json takes the newest entries up to CAP bytes, the older file the rest.
 // grants: office/grants.json as checked out from main; unread, it is left out, and the page asks for the permission as before.
-const CAP = 14000, bytes = x => Buffer.byteLength(JSON.stringify(x));
-function split({ made, entries }, grants) {
-  const first = { made, grants, more: entries.length, entries: [] };
+const CAP = 11000, bytes = x => Buffer.byteLength(JSON.stringify(x));
+function split({ made, work, entries }, grants) {
+  const first = { made, grants, more: entries.length, left: work.length, work: [], entries: [] };
   if (bytes(first) > CAP) delete first.grants;
-  for (let size = bytes(first), k = 0; k < entries.length && (size += bytes(entries[k]) + 1) <= CAP; k++) first.entries.push(entries[k]);
+  let size = bytes(first);
+  const fill = (to, from) => { for (const x of from) { if (size + bytes(x) + 1 > CAP) break; size += bytes(x) + 1; to.push(x); } };
+  fill(first.work, work);  // first: older entries have a second file, these records have none
+  fill(first.entries, entries);
   first.more -= first.entries.length;
+  first.left -= first.work.length;
   return { "ledger.json": first, "ledger-older.json": { entries: entries.slice(first.entries.length) } };
 }
 
 module.exports = make;
+make.split = split;
 if (require.main === module) (async () => {
   const get = async address => {
     const r = await fetch("https://api.github.com/repos/" + cfg.repo + "/" + address, { headers: { Accept: "application/vnd.github+json", ...(process.env.GH_TOKEN ? { Authorization: "Bearer " + process.env.GH_TOKEN } : {}) } });
@@ -35,5 +41,5 @@ if (require.main === module) (async () => {
   let grants;
   try { grants = JSON.parse(fs.readFileSync(path.join(__dirname, "grants.json"), "utf8")); } catch { console.log("grants.json not read"); }
   for (const [file, x] of Object.entries(split(ledger, grants))) fs.writeFileSync(path.join(__dirname, "board", file), JSON.stringify(x));
-  console.log(ledger.entries.length + " entries");
+  console.log(ledger.entries.length + " entries, " + ledger.work.length + " open records");
 })().catch(e => { console.error(e.message); process.exit(1); });

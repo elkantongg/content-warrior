@@ -190,7 +190,7 @@ async function read() {
         early = [...early, at]; full = true; note({ early, full: at });
         rest = await some(REST);
       }
-      if (full) { const [issues, pulls, comments] = rest, f = slim({ issues, pulls, comments }); data = { ...data, issues: f.issues, pulls: f.pulls, work: f.work, comments: f.comments, since: f.since, more: f.more }; }
+      if (full) { const [issues, pulls, comments] = rest, f = slim({ issues, pulls, comments }); data = { ...data, issues: f.issues, pulls: f.pulls, work: f.work, over: f.over, comments: f.comments, since: f.since, more: f.more }; }
       const prior = before && claimed(before.data.lock[0]) === claimed(data.lock[0]) ? before.misfit : null;
       const misfit = full ? Board.misfit(data) : prior, sure = full ? !!misfit && prior === misfit : !!before && before.sure && !!prior && Board.misfit(data) === prior;
       const times = { claim: claim ? at : before.times.claim, full: full ? at : before.times.full, sw: sw ? at : before.times.sw };
@@ -285,6 +285,7 @@ function draw() {
     : lone ? ["Delayed", "This tab reads every 30 minutes"] : ["Live", ""];
   const fresh = () => { $("fresh").textContent = mark; $("fresh").className = mark === "Live" ? "" : "bad"; };
   $("source").textContent = (reason ? reason + ". " : "") + (m ? "GitHub read at " + clock(snap.times.full) + (snap.times.claim > snap.times.full ? ", the claim alone " + Board.ago(now, snap.times.claim) : "") + ". Office switch read " + Board.ago(now, snap.times.sw) + ". " : "")
+    + (grants && grants.left ? "Records of open work that did not fit in the ledger and are not shown: " + grants.left + ". " : "")
     + (lone ? "This browser keeps nothing between tabs, so each tab reads when opened and every 30 minutes. More than six such tabs, or twelve newly opened in an hour, pass GitHub's limit. " : "")
     + "Singapore time. Next reading by itself at " + clock(Math.max(next, now)) + ", then every " + (lone ? "30 minutes." : "3 minutes for the claim and 6 for the rest.");
   if (!m) { $("banner").className = "unverified"; $("banner").replaceChildren(el("p", {}, trouble ? "Nothing can be shown: " + trouble + "." : "Reading GitHub…"));
