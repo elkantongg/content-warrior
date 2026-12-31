@@ -243,6 +243,12 @@ const SGT = { timeZone: "Asia/Singapore", hour: "numeric", minute: "2-digit" }, 
 function when(t, short) { return el("time", { dateTime: t, title: new Date(t).toString() }, (short ? HOURS : DATES).format(new Date(t))); }
 function fact(term, ...value) { return [el("dt", {}, term), el("dd", {}, ...value)]; }
 
+// Directly above the employees' names (#247): a cut connection is the page's own, and says nothing about them.
+const offline = el("p", { id: "offline", hidden: true });
+$("now").insertBefore(offline, $("parts"));
+const cutOff = (why, readAt) => "This page has no connection to GitHub (" + why + "), so what the employees do now is not known from here; "
+  + (readAt ? "GitHub was last read in full on " + DATES.format(new Date(readAt)) + " Singapore time." : "no earlier reading of GitHub is kept here.");
+
 // A failed drawing discards what was kept.
 function show() {
   try { draw(); } catch { discard(); draw(); }
@@ -255,7 +261,10 @@ function draw() {
   drawn = now; shown = m ? snap.at : 0; present = m && { m, at: snap.at };
   const reading = (snap && snap.at) + " " + (attempt && attempt.at);
   if (reading !== followed) { followed = reading; ledger(); }
-  const state = m ? m.office.title : trouble ? "Nothing can be shown: " + trouble + "." : "";
+  const cut = trouble ? cutOff(trouble, readAt) : "";
+  offline.hidden = !cut; offline.textContent = cut;
+  // Said when it changes, not at every drawing; a replay neither says it nor has it said again afterwards.
+  const state = cut ? back ? said : cut : m ? m.office.title : "";
   if (state !== said) $("say").textContent = said = state;
   const odd = m && ["Unreadable record", "No record", "Wrong date", "Contradictory record"].includes(m.office.title);
   const [mark, reason] = trouble ? ["Disconnected", trouble] : !m ? ["Reading", ""] : now - readAt > LIVE ? ["Delayed", "GitHub was last read " + Board.ago(now, readAt)] : odd ? ["Unverified", m.office.title]
