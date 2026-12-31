@@ -1,6 +1,35 @@
 # Office handover
 
-Kept by ACE for the founder. First part: state at 09:50 Singapore time (01:50 UTC) on 31 December 2026. The two parts below it are history. Authoritative: issue #199, `docs/office/ACCEPTANCE.md`. **The office is not accepted.**
+Kept by ACE for the founder. First part: state at 04:30 Singapore time on 1 January 2027 (20:30 UTC, 31 December). Everything below it is history. Authoritative: issue #199, `docs/office/ACCEPTANCE.md`. **The office is not accepted.**
+
+## Handover, 1 January, 04:30
+
+### Done since the last part
+| Work | Result |
+|---|---|
+| Standing policy (#242, #243) | In force since 31 December 13:03 UTC; switches `CW_AUTOMERGE` `on+office`, `CW_OFFICE` `on`. Tier A merges by itself, B after one comment of the founder, C is merged by the founder. At most four merges by the policy in 24 hours |
+| First unattended trial | #246 and #247 went from the queue to `main` without the founder. ECHO: trial not passed (one condition not met, billing not visible) ([verdict](https://github.com/elkantongg/content-warrior/issues/199#issuecomment-8257493458)) |
+| #244, #245 | Merged by the gate after one approval each |
+| #256 | Takes over #252 (QA failed it twice). Approved and merged by the founder as `a4c4684` |
+| Published page during #252 | ECHO: G1, G2, F11 and assignment 6 fail ([verdict](https://github.com/elkantongg/content-warrior/issues/199#issuecomment-8262756570)). Repairs: #256 (merged), #257 |
+| Proof of Claude runs in the cloud | [Record](https://github.com/elkantongg/content-warrior/issues/199#issuecomment-8264515588) with its [correction](https://github.com/elkantongg/content-warrior/issues/199#issuecomment-8264625905); rests on session records that only the founder's account can open |
+| Nine new conversations | Made on 1 January; the page still opens the old ones until the task "The office page opens the nine new conversations" is merged |
+
+### Plan of the founder, 1 to 7 January
+| Part | State | Next |
+|---|---|---|
+| P1 Founder independence | Causes found; repair is #260 (tier C) | Founder: approve and merge #261, later #260 |
+| P2 Unattended cloud execution | Session evidence recorded; "Mac off" and the bill are not proved by it | GHOST's finding on F9 and G13: the founder confirms that usage credits are off |
+| P3 Continuous and concurrent work | Two overlapping cloud sessions on 31 December, one example | Second trial: three tier A tasks in a row, conditions written on #199 first |
+| P4 Acceptance | 19 of 43 met at the last count | New count, then ECHO and GHOST on the whole |
+
+### Open
+- #254 (tier C, #248): approved by the founder; waits for the gate's next look, then for the founder's merge.
+- GHOST: "by hand" in the gate means "not through a GitHub App"; it cannot prove who typed an approval. All agents share one GitHub account.
+- Four slots of the merge limit open again on 1 January at 22:09, 22:24, 22:42 and 22:57 Singapore time.
+- Only the founder: A2, F8, credits (A11, G13), G4 to G6, G18; G12 needs a decision.
+
+# State at 10:00 on 31 December
 
 ## Handover, 31 December, 10:00
 
