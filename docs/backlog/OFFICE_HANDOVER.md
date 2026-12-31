@@ -1,8 +1,56 @@
 # Office handover
 
-Kept by ACE for the founder. First part: state at 00:20 Singapore time (16:20 UTC) on 31 December 2026. Everything from "Earlier state" on is as last checked at 01:50 on 30 December and is kept as history. Authoritative: issue #199, `docs/office/ACCEPTANCE.md`.
+Kept by ACE for the founder. First part: state at 09:50 Singapore time (01:50 UTC) on 31 December 2026. The two parts below it are history. Authoritative: issue #199, `docs/office/ACCEPTANCE.md`. **The office is not accepted.**
 
-## State on 31 December
+## Handover, 31 December, 10:00
+
+### Verified (GitHub shows it)
+| Work | Result | Proof |
+|---|---|---|
+| Acceptance evidence (#232) | ECHO, GHOST and `cw-tests` passed `35f54ef`; merged by the founder 00:27 as `8f71d0e` | #235 |
+| Permission for #236 and #237 | ECHO, GHOST and `cw-tests` passed `2f5cdfa`; merged by the founder 01:33 as `6474288` | #238 |
+| #236 started without anybody | started 36 seconds after that merge, claimed 13 seconds later; one cloud run did code, ECHO, GHOST and delivery in 32 minutes | claim history, #236 |
+| Last page repair (#236) | `e3ed42c53d1c940574e7bdaec82e7d27a778bccf`: office tests 305 of 305, `cw-tests` success, ECHO passed 02:04, GHOST passed 02:06, founder approved 02:09. **Not merged, not published** | #239 |
+| F2 (delay) and F6 | ECHO: pass. Record to screen: median 64 seconds, at most 135 | [#199](https://github.com/elkantongg/content-warrior/issues/199#issuecomment-8230680104) |
+| F5, F7, G15 | ECHO: pass, from GitHub's records alone; not posted on #199 yet | below |
+
+### Tried, not proof for acceptance
+- Refresh without reload, disconnected and back, stale, stalled, hidden tab, second tab, permission given and withdrawn: ECHO passed all on the files of `e3ed42c`, with stand-in answers for GitHub. Not repeated on the published page.
+- The rules for standing authorization are written and GHOST's required changes are in. Nothing of it is tested or in force. The cloud guard lets no cloud run write office rules, not even in a copy.
+
+### Does Claude work without the founder?
+| Step | State |
+|---|---|
+| Wake at $0, cloud only | **Verified.** 24 starts from 24 to 30 December; all but one claimed within 32 seconds, the exception after 31 minutes by itself. Today's daily run started at 09:11 and ended after 19 seconds without a claim, because nothing was eligible |
+| Assign, code, test, independent check, delivery | **Verified** in single runs, last in #236 |
+| Restart after an interruption | **Verified** twice, after 61 minutes of silence |
+| Merge without the founder, then the next task | **Not possible today** for office work: the gate needs the founder's approval and merge for every change. Shown only for two low-risk tasks on 27 December (#210, #211) |
+| Whole unattended cycle | **Unproven** |
+| Independence of ECHO and GHOST | Separate runs, one GitHub account: it stops mistakes, it cannot prove independence |
+| Claude plan's real allowance | Cannot be read |
+
+GitHub's own auto-merge is no safe replacement (GHOST). The proposal changes the office's own gate instead.
+
+### Still missing for acceptance
+Count in #235: 16 met, 7 not met, 13 open, 7 only the founder's, of 43. F2 and F6 have passed since; the count is renewed in #237.
+1. #239 merged and published; then ECHO judges G1, G2, G8, F11 and assignment 6 on the published page. They failed on the page before it.
+2. #237, the last reading of the evidence. Queued, waits for #239.
+3. Standing authorization in force and one unattended cycle shown.
+4. Only the founder: the steps in #235 under "What only the founder can confirm".
+
+### Idle
+From 02:09 until now (7 h 40 min so far): only the founder can merge #239, and #237 depends on it. No other office task was eligible; #163 to #166 stay on hold.
+
+### Next
+1. Founder: merge #239. #237 then starts by itself.
+2. Founder: decide on the standing authorization (sent privately).
+3. ACE: published-page check with ECHO, #237 through its reviews, then the unattended trial if authorized.
+
+Acceptance today is not realistic. No new date is given until the standing authorization is decided.
+
+# State at 00:20 on 31 December
+
+## State
 | Item | State | Proof |
 |---|---|---|
 | True reason for a standstill (8, #227, #229) | Merged by the founder as `513a557`. ECHO passed; GHOST failed it for the page's size, repaired in #230 | #229 |
@@ -29,7 +77,7 @@ Faults:
 2. Recording: "#232 cannot start without your permission" stayed for 70 minutes after #233 had granted it. Point 5 of #230 keeps a refusal until a start, so the present code very likely still does this.
 3. Recording: the banner said "Unknown" about an old record of ECHO on #199 while room, panel and briefing said "available". Not tried on the present page.
 
-### Next
+### Next, as written then
 1. The founder decides on #235.
 2. The founder decides whether faults 1 to 3 and a limit for the growing ledger go into one last repair, or are accepted as known.
 3. Only the founder: the steps listed in #235 under "What only the founder can confirm".
