@@ -2,6 +2,7 @@
 
 Office files are closed. The founder opens single files for one task in office/grants.json on main; a run may then change exactly those, on that task's branch,
 while the task is being worked on. GitHub is asked for both, because names such as origin/main can be moved here. What it cannot read or decide in time, it refuses."""
+import datetime as dt
 import json
 import os
 import re
@@ -21,6 +22,8 @@ BAD = [
 ]
 CLOSED = r"(^|/)(\.github|\.claude|office|docs/archive|docs/office)/|(^|/)(CLAUDE|AGENTS)\.md$"
 NEVER = r"(^|/)(\.github|\.claude|office/ci|docs/archive)/|(^|/)office/((office|ruleset|grants)\.json|FOUNDER\.md)$|(^|/)(CLAUDE|AGENTS)\.md$"  # no grant opens these
+STANDING = r"office/(board/((model|page|scene)\.js|board\.css|index\.html)|(ledger|page_stub)\.js|test_office\.py)|docs/office/(DESIGN|ACCEPTANCE|CONTEXT|RECORDS|TALK|PILOT)\.md"  # the policy can open no other
+FIELDS = {"id", "stream", "routine", "approved", "max_files", "max_lines", "max_added", "max_merges_24h", "until"}
 RULES = "office rules change only with the founder"
 REPO = "elkantongg/content-warrior"
 SECONDS = 7  # .claude/settings.json allows 10, and a call that is cut off there would go through
@@ -41,16 +44,37 @@ def project():
     return root, run("git", "symbolic-ref", "--short", "HEAD", where=root).strip()
 
 
+def standing(policy, body):
+    """The files of the founder's standing policy that this task names. A policy that is missing, malformed or out of its 14 days opens nothing."""
+    if not isinstance(policy, dict) or set(policy) != FIELDS or policy["stream"] != "office":
+        return []
+    if not isinstance(policy["id"], str) or any(type(policy[k]) is not int or policy[k] < 1 for k in ("max_files", "max_lines", "max_added", "max_merges_24h")):
+        return []
+    if not all(isinstance(policy[k], list) for k in ("routine", "approved")):
+        return []
+    try:
+        left = (dt.date.fromisoformat(policy["until"]) - dt.datetime.now(dt.timezone.utc).date()).days
+    except (TypeError, ValueError):
+        return []
+    named = re.findall(r"^Files: (.+)$", body.replace("\r\n", "\n"), re.M)
+    if not 0 <= left <= 14 or len(named) != 1:
+        return []
+    listed = policy["routine"] + policy["approved"]
+    return [f for f in (x.strip(" `") for x in named[0].split(",")) if f in listed and re.fullmatch(STANDING, f)]
+
+
 def granted(branch):
-    """The files the founder has opened for the task of this branch: from main on GitHub, and only while the task is active."""
+    """The files the founder has opened for the task of this branch, by name or by the standing policy: from main on GitHub, and only while the task is active."""
     n = re.fullmatch(r"claude/cw-task-([1-9][0-9]*)", branch)
     if not n:
         return []
     task = json.loads(run("gh", "api", "repos/%s/issues/%s" % (REPO, n[1])))
-    if task["state"] != "open" or "cw:active" not in [x["name"] for x in task["labels"]] or (task["body"] or "x").splitlines()[0] != "Stream: office":
+    body = task["body"] or "x"
+    if task["state"] != "open" or task["user"]["login"] != REPO.split("/")[0] or "pull_request" in task or "cw:active" not in [x["name"] for x in task["labels"]] or body.splitlines()[0] != "Stream: office":
         return []
-    files = json.loads(run("gh", "api", "-H", "Accept: application/vnd.github.raw+json", "repos/%s/contents/office/grants.json?ref=main" % REPO)).get(n[1], [])
-    return [f for f in files if not re.search(NEVER, f)] if isinstance(files, list) else []
+    grants = json.loads(run("gh", "api", "-H", "Accept: application/vnd.github.raw+json", "repos/%s/contents/office/grants.json?ref=main" % REPO))
+    files = grants.get(n[1], [])
+    return [f for f in (files if isinstance(files, list) else []) + standing(grants.get("standing"), body) if not re.search(NEVER, f)]
 
 
 def edit(path, cwd):

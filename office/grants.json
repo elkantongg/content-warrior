@@ -1,12 +1,34 @@
 {
-  "236": [
-    "office/board/model.js",
-    "office/board/page.js",
-    "office/ledger.js",
-    "office/page_stub.js",
-    "office/test_office.py"
+  "240": [
+    "office/control.py",
+    "office/test_office.py",
+    "docs/office/CHARTER.md"
   ],
-  "237": [
-    "docs/office/ACCEPTANCE.md"
-  ]
+  "standing": {
+    "id": "office-1",
+    "stream": "office",
+    "routine": [
+      "office/board/page.js",
+      "office/board/scene.js",
+      "office/board/board.css"
+    ],
+    "approved": [
+      "office/board/model.js",
+      "office/ledger.js",
+      "office/page_stub.js",
+      "office/board/index.html",
+      "office/test_office.py",
+      "docs/office/DESIGN.md",
+      "docs/office/ACCEPTANCE.md",
+      "docs/office/CONTEXT.md",
+      "docs/office/RECORDS.md",
+      "docs/office/TALK.md",
+      "docs/office/PILOT.md"
+    ],
+    "max_files": 6,
+    "max_lines": 400,
+    "max_added": 2000,
+    "max_merges_24h": 4,
+    "until": "2027-01-13"
+  }
 }
