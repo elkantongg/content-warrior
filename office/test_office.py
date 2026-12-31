@@ -2907,7 +2907,7 @@ def traced(test, team, raw):
             pass
     for c in raw["comments"]:
         records.add((c["html_url"], c["updated_at"] if c["body"].startswith("OFFICE-WORK ") else c["created_at"]))
-        if re.match(r"(CW-REPORT [A-Z]+|(CW-QA|GHOST) (PASS|FAIL) [0-9a-f]{10,40})\b", c["body"]) and c["user"]["login"] == O.FOUNDER:
+        if re.match(r"(CW-REPORT [A-Z]+|(CW-QA|GHOST) (PASS|FAIL) [0-9a-f]{10,40}|GHOST verdict: (pass|fail)\r?\ncommit: [0-9a-f]{10,40})\b", c["body"]) and c["user"]["login"] == O.FOUNDER:
             delivery.add((c["html_url"], c["created_at"]))
     for p in raw["pulls"]:
         delivery.add((p["html_url"], p["merged_at"] or p["created_at"]))
@@ -2931,14 +2931,14 @@ class Dashboard(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         return json.loads(r.stdout)
 
-    def show(self, states, issues=(), pulls=(), comments=(), runs=(), read=0, sure=False, older=()):
+    def show(self, states, issues=(), pulls=(), comments=(), runs=(), read=0, sure=False, older=(), given=None, now=None):
         z = lambda t: t.replace("+00:00", "Z")
         raw = {"lock": [{"sha": str(k), "html_url": "https://github.com/lock/%d" % k, "commit": {"message": s if isinstance(s, str) else json.dumps(s)}} for k, s in enumerate(states)],
                "issues": [{"state": "open", "html_url": "https://github.com/i/%d" % i["number"], "closed_at": None, **i} for i in issues],
                "pulls": [{"number": n, "title": "p", "html_url": "https://github.com/p/%d" % n, "head": {"ref": ref}, "state": "open", "draft": False, "created_at": z(ago(50)), "merged_at": None, "user": {"login": O.FOUNDER}, **k} for n, ref, k in pulls],
                "comments": [{"created_at": z(ago(m)), "updated_at": z(ago(m)), "html_url": "https://github.com/c/%d" % n, "issue_url": "https://api.github.com/x/issues/%d" % n, "user": {"login": who}, "body": body, **dict(*more)} for n, m, who, body, *more in comments],
                "runs": [{"event": e, "conclusion": c, "updated_at": z(ago(5))} for e, c in runs]}
-        m, self.timeline = self.js("const s=B.slim(d.raw,d.cfg);return [B.model(s,d.cfg,d.now,d.now-d.read*60000,d.sure,'',d.older),B.timeline(s)]", raw=raw, read=read, sure=sure, older=older)
+        m, self.timeline = self.js("const s=B.slim(d.raw,d.cfg);return [B.model(s,d.cfg,d.now,d.now-d.read*60000,d.sure,'',d.older,d.given),B.timeline(s)]", raw=raw, read=read, sure=sure, older=older, given=given, **({"now": dt.datetime.fromisoformat(now).timestamp() * 1000} if now else {}))
         traced(self, m["team"], raw)
         # in every reading that any test here makes: room, panel and briefing say the same of each person, and only who has nothing rests
         b, rows = m["brief"], {}
@@ -3109,7 +3109,7 @@ class Dashboard(unittest.TestCase):
             self.assertNotRegex(text.replace("http://www.w3.org/2000/svg", ""), r"http://|@import|url\(", f)
         self.assertNotIn("setInterval", scene)
         self.assertNotIn("fetch", scene + model)
-        self.assertEqual({p.name for p in self.ROOT.iterdir()}, {"index.html", "board.css", "model.js", "scene.js", "page.js"} | ({"ledger.json"} if (self.ROOT / "ledger.json").exists() else set()))
+        self.assertEqual({p.name for p in self.ROOT.iterdir()}, {"index.html", "board.css", "model.js", "scene.js", "page.js"} | {f for f in ("ledger.json", "ledger-older.json") if (self.ROOT / f).exists()})
         self.assertIn("""<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">\n""", html)
         self.assertLess(html.index("Content-Security-Policy"), html.index("<link"))
         for bad in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval(", "Authorization", "method:"):
@@ -3376,11 +3376,169 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
         a = echo([work(9, 11, "working"), work(9, 4, "done")], [claim])
         self.assertEqual((a["state"], a["n"], a["also"]), ("working", 233, []))
 
+    # Records of 30 December 2026 (#199, #227, #230 to #235): ids, times and first lines as GitHub holds them.
+    T = staticmethod(lambda t: "2026-12-30T%s+00:00" % t)
+
+    def record(self, n, comment, time, body, who=O.FOUNDER, updated=None):
+        return (n, 0, who, body, {"created_at": self.T(time), "updated_at": self.T(updated or time), "html_url": "https://github.com/elkantongg/content-warrior/issues/%d#issuecomment-%d" % (n, comment)})
+
+    GHOST_235 = (235, 8226833328, "16:09:03", "GHOST verdict: pass\ncommit: 35f54efc4c0876a66fa23141868619474b72e62f\nscope: privacy and cost, issue #232 point 5")
+
+    def test_ghosts_verdict_with_a_commit_line_is_read(self):
+        """Point 1. #234 and #235: "GHOST verdict: pass", then "commit: <sha>". The refused forms are made from them."""
+        for now, records in [("15:16:00", [(234, 8225342075, "15:15:02", "GHOST verdict: pass\ncommit: c4f35ab1389bc48bd26908e410d197e79ed2ca81\npoint 8: met.")]),
+                             ("15:36:00", [(234, 8225893272, "15:34:55", "GHOST verdict: pass\ncommit: 19b32f094181cddbb7e35706dc9a572350de98ee\nchanges since c4f35ab")]),
+                             ("16:10:00", [(235, 8226801295, "16:07:52", "CW-QA PASS 35f54efc4c0876a66fa23141868619474b72e62f"), self.GHOST_235])]:
+            m = self.show([lock(at=self.T("15:00:00"))], comments=[self.record(*r) for r in records], now=self.T(now))
+            ghost = next(a for a in m["team"] if a["call"] == "GHOST")
+            self.assertEqual((ghost["state"], ghost["url"].split("-")[-1]), ("completed", str(records[-1][1])), now)
+        ghost = lambda body, who=O.FOUNDER: self.states(self.show([lock(at=self.T("15:00:00"))], comments=[self.record(235, 8226833328, "16:09:03", body, who)], now=self.T("16:10:00")))["GHOST"]
+        sha = "35f54efc4c0876a66fa23141868619474b72e62f"
+        self.assertEqual(ghost("GHOST verdict: fail\r\ncommit: %s\r\n" % sha), "completed")
+        for body in ("GHOST verdict: pass commit: " + sha, "GHOST verdict: pass\n\ncommit: " + sha, "GHOST verdict: pass \ncommit: " + sha, "GHOST verdict: pass\ncommit: " + sha + " ", "GHOST verdict: pass\ncommit: " + sha + " and more", "GHOST verdict: passed\ncommit: " + sha,
+                     "**GHOST (Security & Cost Auditor): PASS** for `%s`" % sha, "note\nGHOST verdict: pass\ncommit: " + sha):
+            self.assertEqual(ghost(body), "available", body)
+        self.assertEqual(ghost(self.GHOST_235[3], "stranger"), "available")
+
+    def real_queue(self, now, given, state230="cw:queued", only232=False):
+        task = lambda n, label, deps, files, **k: issue(n, label, title="Task %d" % n, updated_at=self.T(k.pop("updated", "10:19:51")), body=body(deps=deps, files=files, stream="office"), **k)
+        t227 = task(227, "cw:review", "none", "none", state="closed", updated="10:16:51", closed_at=self.T("10:16:51"))
+        t231 = task(231, "cw:done", "#227", "none", state="closed", updated="11:43:40", closed_at=self.T("11:43:40"))
+        t230 = task(230, state230, "#227", "office/control.py, office/board/model.js, office/board/page.js, office/test_office.py", updated="10:18:44", state="closed" if state230 == "closed" else "open", closed_at=self.T("15:51:08") if state230 == "closed" else None)
+        if state230 == "closed":
+            t230["labels"] = [{"name": "cw:task"}, {"name": "cw:review"}]
+        t232 = task(232, "cw:queued", "#231, #230", "docs/office/ACCEPTANCE.md")
+        pulls = [(229, "claude/cw-task-227", {"state": "closed", "created_at": self.T("09:00:00"), "merged_at": self.T("10:16:50")}),
+                 (234, "claude/cw-task-230", {"state": "closed" if state230 == "closed" else "open", "created_at": self.T("15:05:14"), "merged_at": self.T("15:51:06") if state230 == "closed" else None})]
+        comments = [self.record(230, 8217694043, "10:19:18", "CW-REFUSED grant\n\n@elkantongg this task is not started: office/grants.json on main must open exactly ...", "github-actions[bot]"),
+                    self.record(232, 8217726952, "10:20:39", "CW-REFUSED grant dep:231 dep:230\n\n@elkantongg this task is not started: office/grants.json on main must open exactly docs/office/ACCEPTANCE.md", "github-actions[bot]")]
+        todo = [t227, t231, t232] + ([] if only232 and state230 == "cw:queued" else [t230])
+        m = self.show([lock(at=self.T("12:00:00"))], todo, pulls[:1] if state230 == "cw:queued" else pulls, comments, given=given, now=self.T(now))
+        return m, m["office"]["text"]
+
+    GRANT_233 = {"made": "2026-12-30T14:43:42Z", "grants": {"230": ["office/board/model.js", "office/board/page.js", "office/control.py", "office/test_office.py"], "232": ["docs/office/ACCEPTANCE.md"]}}  # #233, merged 14:42:56
+
+    def test_a_permission_that_is_on_main_is_not_asked_for_again(self):
+        """Point 2. #232: refused "grant dep:231 dep:230", granted by #233, listed until 15:53 because it also waited for #230."""
+        asks = lambda m: [a["text"].split(" cannot")[0] for a in m["attention"] if "permission" in a["text"]]
+        m, said = self.real_queue("15:45:00", self.GRANT_233, "cw:review")
+        self.assertEqual((asks(m), said), ([], "No queued task can start. Task #232, the first, waits for #230, which waits for you (the founder)."))
+        m, said = self.real_queue("15:51:30", self.GRANT_233, "closed")
+        self.assertEqual((asks(m), said), ([], "Task #232 is next. Recovery starts it at its next check."))
+        m, said = self.real_queue("14:44:00", self.GRANT_233)
+        self.assertEqual((asks(m), said), ([], "Task #230 is next. Recovery starts it at its next check."))
+        grants = lambda x, made="2026-12-30T14:43:42Z": {"made": made, "grants": x}
+        for name, g in [("no ledger", None), ("the ledger before #233", grants({}, "2026-12-30T10:16:55Z")), ("made before the refusal", {**self.GRANT_233, "made": "2026-12-30T10:19:00Z"}),
+                        ("partial", grants({"232": []})), ("another file", grants({"232": ["office/control.py"]})), ("one too many", grants({"232": ["docs/office/ACCEPTANCE.md", "office/control.py"]})), ("no list", grants({"232": "docs/office/ACCEPTANCE.md"})), ("no grants read", {"made": "2026-12-30T14:43:42Z", "grants": {}})]:
+            with self.subTest(name):
+                m, said = self.real_queue("15:45:00", g, "cw:review")
+                self.assertEqual((asks(m)[-1:], said.endswith("it needs your permission for files.")), (["Task #232"], True))
+
+        # a refusal for a permission too many ends when the file opens nothing; a ledger without the file's content gives nothing
+        none = issue(232, "cw:queued", updated_at=self.T("10:19:51"), body=body(deps="none"))
+        refused = self.record(232, 8217726952, "10:20:39", "CW-REFUSED grant\n\n@elkantongg this task is not started", "github-actions[bot]")
+        for g, asked in [(grants({}), []), (grants({"232": ["office/control.py"]}), ["Task #232"]), (grants(None), ["Task #232"])]:
+            self.assertEqual(asks(self.show([lock(at=self.T("12:00:00"))], [none], comments=[refused], given=g, now=self.T("15:45:00"))), asked, g)
+        self.assertEqual(self.js("return [{made:d.t},{made:d.t,grants:[]},{made:d.t,grants:{}},{grants:{}}].map(x=>B.given(x))", t=self.T("12:00:00")),
+                         [{"made": self.T("12:00:00"), "grants": None}] * 2 + [{"made": self.T("12:00:00"), "grants": {}}, None])
+
+    def test_every_open_tab_follows_the_new_ledger(self):
+        """Point 2, "every open tab follows at its next reading": two tabs, with storage and without."""
+        for blocked in (False, True):
+            with self.subTest(blocked=blocked):
+                r = self.page("""const T=t=>'2026-12-30T'+t+'Z';hub.lock=()=>[claim(T('14:40:00'),{state:'free',issue:undefined,run:undefined})];
+                  hub.issues=[{...task,number:232,body:'Depends on: none\\nFiles: docs/office/ACCEPTANCE.md',updated_at:T('10:19:51'),labels:[{name:'cw:task'},{name:'cw:queued'}]}];
+                  hub.comments=[{user:{login:'github-actions[bot]'},created_at:T('10:20:39'),updated_at:T('10:20:39'),html_url:'https://github.com/c/1',issue_url:'https://api.github.com/x/issues/232',body:'CW-REFUSED grant dep:231 dep:230'}];
+                  const kept={blocked:%s,ledger:{made:T('10:16:55'),entries:[],grants:{}}},at=Date.parse(T('14:41:00'));const a=open(at,github,kept);await a.settle();const b=open(at,github,kept);await b.settle();await together([a,b],1);
+                  const asks=()=>[a,b].map(p=>p.text('attention').includes('#232 cannot start without your permission'));const before=asks();
+                  kept.ledger={made:T('14:43:42'),entries:[],grants:{232:['docs/office/ACCEPTANCE.md']}};await together([a,b],%d);return [before,asks()]""" % (("true", 32) if blocked else ("false", 7)))
+                self.assertEqual(r, [[True, True], [False, False]])
+
+    ECHO_199 = (199, 8217674740, "10:18:30", 'OFFICE-WORK {"agent": "qa-engineer", "state": "reviewing", "note": "observation for assignment 9"}')
+
+    def test_a_record_that_lapsed_reads_the_same_everywhere(self):
+        """Point 3. ECHO's record on #199, "reviewing" at 11:38 (ECHO's report of #231, D2); read later with its later renewals left out. #230 and #232 were queued and refused."""
+        rec = lambda: self.record(*self.ECHO_199, updated="11:38:00")
+        look = lambda now, comments, todo=(), pulls=(): self.show([lock(at=self.T("11:30:00"))], todo, pulls, comments, now=self.T(now))
+        echo = lambda m: next(a for a in m["team"] if a["call"] == "ECHO")
+        m = look("13:08:00", [rec()])
+        self.assertEqual((m["office"]["title"], echo(m)["state"], "ended without proof" in echo(m)["why"]), ("Unknown", "unverified", True))
+        self.assertIn("ECHO reviewing on #199, last recorded 1 h 30 min ago. Nobody can say whether it goes on. It ended without proof.", m["office"]["text"])
+        row = next(r for r in m["brief"]["people"] + m["brief"]["others"] if r["call"] == "ECHO")
+        self.assertEqual((row["state"], "ended without proof" in row["part"]), ("unverified", True))
+        queued = [issue(n, "cw:queued", updated_at=self.T("10:19:51"), body=body(deps="none")) for n in (230, 232)]
+        m = look("13:08:00", [rec()], queued)  # a queued task keeps the banner
+        self.assertEqual((m["office"]["title"], "ECHO" in m["office"]["text"], echo(m)["state"]), ("About to start", False, "unverified"))
+        # its end: a newer record of the owner, the item closed, or 24 hours
+        later = self.record(233, 8219830595, "11:46:42", 'OFFICE-WORK {"agent": "qa-engineer", "state": "done", "note": "PASS 09ed583"}', updated="11:47:18")
+        closed = [(199, "office/p", {"state": "closed", "created_at": self.T("10:00:00")})]
+        for name, m in [("newer record", look("13:08:00", [rec(), later])), ("closed", look("13:08:00", [rec()], pulls=closed))]:
+            with self.subTest(name):
+                self.assertEqual((echo(m)["state"], m["office"]["title"]), ("available", "Idle"))
+        day = self.show([lock(at=self.T("11:30:00"))], comments=[rec()], now="2026-12-31T11:39:00+00:00")
+        self.assertEqual((echo(day)["state"], day["office"]["title"]), ("available", "Idle"))
+        verdict = self.record(199, 8218000000, "11:50:00", "CW-QA PASS 09ed5834500850922b69f3c1336daf1af65606ff")  # a delivery after it closes the record
+        self.assertNotIn("ended without proof", echo(look("13:08:00", [rec(), verdict]))["why"])
+        # the briefing is about the record that the banner names, also beside a newer one whose owner has moved on
+        moved = [self.record(300, 1, "11:40:00", 'OFFICE-WORK {"agent": "developer", "state": "working", "note": "n"}', updated="11:55:00"),
+                 self.record(301, 2, "12:00:00", 'OFFICE-WORK {"agent": "developer", "state": "done", "note": "n"}')]
+        m = look("13:08:00", [rec(), *moved], [issue(199, "cw:direct"), issue(300, "cw:direct")])
+        self.assertEqual((m["office"]["title"], "on #199" in m["office"]["text"], m["brief"]["n"]), ("Unknown", True, 199))
+        # an open office change on which nobody is recorded stays unknown (F11)
+        m = look("13:08:00", [rec(), later], pulls=[(217, "office/x", {"created_at": self.T("10:00:00")})])
+        self.assertEqual((m["office"]["title"], "nobody is recorded" in m["office"]["text"]), ("Unknown", True))
+
+    def test_the_ledger_carries_the_grants(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.ledger_of(d, "[]", grants='{"232": ["docs/office/ACCEPTANCE.md"]}')
+            self.assertEqual(json.loads((Path(d) / "board/ledger.json").read_text())["grants"], {"232": ["docs/office/ACCEPTANCE.md"]})
+
+    def ledger_of(self, d, tasks, grants="{}"):
+        """office/ledger.js run as cw-board runs it, against a GitHub whose task list is the JavaScript expression `tasks` (page number: p)."""
+        for f in ("ledger.js", "office.json", "board/model.js"):
+            (Path(d) / f).parent.mkdir(exist_ok=True)
+            shutil.copy(self.ROOT.parent / f, Path(d) / f)
+        (Path(d) / "grants.json").write_text(grants)
+        (Path(d) / "answer.js").write_text("const me={login:'%s'};globalThis.fetch=async a=>({ok:true,json:async()=>{const p=+/&page=(\\d+)/.exec(a)[1];return a.includes('/issues?')?%s:[]}})" % (O.FOUNDER, tasks))
+        r = subprocess.run(["node", "-r", d + "/answer.js", d + "/ledger.js"], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+
+    def history_of(self, count, why):
+        return ("p>%d?[]:Array.from({length:100},(_,k)=>{const n=p*1000+k;return{number:n,title:'T',body:%s,user:me,state:'closed',closed_at:new Date(Date.UTC(2026,0,1)+n*60000).toISOString(),"
+                "html_url:'https://github.com/i/'+n,labels:[{name:'cw:task'},{name:'cw:done'}]}})") % (count // 100, why)
+
+    def page_bytes(self):
+        return sum((self.ROOT / f).stat().st_size for f in ("page.js", "index.html", "model.js", "scene.js", "board.css"))
+
+    def test_the_first_load_stays_small_however_long_the_history_is(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.ledger_of(d, self.history_of(600, "'**Goal.** '+'é'.repeat(200)"))
+            first, older = Path(d) / "board/ledger.json", Path(d) / "board/ledger-older.json"
+            self.assertLessEqual(self.page_bytes() + first.stat().st_size, 144_000)
+            a, b = json.loads(first.read_text()), json.loads(older.read_text())
+            self.assertEqual((a["more"], len({e["n"] for e in a["entries"] + b["entries"]})), (len(b["entries"]), 600))
+            self.assertGreater(min(e["at"] for e in a["entries"]), max(e["at"] for e in b["entries"]))
+
+    def test_older_entries_are_read_when_asked_for(self):
+        e = lambda n: {"n": n, "what": "Entry %d" % n, "why": "w", "who": [], "at": ago(60 * 24 * n), "url": "https://github.com/i/%d" % n, "pulls": []}
+        r = self.page("""const p=open(d.now,github,{ledger:{entries:[%s],more:1},older:{entries:[%s]}});await p.settle();const b=p.ids.ledger.all('button')[0],out=[p.text('history').includes('Entry 9'),b&&b.textContent,api(p).length];
+          if(b){b.onclick();await p.settle();await p.pass(7)}return [...out,p.text('history').includes('Entry 9'),p.ids.ledger.all('button').length]""" % (json.dumps(e(2)), json.dumps(e(9))))
+        self.assertEqual(r, [False, "Show 1 older entry", 5, True, 0])
+
+    def test_older_entries_that_cannot_be_read_are_named(self):
+        e = {"n": 9, "what": "Entry 9", "why": "w", "who": [], "at": ago(60 * 24 * 9), "url": "https://github.com/i/9", "pulls": []}
+        r = self.page("""const kept={ledger:{entries:[],more:1}},p=open(d.now,github,kept);await p.settle();const L=p.ids.ledger,press=async()=>{const b=L.all('button')[0];if(b){b.onclick();await p.settle()}return [L.textContent,p.text('history').includes('Entry 9')]};
+          const out=[await press()];kept.older={entries:'broken'};out.push(await press());kept.older={entries:[%s]};out.push(await press());return out""" % json.dumps(e))
+        said = "Older entries could not be read. Show 1 older entry"
+        self.assertEqual(r, [[said, False], [said, False], ["", True]])
+
     def test_the_page_and_its_ledger_leave_room(self):
-        """#230, point 4. The published ledger.json had 21,529 bytes on 30 December; a ledger.json beside the page counts when it is larger."""
+        """Point 4. The five files with the largest ledger.json that office/ledger.js writes: many small entries fill its bound closest; a ledger.json beside the page counts when it is larger."""
+        with tempfile.TemporaryDirectory() as d:
+            self.ledger_of(d, self.history_of(2000, "''"), grants='{"232": ["docs/office/ACCEPTANCE.md"]}')
+            most = (Path(d) / "board/ledger.json").stat().st_size
         ledger = self.ROOT / "ledger.json"
-        page = sum((self.ROOT / f).stat().st_size for f in ("page.js", "index.html", "model.js", "scene.js", "board.css"))
-        self.assertLessEqual(page + max(21_529, ledger.stat().st_size if ledger.exists() else 0), 150_000 - 6_000)
+        self.assertLessEqual(self.page_bytes() + max(most, ledger.stat().st_size if ledger.exists() else 0), 150_000 - 6_000)
 
     def test_what_was_not_read_is_said_to_be_not_known(self):
         many = [issue(n, "cw:held") for n in range(100, 200)]
