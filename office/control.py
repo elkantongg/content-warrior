@@ -20,6 +20,7 @@ import argparse
 import base64
 import datetime as dt
 import fnmatch
+import hashlib
 import json
 import os
 import re
@@ -50,6 +51,20 @@ EMPTY = {"state": "free", "claims": [], "attempts": {}, "kicks": {}}
 # which files are closed to a run, and which no grant opens: copied from .claude/hooks/cloud_guard.py, which runs when imported and is not in the workflows' checkout
 CLOSED = r"(^|/)(\.github|\.claude|office|docs/archive|docs/office)/|(^|/)(CLAUDE|AGENTS)\.md$"
 NEVER = r"(^|/)(\.github|\.claude|office/ci|docs/archive)/|(^|/)office/((office|ruleset|grants)\.json|FOUNDER\.md)$|(^|/)(CLAUDE|AGENTS)\.md$"
+# The founder's standing policy (`standing` in office/grants.json). These caps stand in code: no entry of the policy can move a file from tier C to A or B, or raise a limit.
+ROUTINE = r"office/board/((page|scene)\.js|board\.css)"  # tier A may hold no other listed file
+STANDING = r"office/(board/((model|page|scene)\.js|board\.css|index\.html)|(ledger|page_stub)\.js|test_office\.py)|docs/office/(DESIGN|ACCEPTANCE|CONTEXT|RECORDS|TALK|PILOT)\.md"  # as in the guard: tier B no other
+NEW_TEST = r"tests/test_office_\w+\.py"  # tier A where added
+FIELDS = {"id", "stream", "routine", "approved", "max_files", "max_lines", "max_added", "max_merges_24h", "until"}
+CAPS = {"max_files": 6, "max_lines": 400, "max_added": 2000, "max_merges_24h": 4}
+POLICY_DAYS = 14
+HISTORY = 30  # how many changes of office/grants.json are looked at for the one that last changed the policy
+# what makes a change an office change, besides its task's stream and an office/ branch
+OFFICE = r"^(\.github|\.claude|office|docs/office)/|(^|/)(CLAUDE|AGENTS)\.md$|^tests/test_office_"
+TESTS = r"(^|/)test_[^/]*\.py$|^(tests|autoeval)/"  # a change of an existing one is named before an approval
+CHECKERS = {"ECHO": "qa-engineer", "GHOST": "security-cost-auditor"}
+FORM_GHOST = "`GHOST PASS <full commit>` or `GHOST FAIL <full commit>`"
+MARK = "CW-POLICY"  # begins the line of a squash commit that the gate made by the policy: what is counted and reported
 # The one line that declares what a task depends on, and what counts as such a line (declares). No other wording is looked for.
 FORM = "`Depends on: none`, `Depends on: #12` or `Depends on: #12, #15`"
 ITEM = r"(?:none|#[1-9][0-9]{0,8})"
@@ -578,16 +593,169 @@ def scope(pr, files, task):
 
 
 def shards(files, modules, count=10):
-    """Test modules per parallel job. Product code runs every module; anything else runs a small smoke set."""
+    """Test modules per parallel job. Product code runs every module; anything else runs a small smoke set and every tests/test_office_*.py."""
     if any(f.split("/")[0] in ("cw", "autoeval") for f in files):
         pick = sorted(modules, key=lambda m: ("browser" not in m, m))
     else:
-        pick = [m for m in modules if m == "tests.test_w1a" or m.replace(".", "/") + ".py" in files]
+        pick = [m for m in modules if m == "tests.test_w1a" or m.startswith("tests.test_office_") or m.replace(".", "/") + ".py" in files]  # the office's own tests run for every change
     return [x for x in (pick[i::count] for i in range(count)) if x]
 
 
 def stamp(t):
     return dt.datetime.fromisoformat(t.replace("Z", "+00:00"))
+
+
+def standing(entry, today):
+    """The founder's policy as this code applies it, or None: missing, malformed, with an unknown field, expired or too far ahead. Lists and limits are
+    cut to the caps: a wrong entry can only narrow."""
+    if not isinstance(entry, dict) or set(entry) != FIELDS or entry["stream"] != "office" or not isinstance(entry["id"], str) or not re.fullmatch(r"[\w.-]+", entry["id"]):
+        return None
+    if any(type(entry[k]) is not int or entry[k] < 1 for k in CAPS):
+        return None
+    if not all(isinstance(entry[k], list) and all(isinstance(x, str) for x in entry[k]) for k in ("routine", "approved")):
+        return None
+    try:
+        left = (dt.date.fromisoformat(entry["until"]) - today).days
+    except (TypeError, ValueError):
+        return None
+    if not 0 <= left <= POLICY_DAYS:
+        return None
+    listed = entry["routine"] + entry["approved"]
+    return {"id": entry["id"], "routine": [f for f in entry["routine"] if re.fullmatch(ROUTINE, f)], "approved": [f for f in listed if re.fullmatch(STANDING, f)],
+            **{k: min(entry[k], CAPS[k]) for k in CAPS}}
+
+
+def stream_of(task):
+    m = re.match(r"Stream: (\S+)", (task or {}).get("body") or "")
+    return m[1] if m else None
+
+
+def office_change(ref, files, task):
+    return (ref or "").startswith("office/") or stream_of(task) == "office" or any(re.search(OFFICE, f[k]) for f in files for k in ("filename", "previous_filename") if f.get(k))
+
+
+def fingerprint(body):
+    return hashlib.sha256((body or "").replace("\r\n", "\n").encode()).hexdigest()
+
+
+def tier_of(policy, pr, files, task):
+    """(tier, why it is not A). A: merges by itself; B: merges after one approval by the founder; C: the founder approves and merges."""
+    if not policy:
+        return "C", ["no standing policy of the founder is in force"]
+    m = re.fullmatch(r"claude/cw-task-(\d+)", pr["head"].get("ref") or "")
+    if not m or not task or str(task["number"]) != m[1] or not trusted(task) or "cw:task" not in names(task) or stream_of(task) != "office":
+        return "C", ["no office task of the founder belongs to this branch"]
+    named, c, b = brief(task.get("body"))["files"] or [], [], []
+    for f in files:
+        p = f["filename"]
+        if f["status"] not in ("added", "modified") or f.get("previous_filename"):
+            c.append("%s is %s" % (p, f["status"]))
+        elif p not in named:
+            c.append("%s is not named in the task" % p)
+        elif re.fullmatch(NEW_TEST, p) and f["status"] == "added" or p in policy["routine"]:
+            pass
+        elif p in policy["approved"]:
+            b.append("%s needs one approval" % p)
+        else:
+            c.append("%s is not opened by the policy" % p)
+    if c or not files:
+        return "C", c or ["no changed file"]
+    tests = [f for f in files if f["status"] == "added" and re.fullmatch(NEW_TEST, f["filename"])]
+    own = [f for f in files if f not in tests]
+    if len(files) > policy["max_files"]:
+        b.append("%d files (limit %d)" % (len(files), policy["max_files"]))
+    for some, key, what in ((own, "max_lines", "changed lines"), (tests, "max_added", "lines of new tests")):
+        lines = sum(f["additions"] + f["deletions"] for f in some)
+        if lines > policy[key]:
+            b.append("%d %s (limit %d)" % (lines, what, policy[key]))
+    for f in own:
+        if f.get("patch") is None:
+            b.append("%s cannot be read line by line" % f["filename"])
+        elif any(touched(sign + line, None) for sign, _, line, _ in raw(f["patch"])):
+            b.append("%s has a risky line" % f["filename"])
+    return ("B" if b else "A"), b
+
+
+def ghost_says(comment):
+    """GHOST's verdict in a comment of the founder's account: (True for a fail, commit), or None. A pass counts only in one of the two recorded forms, as the
+    first lines of the comment; a fail is read more widely, so that none is missed."""
+    if comment["user"]["login"] != FOUNDER:
+        return None
+    text = comment["body"].replace("\r\n", "\n")
+    m = re.match(r"GHOST FAIL ([0-9a-f]{7,40})\b|GHOST verdict: fail\ncommit: ([0-9a-f]{7,40})\b", text)
+    if m:
+        return True, m[1] or m[2]
+    m = re.match(r"GHOST PASS ([0-9a-f]{40})[ \t]*(?:\n|$)|GHOST verdict: pass\ncommit: ([0-9a-f]{40})[ \t]*(?:\n|$)", text)
+    return (False, m[1] or m[2]) if m else None
+
+
+def verdicts(comments, sha):
+    """{"ECHO"/"GHOST": [failed, the unedited passes]} for the commit. A fail counts also where it was edited: it blocks."""
+    out = {k: [False, []] for k in CHECKERS}
+    for c in comments:
+        m = re.match(r"CW-QA (PASS|FAIL) ([0-9a-f]{10,40})\b", c["body"])
+        g = ghost_says(c)
+        for who, failed, commit in ([("ECHO", m[1] == "FAIL", m[2])] if m and c["user"]["login"] == FOUNDER else []) + ([("GHOST", *g)] if g else []):
+            if not sha.startswith(commit):
+                continue
+            if failed:
+                out[who][0] = True
+            elif c["created_at"] == c["updated_at"]:
+                out[who][1].append(c)
+    return out
+
+
+def plan_office(pr, files, comments, t, ctx, wait, no):
+    """The gate for an office change. Nothing is waived: tests together with the present main, ECHO's and GHOST's pass, and for A and B their records."""
+    sha, task, policy = pr["head"]["sha"], ctx.get("task"), ctx.get("policy")
+    tier, why = tier_of(policy, pr, files, task)
+    found = verdicts(comments, sha)
+    for who, (failed, passed) in found.items():
+        if failed:
+            no.append("%s failed this commit" % who)
+        elif not passed:
+            wait.append("%s has not passed this commit" % who)
+    newest = ctx.get("main_all")
+    old = bool(t) and t["status"] == "completed" and (not ctx.get("tested") or not newest or stamp(ctx["tested"]) < stamp(newest))
+    if old:
+        wait.append("tests are older than main")
+    approved = said(comments, "CW-APPROVE", sha, by_hand=True)
+    changed = False
+    if tier != "C":
+        if pr.get("mergeable") is not True:
+            wait.append("GitHub has not confirmed that it fits main")
+        for who, agent in CHECKERS.items():
+            checked = [stamp(s["at"]) for s in ctx["history"] if s.get("agent") == agent and s.get("issue") == task["number"]]
+            if not any(stamp(ctx["pushed"]) <= x <= stamp(c["created_at"]) for x in checked for c in found[who][1]):
+                wait.append("no record that %s checked this commit before the verdict" % who)
+        claimed = next((x for x in ((s.get("assigned") or {}).get(str(task["number"]), {}).get("text") for s in ctx["history"]) if x), None)
+        changed = bool(claimed) and claimed != fingerprint(task.get("body"))
+        if not claimed:
+            wait.append("no claim records the text of its task")
+        elif changed:
+            wait.append("the task's text changed since the claim")
+        if task.get("state") != "open" or not tasks([task], "cw:review"):
+            running = task.get("state") == "open" and any(tasks([task], x) for x in ("cw:queued", "cw:go", "cw:active"))
+            wait.append(LATER if running else "its task does not wait for a review")
+        if ctx.get("merges") is None or ctx["merges"] >= policy["max_merges_24h"]:
+            wait.append("%s merges by the policy in 24 hours (limit %d)" % (ctx.get("merges"), policy["max_merges_24h"]))
+    asks = None
+    if tier != "A" and not approved and LATER not in wait:
+        named = brief(task.get("body"))["files"] if task else None
+        tests = [f["filename"] for f in files if f["status"] != "added" and re.search(TESTS, f["filename"])]
+        asks = "needs the founder: comment CW-APPROVE %s; task names: %s; changed existing tests: %s" % (
+            sha[:12], ", ".join(named or []) or "no file", ", ".join(tests) or "none")
+        wait.append(asks)
+    if pr["draft"]:
+        wait.append("still a draft")
+    auto = tier != "C" and not (no or wait)
+    audit = None
+    if auto:
+        echo, ghost = (found[w][1][-1].get("html_url") or found[w][1][-1].get("id") for w in ("ECHO", "GHOST"))
+        audit = "%s %s tier %s commit %s ECHO pass %s GHOST pass %s merges used %d of %d" % (MARK, policy["id"], tier, sha, echo, ghost, ctx["merges"] + 1, policy["max_merges_24h"])
+    return {"state": "failure" if no else "pending" if wait else "success", "risk": "low" if tier == "A" else "consequential", "risk_reasons": why,
+            "open": no + wait, "sha": sha, "auto_merge": auto, "test_again": old and not no, "tier": tier, "approved": approved, "asks": asks, "changed_text": changed,
+            "audit": audit}
 
 
 def proof(pr, comments, check, ctx):
@@ -627,6 +795,8 @@ def plan_gate(pr, files, comments, checks, ctx=None):
         wait.append("tests not finished")
     elif t["conclusion"] != "success":
         no.append("tests: %s" % t["conclusion"])
+    if office_change(pr["head"].get("ref"), files, (ctx or {}).get("task")):
+        return plan_office(pr, files, comments, t, ctx or {"history": []}, wait, no)
     if said(comments, "CW-QA FAIL", sha):
         no.append("QA failed this commit")
     elif not said(comments, "CW-QA PASS", sha):
@@ -722,6 +892,51 @@ def grants_now():
     return d if isinstance(d, dict) else "office/grants.json on main is not a JSON object"
 
 
+def standing_at(ref):
+    """The `standing` entry of office/grants.json as it was at one commit; None if there is none that can be read as one."""
+    try:
+        d = json.loads(content("office/grants.json", ref))
+    except (ValueError, KeyError, TypeError):
+        return None
+    except RuntimeError as e:
+        if gone(e):
+            return None
+        raise
+    return d.get("standing") if isinstance(d, dict) else None
+
+
+def founders(entry):
+    """Did the founder approve by hand the change that last touched the policy, and is the policy on main the one in the approved head? The change is the newest
+    commit on main at which `standing` differs from the one before. Raises RuntimeError where GitHub does not answer."""
+    past = api("commits?sha=main&path=office/grants.json&per_page=%d" % HISTORY)
+    if not past or standing_at(past[0]["sha"]) != entry:
+        return False
+    for new, old in zip(past, past[1:] + [None]):
+        if old is None and len(past) >= HISTORY:
+            return False  # the change lies further back than is looked at
+        if old is None or standing_at(old["sha"]) != entry:
+            break
+    pr = next((p for p in api("commits/%s/pulls" % new["sha"]) if p.get("merged_at") and p.get("merge_commit_sha") == new["sha"] and p["base"]["ref"] == "main"), None)
+    if not pr:
+        return False
+    head = pr["head"]["sha"]
+    return said(api("issues/%d/comments?per_page=100" % pr["number"], pages=True), "CW-APPROVE", head, by_hand=True) and standing_at(head) == entry
+
+
+def policy_of(grants):
+    """The standing policy in force, or None. grants: of grants_now."""
+    entry = grants.get("standing") if isinstance(grants, dict) else None
+    form = standing(entry, utcnow().date())
+    return form if form and founders(entry) else None
+
+
+def policy_merges():
+    """How many commits on main of the last 24 hours the gate made by the policy. History is never rewritten, so none drops out early."""
+    since = utcnow() - dt.timedelta(hours=24)
+    some = api("commits?sha=main&since=%s&per_page=100" % since.strftime("%Y-%m-%dT%H:%M:%SZ"), pages=True)
+    return sum(1 for c in some if re.search("^%s " % MARK, c["commit"]["message"], re.M) and stamp(c["commit"]["committer"]["date"]) > since)
+
+
 def other_task(n):
     """Task n of the founder, or None if it does not exist or is no task. Raises RuntimeError if it cannot be read just now."""
     try:
@@ -796,15 +1011,26 @@ def unmet(issue, grants, look=None):
     look: of along."""
     n, body = issue["number"], issue.get("body") or ""
     out, b = faults(body, n), brief(body)
+    look = {} if look is None else look
     if b["files"] is not None:
         closed = {f for f in b["files"] if re.search(CLOSED, f)}
         if isinstance(grants, dict):
             opened = grants.get(str(n), [])
-            if not isinstance(opened, list) or set(map(str, opened)) != closed:
-                out.append(("grant", "office/grants.json on main must open exactly %s for this task" % (", ".join(sorted(closed)) or "nothing")))
+            free, unknown = set(), False  # closed files that the standing policy opens, so that no grant is needed for them
+            if closed and stream_of(issue) == "office":
+                try:
+                    if "policy" not in look:
+                        look["policy"] = policy_of(grants)
+                    p = look["policy"]
+                    free = closed & set(p["routine"] + p["approved"]) if p else set()
+                except RuntimeError:
+                    unknown = True
+            if not isinstance(opened, list) or not closed - free <= set(map(str, opened)) <= closed:
+                out.append(("unread", "the standing policy cannot be read") if unknown else
+                           ("grant", "office/grants.json on main must open exactly %s for this task" % (", ".join(sorted(closed - free)) or "nothing")))
         elif closed:  # a task that needs no closed file does not wait for the permissions
             out.append(("grants", grants) if grants else ("unread", "office/grants.json on main cannot be read"))
-    return out + along(n, b["dependency"][1], {} if look is None else look)
+    return out + along(n, b["dependency"][1], look)
 
 
 def vet(todo, look=None):
@@ -951,7 +1177,7 @@ def cmd_claim(a):
     if not a_ or handed_off(i["number"], a_["since"]):  # a restart keeps the assignment; after a hand-off or a block a new one begins
         a_ = {"since": at, "runs": []}
     s.update(state="held", issue=i["number"], run=r, agent="project-lead", note="claimed", claims=s["claims"] + [at], attempts={**s["attempts"], n: k},
-             assigned={**s.get("assigned", {}), n: {"since": a_["since"], "runs": a_["runs"] + [r]}})
+             assigned={**s.get("assigned", {}), n: {"since": a_["since"], "runs": a_["runs"] + [r], "text": a_.get("text") or fingerprint(i["body"])}})
     s["kicks"].pop(n, None)
     s.pop("completion", None)
     write_lock(tip, s)
@@ -1023,13 +1249,13 @@ LOOKED = {}  # answers of merges_itself within one command, so that the gate is 
 
 
 def automerge(n):
-    """May the pull request of task n merge by itself? CW_AUTOMERGE is "on" for every task, or "#184 until 2026-12-25T06:00Z" for one
-    task, at most 24 hours ahead. The second form ends by itself: nobody, and no computer, has to switch it off. A time further
+    """May the pull request of task n merge by itself? CW_AUTOMERGE is "on" for every product task, "on+office" for those and office changes,
+    or "#184 until 2026-12-25T06:00Z" for one product task, at most 24 hours ahead. The second form ends by itself: nobody, and no computer, has to switch it off. A time further
     ahead counts from 24 hours before it. Anything else is off."""
     v = os.environ.get("CW_AUTOMERGE") or ""
     m = re.fullmatch(r"#([1-9][0-9]{0,8}) until ([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}Z)", v)
     if not m:
-        return v == "on"
+        return v in ("on", "on+office")
     try:
         left = (stamp(m[2]) - utcnow()).total_seconds()
     except ValueError:  # no such date
@@ -1039,7 +1265,9 @@ def automerge(n):
 
 def ended(n):
     """Why task n can never merge by itself again, or None. It holds for a permission for one task and for "on" alike. Nothing is stored and nothing is written to the variable: GitHub's records are
-    read each time, and what they show once they show ever after. Records that cannot be read raise RuntimeError."""
+    read each time, and what they show once they show ever after. Records that cannot be read raise RuntimeError. A CW-NOTICE ends no office change (the founder's
+    standing policy): closing, cw:blocked or a late fail do, and GHOST's verdicts count beside ECHO's."""
+    office = stream_of(api("issues/%d" % n)) == "office"
     pulls = task_pulls(n)
     if any(p["merged_at"] for p in pulls):
         return "its change was merged"
@@ -1047,24 +1275,27 @@ def ended(n):
         if e["event"] == "closed" or e["event"] == "labeled" and e["label"]["name"] == "cw:blocked":
             return "its task was blocked or closed"
     talk = api("issues/%d/comments?per_page=100" % n, pages=True)
-    if any(c["user"]["login"] == "github-actions[bot]" and c["body"].startswith("CW-NOTICE") for c in talk):
+    if not office and any(c["user"]["login"] == "github-actions[bot]" and c["body"].startswith("CW-NOTICE") for c in talk):
         return "the founder was told"
     handed = next((stamp(c["created_at"]) for c in talk if c["user"]["login"] == FOUNDER and c["body"].startswith("CW-RESULT review")), None)
     if not handed:
         return None  # before the hand-off QA may fail a commit and pass the next one
-    last = []
+    last = {}
     for p in pulls:
         for c in api("issues/%d/comments?per_page=100" % p["number"], pages=True):
             m = re.match(r"CW-QA (PASS|FAIL)\b", c["body"])
-            if not m or c["user"]["login"] != FOUNDER:
+            g = ghost_says(c) if office else None
+            if c["user"]["login"] != FOUNDER or not (m or g):
                 continue
+            who, failed = ("QA", m[1] == "FAIL") if m else ("GHOST", g[0])
             at, edited = stamp(c["created_at"]), c["updated_at"] != c["created_at"] and stamp(c["updated_at"]) > handed
-            if edited or at > handed and m[1] == "FAIL":
-                return "QA failed it after the hand-off"
+            if edited or at > handed and failed:
+                return "%s failed it after the hand-off" % who
             if at <= handed:
-                last.append((at, m[1] == "FAIL"))
-    if last and max(last)[1]:
-        return "QA's last verdict at the hand-off was a fail"
+                last.setdefault(who, []).append((at, failed))
+    for who, some in last.items():
+        if max(some)[1]:
+            return "%s's last verdict at the hand-off was a fail" % who
 
 
 def merges_itself(n):
@@ -1084,7 +1315,14 @@ def may_merge(n):
         return False
     result = [c for c in api("issues/%d/comments?per_page=100" % n, pages=True) if c["user"]["login"] == FOUNDER and c["body"].startswith("CW-RESULT review")]
     g = gate(p["number"])
-    return g["risk"] == "low" and g["state"] != "failure" and bool(result) and (utcnow() - stamp(result[-1]["created_at"])).total_seconds() < 60 * C["merge"]["wait_min"]
+    if "tier" not in g:
+        return g["risk"] == "low" and g["state"] != "failure" and bool(result) and (utcnow() - stamp(result[-1]["created_at"])).total_seconds() < 60 * C["merge"]["wait_min"]
+    if os.environ.get("CW_AUTOMERGE") != "on+office" or g["state"] == "failure" or g["tier"] == "C" or g["asks"] or g["changed_text"] or not result:
+        return False
+    since = [stamp(result[-1]["created_at"])]
+    if g["approved"]:  # the time runs from the approval, however late it came
+        since += [stamp(c["created_at"]) for c in api("issues/%d/comments?per_page=100" % p["number"], pages=True) if said([c], "CW-APPROVE", g["sha"], by_hand=True)]
+    return (utcnow() - max(since)).total_seconds() < 60 * C["merge"]["wait_min"]
 
 
 def each(items, do):
@@ -1113,7 +1351,10 @@ def settle():
             gate_did = (api("pulls/%d" % p["number"]).get("merged_by") or {}).get("login") == "github-actions[bot]"  # the gate may not write here itself
             if closed and not gate_did:
                 return  # the founder's own merge closed it: nothing more to say or do
-            comment(i["number"], said_ + ("\n\n@%s the gate merged this by itself." % FOUNDER if gate_did else ""))
+            audit = None
+            if gate_did and stream_of(i) == "office":  # policy, tier, commit, both verdicts and merges used, as the gate wrote them into the commit
+                audit = re.search("^%s .*$" % MARK, api("commits/%s" % p["merge_commit_sha"])["commit"]["message"], re.M)
+            comment(i["number"], said_ + ("\n\n" + audit[0] if audit else "") + ("\n\n@%s the gate merged this by itself." % FOUNDER if gate_did else ""))
         move(i["number"], "cw:done")
         if not closed:
             api("issues/%d" % i["number"], "PATCH", {"state": "closed"})
@@ -1175,6 +1416,21 @@ def delivered(n, link, since, run_, runs, result):
     return link, next((k for k, v in TEAM.items() if v == b["lead"]), None)
 
 
+def ghost_first(n, link):
+    """An office change goes to review only with GHOST's verdict on its head, in the one form for new verdicts. A task is an office change here by the files it names."""
+    if not any(re.search(OFFICE, f) for f in brief(api("issues/%d" % n).get("body"))["files"] or []):
+        return
+    for p in task_pulls(n):
+        if link.endswith("/pull/%d" % p["number"]):
+            head = p["head"]["sha"]
+            for c in api("issues/%d/comments?per_page=100" % p["number"], pages=True):
+                first = c["body"].replace("\r\n", "\n").split("\n")[0].rstrip()
+                if c["user"]["login"] == FOUNDER and c["created_at"] == c["updated_at"] and first in ("GHOST PASS " + head, "GHOST FAIL " + head):
+                    return
+            sys.exit("GHOST has given no verdict on %s: it needs its own comment on pull request #%d whose first line is %s, with the full commit" % (head, p["number"], FORM_GHOST))
+    sys.exit("GHOST's verdict cannot be looked for: the result is no pull request of claude/cw-task-%d. The form is %s" % (n, FORM_GHOST))
+
+
 def cmd_finish(a):
     terse(a.note, C["silent"]["result_words"])
     tip, s = mine(a.run)
@@ -1185,6 +1441,8 @@ def cmd_finish(a):
         link, lead = delivered(n, a.link, a_["since"], a.run, a_["runs"], a.result)
         if not (a.by or lead):
             sys.exit("task #%d names no readable Lead: say who did the work with --by" % n)
+        if a.result == "review":
+            ghost_first(n, link)
         completion = {"task": n, "by": a.by or lead, "recorded_by": a.recorded_by, "link": link, "result": a.result}
     comment(n, "CW-RESULT %s\n\n%s" % (a.result, a.note))
     move(n, RESULTS[a.result])
@@ -1425,8 +1683,13 @@ def gate(n):
     ctx = {"task": json.loads(r.stdout) if r and r.returncode == 0 else None, "history": lock_history(read_lock()[0]),
            "pushed": api("commits/%s" % pr["head"]["sha"])["commit"]["committer"]["date"], "main": max(newest),
            "tested": next((r["created_at"] for r in runs if ran and str(r["id"]) == ran[1] and (r["event"] == "pull_request" or r["display_title"] == "cw-tests with main: %d" % n)), None)}
-    return {**plan_gate(pr, texts(pr, api("pulls/%d/files?per_page=100" % n, pages=True)), api("issues/%d/comments?per_page=100" % n, pages=True),
-                        checks, ctx), "title": pr["title"], "branch": pr["head"]["ref"], "testing": any(r["status"] != "completed" for r in runs)}
+    files = texts(pr, api("pulls/%d/files?per_page=100" % n, pages=True))
+    if office_change(pr["head"]["ref"], files, ctx["task"]):  # office files are part of main: any commit there makes a test old
+        ctx["main_all"] = api("commits/main")["commit"]["committer"]["date"]
+        ctx["policy"] = policy_of(grants_now())
+        ctx["merges"] = policy_merges() if ctx["policy"] else None
+    return {**plan_gate(pr, files, api("issues/%d/comments?per_page=100" % n, pages=True), checks, ctx),
+            "title": pr["title"], "branch": pr["head"]["ref"], "testing": any(r["status"] != "completed" for r in runs)}
 
 
 def cmd_gate(a):
@@ -1440,18 +1703,75 @@ def cmd_gate(a):
     return g
 
 
+def status(g, state, words=None):
+    what = "tier %s" % g["tier"] if "tier" in g else "%s risk" % g["risk"]
+    api("statuses/" + g["sha"], "POST", {"state": state, "context": "cw-gate", "description": ("%s. %s" % (what, words or "; ".join(g["open"]) or "ready"))[:140]})
+
+
+def office_on():
+    """Office changes merge only with both switches as this run has them. CW_OFFICE is asked of GitHub again where it answers (switch); CW_AUTOMERGE can only
+    be taken from the run's start."""
+    return (os.environ.get("CW_AUTOMERGE"), os.environ.get("CW_OFFICE")) == ("on+office", "on") and switch() in (None, "on")
+
+
+def tell_pull(n, word, text):
+    """One comment of GitHub's account on the pull request for one commit."""
+    if not any(c["user"]["login"] == "github-actions[bot]" and c["body"].startswith(word) for c in api("issues/%d/comments?per_page=100" % n, pages=True)):
+        comment(n, "%s\n\n%s" % (word, text))
+
+
+def merge_office(n, g):
+    """The merge of an office change of tier A or B. Everything is read again right before it; green stands only for this moment and is withdrawn where the merge fails."""
+    if not office_on():
+        g.update(ended="office merges are switched off (CW_AUTOMERGE on+office, CW_OFFICE on)", state="pending")
+        status(g, "pending", g["ended"])
+        return g
+    now, no = g, None
+    try:
+        now = gate(n)
+        no = ended(int(re.fullmatch(r"claude/cw-task-(\d+)", g["branch"])[1]))
+        if not no and not (now.get("auto_merge") and now["sha"] == g["sha"]):
+            no = "; ".join(now["open"]) or "the pull request changed"
+        if not no and not office_on():
+            no = "office merges are switched off"
+    except RuntimeError:
+        no = "GitHub's records cannot be read"
+    if no:
+        g.update(ended=no, tell=True, state="failure" if now["state"] == "failure" else "pending")
+        status(g, g["state"], "not merged by the gate: %s" % no)
+        return g
+    status(now, "success")
+    try:
+        api("pulls/%d/merge" % n, "PUT", {"merge_method": "squash", "sha": now["sha"], "commit_title": "%s (#%d)" % (now["title"], n), "commit_message": now["audit"]})
+    except RuntimeError:
+        status(now, "pending", "the merge failed: the next look tries again")
+        raise
+    g["merged"] = True
+    return g
+
+
 def look(n, dry):
     g = gate(n)
     if dry:
         return g
-    api("statuses/" + g["sha"], "POST", {"state": g["state"], "context": "cw-gate", "description": ("%s risk. %s" % (g["risk"], "; ".join(g["open"]) or "ready"))[:140]})
+    office = "tier" in g
+    if not (office and g["auto_merge"]):  # an A or B change that is ready turns green only in merge_office
+        status(g, g["state"])
+    if office and g["asks"] and g["state"] != "failure":
+        tell_pull(n, "CW-GATE %s" % g["sha"], g["asks"])
+    if office and g["changed_text"]:
+        tell_pull(n, "CW-CHANGED %s" % g["sha"], "@%s the gate does not merge this: the text of its task changed since the claim." % FOUNDER)
     own = re.fullmatch(r"claude/cw-task-(\d+)", g["branch"])
     on = automerge(int(own[1]) if own else None) and os.environ.get("CW_OFFICE") == "on"  # "stopping everything" stops merges too
     if on and g["state"] == "failure" and own:
         g["tell"] = True
     if g["test_again"] and on and not g["testing"]:
         api("actions/workflows/cw-tests.yml/dispatches", "POST", {"ref": g["branch"], "inputs": {"pr": str(n)}})
-    if g["auto_merge"] and on:
+    if office and g["auto_merge"]:
+        g = merge_office(n, g)
+        if not g.get("merged"):
+            return g
+    elif g["auto_merge"] and on:
         task = int(own[1])
         try:  # read afresh, right before the merge: the time may have passed and the records may have changed since this command started
             g["ended"] = ended(task) or (None if automerge(task) else "its time is over")
@@ -1463,6 +1783,7 @@ def look(n, dry):
             return g
         api("pulls/%d/merge" % n, "PUT", {"merge_method": "squash", "sha": g["sha"], "commit_title": "%s (#%d)" % (g["title"], n), "commit_message": ""})
         g["merged"] = True
+    if g.get("merged"):
         api("actions/workflows/cw-watch.yml/dispatches", "POST", {"ref": "main"})  # it closes the task and starts the next one
         try:
             api("actions/workflows/cw-board.yml/dispatches", "POST", {"ref": "main"})  # a merge by GitHub's account starts no push event: the page's ledger would grow old

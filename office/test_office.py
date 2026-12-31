@@ -2865,7 +2865,7 @@ class Select(unittest.TestCase):
         every = sorted("%s.%s" % (d, p.stem) for d in ("tests", "autoeval") for p in (root / d).glob("test_*.py"))
         self.assertGreater(len([m for m in every if "browser" in m]), 10)
         self.assertGreater(len([m for m in every if m.startswith("autoeval.")]), 0)
-        smoke, here = ["tests.test_w1a"], os.getcwd()
+        smoke, here = sorted(["tests.test_w1a", *(m for m in every if m.startswith("tests.test_office_"))]), os.getcwd()  # #240: the office's own tests run for every change
         with tempfile.TemporaryDirectory() as d:
             git = lambda *a: subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *a], cwd=d, check=True, capture_output=True)
             git("init", "-q")
