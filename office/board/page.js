@@ -1,5 +1,6 @@
 // Reads GitHub without login and shows Board.model, within 60 calls an hour: claim every 3 minutes, lists every 6 (sooner after a change,
 // twice an hour at most), switch every 30. Calls are noted first, at most 58 an hour. Reading and attempt are kept in the browser. Text only, never HTML.
+// A reading that got no answer at all is tried again after 20 seconds, and once when the browser is online again or the page comes to the front.
 "use strict";
 const REPO = "elkantongg/content-warrior", API = "https://api.github.com/repos/" + REPO + "/", CFG = "https://raw.githubusercontent.com/" + REPO + "/main/office/office.json";
 const $ = id => document.getElementById(id);
@@ -11,7 +12,7 @@ const CARRY = ["attempt", "snap", "seen", "told"];
 const refused = (() => { try { localStorage.setItem("office.try", "x".repeat(4000)); localStorage.removeItem("office.try"); return false; } catch { return true; } })();
 const line = (() => { try { return new BroadcastChannel("office"); } catch { return null; } })();
 const lone = refused && !line;
-const CLAIM = 3 * 60000, FULL = 6 * 60000, SWITCH = 30 * 60000, ALONE = 30 * 60000, GIVE_UP = 40000, HOUR = 3600000, CAP = 58, EARLY = 2, LIVE = 7 * 60000, ELECT = 300;
+const CLAIM = 3 * 60000, FULL = 6 * 60000, SWITCH = 30 * 60000, ALONE = 30 * 60000, GIVE_UP = 40000, HOUR = 3600000, AGAIN = 20000, CAP = 58, EARLY = 2, LIVE = 7 * 60000, ELECT = 300;
 const TAB = String((typeof crypto !== "undefined" && crypto.randomUUID && crypto.randomUUID()) || Math.random().toString(36)).slice(0, 8);
 const KEYS = ["snap", "attempt", "seen", "told"];
 let discarded = false;
@@ -58,7 +59,7 @@ function written(k, v, now) {
   if (k === "seen") return Number.isFinite(v);
   if (k === "told") return words(v);
   return plain_(v) && ["at", "claim", "full", "sw", "until"].every(x => v[x] === undefined || Number.isFinite(v[x])) && (v.log === undefined || list(v.log, e => typeof e === "string" && CALL.test(e)))
-    && (v.early === undefined || list(v.early, Number.isFinite)) && !(v.at === undefined && v.until > now + HOUR);
+    && (v.early === undefined || list(v.early, Number.isFinite)) && (v.again === undefined || (plain_(v.again) && text_(v.again.what) && ["soon", "woke"].every(x => v.again[x] === undefined || Number.isFinite(v.again[x])))) && !(v.at === undefined && v.until > now + HOUR);
 }
 const usable = {};
 function unfit(now) {
@@ -114,6 +115,8 @@ function known() {
   const attempt = stored && lost ? { ...stored, trouble: { ...record_(stored.trouble), full: "The last reading did not finish" } } : stored;
   const t = k => attempt ? when_(attempt[k], now) || attempt.at : 0, troubles = [record_(attempt && attempt.trouble).full, record_(attempt && attempt.trouble).claim].filter(x => typeof x === "string");
   const due = { full: t("full") + (lone ? ALONE : FULL), claim: snap && !lone ? t("claim") + CLAIM : Infinity, sw: snap && !lone ? t("sw") + SWITCH : Infinity };
+  const again = record_(attempt && attempt.again);  // what never reached GitHub is due sooner: each of the two times counts until a reading has begun after it
+  if (Object.hasOwn(due, again.what)) due[again.what] = Math.min(due[again.what], ...[again.soon, again.woke].filter(x => x > attempt.at));
   const until = attempt ? Math.min(Number.isFinite(attempt.until) ? attempt.until : 0, attempt.at + HOUR) : raw && raw.at === undefined && Number.isFinite(raw.until) ? Math.min(raw.until, now + HOUR) : 0;
   let next = !attempt ? Math.max(now, until) : lost ? attempt.at + GIVE_UP : Math.max(Math.min(due.full, due.claim, due.sw), until);
   if (lost) due.full = 0;
@@ -128,7 +131,7 @@ async function get(url) {
     note({});
   }
   let r;
-  try { r = await fetch(url, { cache: "no-cache", credentials: "omit", signal: AbortSignal.timeout(20000) }); } catch { throw new Error("GitHub could not be reached"); }
+  try { r = await fetch(url, { cache: "no-cache", credentials: "omit", signal: AbortSignal.timeout(20000) }); } catch { throw Object.assign(new Error("GitHub could not be reached"), { silent: true }); }  // no answer at all
   const until = r.headers.get("x-ratelimit-remaining") === "0" || r.status === 429 ? Math.max(1000 * +(r.headers.get("x-ratelimit-reset") || 0), Date.now() + 60000) : 0;
   if (!r.ok) throw Object.assign(new Error(until ? "GitHub's hourly limit for this connection is reached" : "GitHub refused or failed (" + r.status + ")"), { until });
   try { return { until, body: await r.json() }; } catch { throw new Error("GitHub's answer could not be understood"); }
@@ -168,7 +171,7 @@ async function read() {
     const all = await Promise.allSettled(urls.map(x => get(API + x)));
     for (const a of all) until = Math.max(until, (a.status === "fulfilled" ? a.value.until : a.reason.until) || 0);
     const no = all.find(a => a.status === "rejected");
-    if (no) { unanswered = true; throw no.reason; }
+    if (no) { unanswered = true; no.reason.silent = all.every(a => a.status === "fulfilled" || a.reason.silent); throw no.reason; }
     return all.map(a => a.value.body);
   };
   try {
@@ -206,9 +209,14 @@ async function read() {
     if (full) { delete trouble.full; delete trouble.claim; }
     if (claim) delete trouble.claim;
     if (sw) delete trouble.switch;
-    note({ at, done: true, trouble, until, early });
+    note({ at, done: true, trouble, until, early, again: undefined });
   } catch (e) {
-    if (e.unusable) { discard(until); setTimeout(tick, 100); } else note({ at, done: true, trouble: { ...kept, [full ? "full" : claim ? "claim" : "switch"]: e.message }, until: Math.max(until, e.until || 0), early });
+    if (e.unusable) { discard(until); setTimeout(tick, 100); } else {
+      const earlier = record_(store.get("attempt", null)).again, what = full || record_(earlier).what === "full" ? "full" : claim ? "claim" : "sw";
+      // only the first failure without an answer sets the 20 seconds; any answer, a limit included, keeps the ordinary times
+      const again = e.silent && !(until > at) ? { soon: Date.now() + AGAIN, ...earlier, what } : earlier && { ...earlier, what: "" };
+      note({ at, done: true, trouble: { ...kept, [full ? "full" : claim ? "claim" : "switch"]: e.message }, until: Math.max(until, e.until || 0), early, again });
+    }
   }
   show();
 }
@@ -230,6 +238,12 @@ async function alone() {
   try {
     try { await navigator.locks.request("office", { ifAvailable: true }, held => held ? go() : undefined); } catch (e) { if (begun) throw e; await go(); }
   } finally { busy = false; }
+}
+
+// The browser is online again, or the page came to the front: what never reached GitHub is read at once, one time until a reading succeeds.
+function wake() {
+  const a = record_(known().attempt), again = record_(a.again);
+  if (again.what && !again.woke) note({ again: { ...again, woke: Math.max(Date.now(), a.at + 1) } });  // a coarse clock may still stand at the reading's start
 }
 
 function tick() {
@@ -429,4 +443,5 @@ chosen(); alerts(); show();
 if (refused && line) { line.postMessage({ ask: true }); setTimeout(tick, 500 + Math.floor(Math.random() * 1000)); } else tick();
 setInterval(tick, 15000 + Math.floor(Math.random() * 5000));
 document.addEventListener("keydown", e => { if (e.key === "Escape" && picked) close(); });
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { show(); tick(); } else { stop(); if (scene) scene.settle(); } });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { wake(); show(); tick(); } else { stop(); if (scene) scene.settle(); } });
+window.ononline = () => { wake(); tick(); };
