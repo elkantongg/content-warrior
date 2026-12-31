@@ -432,15 +432,15 @@ $("who").append(...Board.TEAM.map(([key, call, role]) => el("option", { value: k
 $("who").onchange = chosen;
 $("live").onclick = live; $("play").onclick = play; $("moment").oninput = () => { stop(); look(+$("moment").value, false); };
 const CHATS = {
-  "project-lead": "session_01ToXH26sFcqaUjt1qGC6Ts7",
-  "developer": "session_01ToXH27Zt8cAQ7rtcVecUWQ",
-  "systems-architect": "session_01ToXH27tFBPSGf3BwN2RKnR",
-  "qa-engineer": "session_01ToXH29KKadbCXVheSRusyJ",
-  "ui-ux-designer": "session_01ToXH29rChUtP9GJ1d4Ttmg",
-  "product-strategist": "session_01ToXH27Kt22JntmLH1abcJi",
-  "security-cost-auditor": "session_01ToXH27uTMRbVJ6ap5LdRTZ",
-  "operations": "session_01ToXH2BGSWFBrgACay47rtE",
-  "boardroom": "session_01ToXH297zhQAAjpZSbwSv9R"
+  "project-lead": "session_01ToXH271xk6mJG3ymN1oeXp",
+  "developer": "session_01ToXH27GQQgeHWCPmV58nnD",
+  "systems-architect": "session_01ToXH2AD3qGg3JPiQV2pU9Y",
+  "qa-engineer": "session_01ToXH26s5i6siWSjhYXrexS",
+  "ui-ux-designer": "session_01ToXH281CdTChgjAG1oU6rD",
+  "product-strategist": "session_01ToXH28bk2iB99RnTg1N6E6",
+  "security-cost-auditor": "session_01ToXH27YPqGeNVCmjczNsnL",
+  "operations": "session_01ToXH27HMTAMuVBkzBFkWaE",
+  "boardroom": "session_01ToXH2BNhnDxPF9sp3J1RNb"
 }, enter = k => window.open("https://claude.ai/code/" + CHATS[k], "_blank", "noopener,noreferrer");
 $("talk").onclick = () => enter($("who").value);
 $("meet").onclick = () => enter("boardroom");
