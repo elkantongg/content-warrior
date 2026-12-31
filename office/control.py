@@ -710,8 +710,10 @@ def plan_office(pr, files, comments, t, ctx, wait, no):
     sha, task, policy = pr["head"]["sha"], ctx.get("task"), ctx.get("policy")
     tier, why = tier_of(policy, pr, files, task)
     claimed = next((x for x in ((s.get("assigned") or {}).get(str((task or {}).get("number")), {}).get("text") for s in ctx["history"]) if x), None)
-    if tier != "C" and (ctx.get("ended") or not claimed):  # no permission for the gate is left, or never was: the founder approves and merges, as without a policy
-        tier, why = "C", ["its permission to merge by the gate ended: %s" % ctx["ended"] if ctx.get("ended") else "no claim records the text of its task"]
+    changed = bool(claimed) and claimed != fingerprint(task.get("body"))  # told at every tier: the edit itself may have made it C
+    if tier != "C" and (ctx.get("ended") or not claimed or changed):  # no permission for the gate is left, or never was: the founder approves and merges
+        tier, why = "C", ["its permission to merge by the gate ended: %s" % ctx["ended"] if ctx.get("ended") else
+                          "the task's text changed since the claim" if changed else "no claim records the text of its task"]
     found = verdicts(comments, sha)
     for who, (failed, passed) in found.items():
         if failed:
@@ -723,7 +725,6 @@ def plan_office(pr, files, comments, t, ctx, wait, no):
     if old:
         wait.append("tests are older than main")
     approved = said(comments, "CW-APPROVE", sha, by_hand=True)
-    changed = False
     if tier != "C":
         if pr.get("mergeable") is not True:
             wait.append("GitHub has not confirmed that it fits main")
@@ -731,9 +732,6 @@ def plan_office(pr, files, comments, t, ctx, wait, no):
             checked = [stamp(s["at"]) for s in ctx["history"] if s.get("agent") == agent and s.get("issue") == task["number"]]
             if not any(stamp(ctx["pushed"]) <= x <= stamp(c["created_at"]) for x in checked for c in found[who][1]):
                 wait.append("no record that %s checked this commit before the verdict" % who)
-        changed = claimed != fingerprint(task.get("body"))
-        if changed:
-            wait.append("the task's text changed since the claim")
         if task.get("state") != "open" or not tasks([task], "cw:review"):
             running = task.get("state") == "open" and any(tasks([task], x) for x in ("cw:queued", "cw:go", "cw:active"))
             wait.append(LATER if running else "its task does not wait for a review")
@@ -1174,10 +1172,11 @@ def cmd_claim(a):
     k = s["attempts"].get(n, 0) + 1
     at = utcnow().isoformat()
     a_ = s.get("assigned", {}).get(n)
+    text = s.get("handed", {}).get(n) or (a_ or {}).get("text") or fingerprint(i["body"])  # a text once recorded is not replaced by a later claim, also not after a hand-off
     if not a_ or handed_off(i["number"], a_["since"]):  # a restart keeps the assignment; after a hand-off or a block a new one begins
         a_ = {"since": at, "runs": []}
     s.update(state="held", issue=i["number"], run=r, agent="project-lead", note="claimed", claims=s["claims"] + [at], attempts={**s["attempts"], n: k},
-             assigned={**s.get("assigned", {}), n: {"since": a_["since"], "runs": a_["runs"] + [r], "text": a_.get("text") or fingerprint(i["body"])}})
+             assigned={**s.get("assigned", {}), n: {"since": a_["since"], "runs": a_["runs"] + [r], "text": text}})
     s["kicks"].pop(n, None)
     s.pop("completion", None)
     write_lock(tip, s)
@@ -1417,18 +1416,19 @@ def delivered(n, link, since, run_, runs, result):
 
 
 def ghost_first(n, link):
-    """An office change goes to review only with GHOST's verdict on its head, in the one form for new verdicts. A task is an office change here by the files it names."""
-    if not any(re.search(OFFICE, f) for f in brief(api("issues/%d" % n).get("body"))["files"] or []):
-        return
+    """An office change goes to review only with GHOST's verdict on its head, in the one form for new verdicts. It is an office change where the gate counts it
+    as one (office_change: stream, branch, changed files). Looked at: the open pull requests of the task's branch and the one that --link shows."""
+    task = api("issues/%d" % n)
     for p in task_pulls(n):
-        if link.endswith("/pull/%d" % p["number"]):
-            head = p["head"]["sha"]
-            for c in api("issues/%d/comments?per_page=100" % p["number"], pages=True):
-                first = c["body"].replace("\r\n", "\n").split("\n")[0].rstrip()
-                if c["user"]["login"] == FOUNDER and c["created_at"] == c["updated_at"] and first in ("GHOST PASS " + head, "GHOST FAIL " + head):
-                    return
+        if p["state"] != "open" and not link.endswith("/pull/%d" % p["number"]):
+            continue
+        ref, head = p["head"]["ref"], p["head"]["sha"]
+        if not (office_change(ref, [], task) or office_change(ref, api("pulls/%d/files?per_page=100" % p["number"], pages=True), task)):
+            continue
+        firsts = {c["body"].replace("\r\n", "\n").split("\n")[0].rstrip() for c in api("issues/%d/comments?per_page=100" % p["number"], pages=True)
+                  if c["user"]["login"] == FOUNDER and c["created_at"] == c["updated_at"]}
+        if not {"GHOST PASS " + head, "GHOST FAIL " + head} & firsts:
             sys.exit("GHOST has given no verdict on %s: it needs its own comment on pull request #%d whose first line is %s, with the full commit" % (head, p["number"], FORM_GHOST))
-    sys.exit("GHOST's verdict cannot be looked for: the result is no pull request of claude/cw-task-%d. The form is %s" % (n, FORM_GHOST))
 
 
 def cmd_finish(a):
@@ -1448,9 +1448,12 @@ def cmd_finish(a):
     move(n, RESULTS[a.result])
     if a.result == "done":
         api("issues/%d" % n, "PATCH", {"state": "closed"})
+    recorded = s.get("assigned", {}).get(str(n), {}).get("text")
+    if a.result == "review" and recorded:  # kept for the claims that follow this hand-off
+        s.setdefault("handed", {})[str(n)] = recorded
     s["attempts"].pop(str(n), None)
     s.get("assigned", {}).pop(str(n), None)
-    write_lock(tip, {k: s[k] for k in ("claims", "attempts", "kicks", "assigned", "unread") if k in s} | {"state": "free", "agent": "project-lead", "note": "#%d %s" % (n, a.result)}
+    write_lock(tip, {k: s[k] for k in ("claims", "attempts", "kicks", "assigned", "unread", "handed") if k in s} | {"state": "free", "agent": "project-lead", "note": "#%d %s" % (n, a.result)}
                | ({"completion": completion} if completion else {}))
     try:
         return {"finished": n, **start_next(n, RESULTS[a.result])}
@@ -1615,11 +1618,11 @@ def recover(a):
     if action == "restart":  # the same checks as before the first start
         no = unmet(next(i for i in todo if i["number"] == n), grants_now(), look)
         if no:
-            write_lock(tip, {k: s[k] for k in ("claims", "attempts", "assigned", "unread") if k in s}
+            write_lock(tip, {k: s[k] for k in ("claims", "attempts", "assigned", "unread", "handed") if k in s}
                        | {"kicks": {}, "state": "free", "note": "refused #%d: %s" % (n, " ".join(c for c, _ in no))})
             move(n, "cw:queued")
             return {"action": "requeue", "issue": n, "why": "; ".join(w for _, w in no), "next": start_next(n, "cw:queued", look)["next"]}
-    free = {k: s[k] for k in ("claims", "attempts", "kicks", "assigned", "unread") if k in s} | {"state": "free", "note": "%s #%d: %s" % (action, n, why)}
+    free = {k: s[k] for k in ("claims", "attempts", "kicks", "assigned", "unread", "handed") if k in s} | {"state": "free", "note": "%s #%d: %s" % (action, n, why)}
     old = s["kicks"].get(str(n), {"n": -1})["n"]
     free["kicks"] = {str(n): {"n": old + 1 if action == "kick" else 0, "at": now.isoformat()}}
     if action in ("block", "free"):
@@ -1711,8 +1714,8 @@ def status(g, state, words=None):
 
 
 def office_on():
-    """Office changes merge only with both switches as this run has them. CW_OFFICE is asked of GitHub again where it answers (switch); CW_AUTOMERGE can only
-    be taken from the run's start."""
+    """Office changes merge only with both switches as this run has them, which is as they were when it started. A workflow's token cannot read repository
+    variables, so neither switch is read again in cw-gate (charter). Where GitHub does answer for CW_OFFICE (switch), an "off" still stops the merge."""
     return (os.environ.get("CW_AUTOMERGE"), os.environ.get("CW_OFFICE")) == ("on+office", "on") and switch() in (None, "on")
 
 

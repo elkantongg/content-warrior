@@ -56,10 +56,13 @@ class Hub(T.GitHub):
         self.approval = [comment("CW-APPROVE " + HEAD, app=None)]
         self.blobs = {("office/grants.json", x): grants(entry) for x in ("main", CHANGE, HEAD)}
         self.blobs[("office/grants.json", BEFORE)] = "{}"
+        self.changes = []  # the files of pull request 70
 
     def call(self, method, path, body):
         if "d" * 40 in path:  # a head that was pushed just now: no check and no test run yet
             return {"check_runs": []} if "check-runs" in path else {"workflow_runs": []} if "cw-tests" in path else {"commit": {"committer": {"date": "2026-12-20T10:34:00Z"}}}
+        if path == "pulls/70/files?per_page=100":
+            return self.changes
         if path == "commits/main":
             return {"commit": {"committer": {"date": self.main_head}}}
         if path == "commits?sha=main&path=office/grants.json&per_page=%d" % O.HISTORY:
@@ -279,6 +282,13 @@ class Proof(World):
             with mock.patch.object(O.time, "sleep"):
                 self.no_merge()
 
+    def test_a_draft_waits_also_when_all_else_is_there(self):
+        for files, comments in [([file(PAGE)], (ECHO, GHOST)), ([file("office/control.py")], (ECHO, GHOST, APPROVE))]:
+            self.ready(files=files, comments=comments)
+            self.hub.pr["draft"] = True
+            g = self.no_merge()
+            self.assertEqual((g["state"], g["open"]), ("pending", ["still a draft"]))
+
     def test_each_checker_needs_a_record_of_the_check(self):
         for name, records in [("no ECHO", ("security-cost-auditor",)), ("no GHOST", ("qa-engineer",)), ("neither", ())]:
             with self.subTest(name):
@@ -447,6 +457,13 @@ class Text(World):
         self.assertEqual(len(told), 1)
         self.assertIn("@" + O.FOUNDER, told[0])
 
+    def test_a_changed_text_is_told_also_where_the_edit_made_the_change_c(self):
+        self.ready()
+        self.hub.issues[9]["body"] = self.hub.issues[9]["body"].replace(PAGE, MODEL)
+        self.hub.author = "github-actions[bot]"
+        self.assertEqual(self.no_merge()["tier"], "C")
+        self.assertEqual(sum(c["body"].startswith("CW-CHANGED") for c in self.hub.comments[7]), 1)
+
     def test_no_recorded_text_no_merge(self):
         self.ready(text=False)
         g = self.no_merge()
@@ -581,6 +598,8 @@ class Start(World):
 
 
 class Verdict(World):
+    deliver, delivery = T.Commands.deliver, T.Commands.delivery
+
     def claimed(self, files=PAGE):
         """A task claimed at 09:00 with a pull request whose head is SHA, committed at 10:00."""
         self.now = dt.datetime(2026, 12, 20, 9, 0, tzinfo=dt.timezone.utc)
@@ -607,6 +626,30 @@ class Verdict(World):
                 self.assertIn(O.FORM_GHOST, str(e.exception))
                 self.assertEqual((O.read_lock(), json.dumps(self.hub.issues), json.dumps(self.hub.comments)), before)
 
+    def test_a_later_claim_keeps_the_text_that_was_handed_over(self):
+        run_ = self.claimed()
+        first = O.fingerprint(self.hub.issues[1]["body"])
+        self.hub.comments[70] = [comment("GHOST PASS " + SHA)]
+        self.assertEqual(self.finish(run_)[1]["next"], 2)
+        other = self.do("claim")[1]  # another task runs and falls silent: the record outlives recovery and its finish
+        self.later(minutes=O.LIM["stale_min"])
+        self.do("watch")
+        other = self.do("claim")[1]
+        self.assertEqual(self.do("finish", "--run", other["run"], "--result", "blocked", "--note", "n")[0], 0)
+        self.hub.issues[1].update(state="open", labels=[{"name": "cw:task"}, {"name": "cw:go"}], body=T.body(files=PAGE, more="more\n"))
+        self.assertEqual(self.do("claim")[1]["issue"], 1)
+        self.assertEqual(O.read_lock()[1]["assigned"]["1"]["text"], first)
+
+    def test_a_finish_that_stopped_half_way_keeps_the_text(self):
+        run_ = self.claimed()
+        first = O.fingerprint(self.hub.issues[1]["body"])
+        self.hub.comments.setdefault(1, []).append(comment("CW-RESULT review\n\nn", "10:30"))  # written, then the finish stopped: the claim was not freed
+        self.later(minutes=O.LIM["stale_min"])
+        self.do("watch")
+        self.hub.issues[1]["body"] += "more\n"
+        self.assertEqual(self.do("claim")[1]["issue"], 1)
+        self.assertEqual(O.read_lock()[1]["assigned"]["1"]["text"], first)
+
     def test_the_right_one_is_accepted(self):
         for text in ("GHOST PASS " + SHA, "GHOST FAIL %s\n\nwhy" % SHA):
             with self.subTest(text):
@@ -614,8 +657,38 @@ class Verdict(World):
                 self.hub.comments[70] = [comment(text)]
                 self.assertEqual(self.finish(run_)[1]["finished"], 1)
 
-    def test_a_change_of_no_office_file_and_a_blocked_one_need_none(self):
+    def product(self, *changes):
         run_ = self.claimed("cw/a.py")
+        self.hub.issues[1]["body"] = T.body(files="cw/a.py", stream="product")
+        self.hub.changes = list(changes)
+        return run_
+
+    def refused(self, run_, link=()):
+        before = O.read_lock(), json.dumps(self.hub.issues), json.dumps(self.hub.comments)
+        with self.assertRaises(SystemExit) as e:
+            self.do("finish", "--run", run_, "--result", "review", "--note", "n", *link)
+        self.assertIn(O.FORM_GHOST, str(e.exception))
+        self.assertEqual((O.read_lock(), json.dumps(self.hub.issues), json.dumps(self.hub.comments)), before)
+
+    def test_every_office_change_of_the_gate_needs_the_verdict(self):
+        for name, files in [("a document outside the office", "docs/DOCS_MAP.md"), ("a tool", "tools/x.py"), ("product files", "cw/a.py")]:
+            with self.subTest("office stream, " + name):
+                self.refused(self.claimed(files))
+        for name, change in [("an office file", file("office/control.py")), ("a new office test", file(NEW, "added")),
+                             ("an office file under its old name", file("docs/a.md", "renamed", previous_filename="office/jsread.py"))]:
+            with self.subTest("a product task touches " + name):
+                self.refused(self.product(file("cw/a.py"), change))
+
+    def test_the_verdict_is_looked_for_on_a_merged_and_on_a_second_open_pull_request(self):
+        run_ = self.claimed()
+        self.hub.pulls[0].update(state="closed", merged_at="2026-12-20T10:30:00Z")
+        self.refused(run_, ("--link", "https://github.com/%s/pull/70" % O.REPO))
+        run_ = self.claimed("none")  # delivered by comment, with a pull request open beside it
+        link = self.delivery(1, run_)
+        self.refused(run_, ("--link", link))
+
+    def test_a_product_change_and_a_blocked_one_need_none(self):
+        run_ = self.product(file("cw/a.py"))
         self.assertEqual(self.finish(run_)[1]["finished"], 1)
         run_ = self.claimed()
         self.assertEqual(self.finish(run_, "blocked")[1]["finished"], 1)

@@ -1715,6 +1715,7 @@ class Assignments(unittest.TestCase):
         self.hub.committed[head] = commit or self.now.isoformat()
         p = {"number": number, "state": state, "merged_at": merged, "user": {"login": who}, "base": {"ref": "main"}, "head": {"ref": "claude/cw-task-%d" % n, "sha": head}}
         self.hub.pulls.append(p)
+        self.hub.comments[number] = [{"user": {"login": O.FOUNDER}, "body": "GHOST PASS " + head, "created_at": "1", "updated_at": "1"}]  # #240: an office change goes to review only with it
         return "https://github.com/%s/pull/%d" % (O.REPO, number)
 
     def record(self):
