@@ -43,10 +43,10 @@ From 02:09 until now (7 h 40 min so far): only the founder can merge #239, and #
 
 ### Next
 1. Founder: merge #239. #237 then starts by itself.
-2. Founder: decide on the standing authorization (sent privately).
+2. The founder accepted the standing authorization and its three tiers on 31 December at about 10:40. Not in force: it needs the founder's one pull request (guard, permissions, hash line), then #240 (the gate), then the switch.
 3. ACE: published-page check with ECHO, #237 through its reviews, then the unattended trial if authorized.
 
-Acceptance today is not realistic. No new date is given until the standing authorization is decided.
+Acceptance today is not realistic. No new date is given until the founder's pull request for the standing authorization is merged.
 
 # State at 00:20 on 31 December
 
