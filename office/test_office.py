@@ -3338,6 +3338,50 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
         self.assertEqual(self.queue([task], comments=[self.refused(1, "goal", 61)])[1][0], "Queued task waits")  # #230, point 5: a later change does not end it
         self.assertEqual(self.queue([task], comments=[(1, 60, O.FOUNDER, "CW-REFUSED goal")])[1][0], "About to start")  # only GitHub's account refuses
 
+    def test_a_refusal_for_dependencies_alone_is_judged_as_they_stand_now(self):
+        """#257: #252 read "was refused" although its only refusal, a dependency, had been met."""
+        done = lambda n: issue(n, "cw:done", state="closed", closed_at=ago(30), body=body(files="a.py"))
+        merged = lambda n: (50 + n, "claude/cw-task-%d" % n, {"state": "closed", "merged_at": ago(31)})
+        nxt = ("About to start", "Task #1 is next. Recovery starts it at its next check.")
+        waits = lambda why: ("Queued task waits", "No queued task can start. Task #1, the first, " + why)
+        unknown = "waits for #3, and whether that one is finished is not known: not all of its records were read."
+        cases = [("met", "#3", "dep:3", [done(3)], [merged(3)], nxt),
+                 ("unmet", "#3", "dep:3", [issue(3)], [], waits("waits for #3, which is not finished.")),
+                 ("partly met", "#3, #4", "dep:3 dep:4", [done(3), issue(4, "cw:blocked")], [merged(3)], waits("waits for #4, which is blocked.")),
+                 ("all met", "#3, #4", "dep:3 dep:4", [done(3), done(4)], [merged(3), merged(4)], nxt),
+                 ("gone, then taken off the line", "none", "gone:3", [], [], nxt),
+                 ("gone", "#3", "gone:3", [], [], waits("waits for #3, which is not finished: it is not a task of the office.")),
+                 ("a circle or a chain behind it", "#3", "circle:1 chain unready:3 dep:3", [done(3)], [merged(3)], nxt),
+                 ("unreadable line", "soon", "dep:3", [done(3)], [merged(3)], waits("has no single readable `Depends on:` line."))]
+        cases += [("beside " + c, "#3", "dep:3 " + c, [done(3)], [merged(3)], waits("was refused at the last check."))
+                  for c in ("goal", "files", "never:x/y", "depends:form", "grants")]
+        cases += [("beside grant", "#3", "grant dep:3", [done(3)], [merged(3)], waits("was refused at the last check: it needs your permission for files."))]
+        for name, deps, codes, others, pulls, (title, text) in cases:
+            with self.subTest(name):
+                m, said = self.queue([self.queued(1, deps), *others], pulls, [self.refused(1, codes)])
+                self.assertEqual(said[:2], (title, text))
+                if title == "Queued task waits":
+                    self.assertEqual(said[3], text)
+                self.assertEqual("refused" in json.dumps([m["office"], m["brief"]]), "refused" in text)
+        # a dependency of which not every record was read
+        full = [issue(n, "cw:held") for n in range(100, 200)]
+        self.assertEqual(self.queue([self.queued(1, "#3"), *full], comments=[self.refused(1, "dep:3")])[1][:2], waits(unknown))
+
+    def test_the_records_of_252_at_1710_on_31_december(self):
+        """#199, comment 8262756570: refused at 14:09:46 for #244, merged 14:57:11 and closed 14:57:42; started 17:28:43."""
+        at = lambda t: "2026-12-31T%s+00:00" % t
+        claims = [at(t) for t in ("12:04:04", "13:13:04", "13:39:21", "13:54:32", "14:09:57", "14:25:01")]
+        files = "office/board/model.js, office/test_office.py, tests/test_office_states.py"
+        todo = [issue(252, "cw:queued", updated_at=at("14:09:46"), body=body(deps="#244", files=files)),
+                issue(244, "cw:done", state="closed", closed_at=at("14:57:42"), updated_at=at("14:57:42"), body=body(files="office/control.py"))]
+        pulls = [(249, "claude/cw-task-244", {"state": "closed", "created_at": "2026-12-31T13:17:33Z", "merged_at": "2026-12-31T14:57:11Z"})]
+        no = (252, 0, "github-actions[bot]", "CW-REFUSED dep:244\n\n@elkantongg this task is not started: line 13: it depends on #244, which is not finished and merged.",
+              {"created_at": "2026-12-31T14:09:46Z", "updated_at": "2026-12-31T14:09:46Z"})
+        m = self.show([lock(at=at("14:33:06"), claims=claims, note="#248 review")], todo, pulls, [no], now=at("17:10:00"))
+        want = "Task #252 is next. Recovery starts it at its next check."
+        self.assertEqual((m["office"]["title"], m["office"]["text"], m["brief"]["title"]), ("About to start", want, "The next assignment is starting"))
+        self.assertNotIn("refused", json.dumps([m["office"], m["brief"], m["team"], m["attention"]]))
+
     def test_a_refusal_stays_until_the_task_starts_or_a_newer_one_replaces_it(self):
         """#230, 30 December: refused at 10:19:18, a comment at 10:21:02, and shown as next from 11:45 although the permission was missing."""
         task = issue(230, "cw:queued", body=body(files="office/control.py", stream="office"), updated_at=ago(84))

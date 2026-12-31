@@ -159,9 +159,9 @@ const Board = (() => {
     return "waits for #" + n + ", which " + (has(i, "cw:blocked") ? "is blocked." : has(i, "cw:review") || has(i, "cw:held") ? "waits for you (the founder)." : "is not finished.");
   }
   function holdback(i, d) {
-    const no = refusal(i, d);
-    if (no && !no.lifted) return "was refused at the last check" + (no.grant ? ": it needs your permission for files." : ".");
-    // The permission was given since: the other reason counts, and dependencies as they stand now.
+    const no = refusal(i, d), waited = no && no.codes.length > 0 && no.codes.every(c => /^(chain$|(dep|gone|circle|unready):)/.test(c));  // only for dependencies (control.py `refused_for`)
+    if (no && !no.lifted && !waited) return "was refused at the last check" + (no.grant ? ": it needs your permission for files." : ".");
+    // Only dependencies, or the permission was given since: the other reason counts, and dependencies as they stand now.
     if (no && no.codes.some(c => !/^(grant|unread$|chain$|(dep|gone|circle|unready|depends):)/.test(c))) return "was refused at the last check: its text does not pass the rules.";
     if (!no && d.since && Date.parse(i.updated) < Date.parse(d.since)) return "may have been refused at a check: that is not known, comments that old were not read.";
     if (!i.depends) return "has no single readable `Depends on:` line.";
