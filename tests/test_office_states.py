@@ -202,10 +202,29 @@ class Unseen(unittest.TestCase):
                 m = self.seen(led, todo, pulls, comments)
                 self.assertEqual(self.states(m)["ECHO"], want)
 
+    def test_a_record_made_after_the_publication_reads_unknown_at_any_age(self):
+        # #256: on an item that neither the ledger nor the page lists. A record older than the publication, which did not take it, stays ended.
+        led = {**self.published([]), "made": stamp(5000)}
+        for minutes in (1439, 1441, 4000):
+            for name, pulls, want in [("issue without cw:task", [], "unverified"), ("open pull request on another branch", [], "unverified"), ("closed pull request", [(196, "codex/x", {"state": "closed"})], "available")]:
+                with self.subTest(minutes=minutes, item=name):
+                    m = self.seen(led, pulls=pulls, comments=[record("developer", "working", minutes, minutes + 9)])
+                    self.assertEqual((self.states(m)["NEO"], m["office"]["title"]), (want, "Unknown" if want == "unverified" else "Idle"))
+        m = self.seen(led, comments=[record("developer", "working", 6000, 6009)])
+        self.assertEqual((self.states(m)["NEO"], m["office"]["title"]), ("available", "Idle"))
+
+    def test_the_closed_issue_ends_a_record_on_its_open_task_pull_request(self):
+        comments = [(197, *record("qa-engineer", "reviewing", 3000, 3009)[1:])]
+        pulls = [(197, "claude/cw-task-196", {})]
+        for state, want in [("open", "unverified"), ("closed", "available")]:
+            with self.subTest(state):
+                m = self.show([T.lock(at=T.ago(20000))], [T.issue(196, "cw:direct", state=state, closed_at=T.ago(2000) if state == "closed" else None)], pulls, comments)
+                self.assertEqual(self.states(m)["ECHO"], want)
+
     def test_a_missing_old_or_damaged_ledger_changes_nothing_else(self):
         good = self.published([record("developer", "working", 3000, 3009)], [(196, "open", {})])
         w, made = good["work"][0], good["made"]
-        wrong = [None, 7, {**w, "agent": "x"}, {**w, "state": "done"}, {**w, "n": "196"}, {**w, "tn": None}, {**w, "at": "x"}, {**w, "note": 7}, {**w, "url": "javascript:0"}]
+        wrong = [None, 7, {**w, "agent": "x"}, {**w, "state": "done"}, {**w, "n": "196"}, {**w, "tn": None}, {**w, "at": "x"}, {**w, "note": 7}, {**w, "url": "javascript:0"}, {**w, "url": [w["url"]]}]
         for k, led in enumerate([None, {}, {"made": made}, {**good, "made": "x"}, {**good, "work": "broken"}, {**good, "work": wrong, "left": "x"}]):
             with self.subTest(k):
                 m = self.show([T.lock(at=T.ago(20000))], given=self.js("return B.given(d.led)", led=led))

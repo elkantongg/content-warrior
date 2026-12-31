@@ -98,9 +98,11 @@ const Board = (() => {
 
   // The ledger's open records (`given.work`) say that their item was open at the last publication; what the page reads itself goes first.
   // Known boundary: a record made after it that leaves the newest 100 comments before the next one, and the end of an unlisted item since it, are seen only at the next publication.
+  // So a record made after it on an item that the page does not list reads as open until then, even if that item had already ended.
+  const since = (d, n) => !!d.given && (d.work || []).some(w => w.n === n && Date.parse(w.at) > Date.parse(d.given.made));
   const carried = d => (d.given && d.given.work) || [];
   const shut = (d, n) => (d.over || []).includes(n) || d.pulls.some(p => p.n === n && !p.open) || d.issues.some(i => i.n === n && !i.open);
-  const still = (d, n) => d.pulls.some(p => p.n === n && p.open) || d.issues.some(i => i.n === n && i.open) || (!shut(d, n) && carried(d).some(w => w.n === n));
+  const still = (d, n) => d.pulls.some(p => p.n === n && p.open) || d.issues.some(i => i.n === n && i.open) || (!shut(d, n) && (carried(d).some(w => w.n === n) || since(d, n)));
 
   // Each person's last record per item outside the queue. Closed: done. Old: kept while listed open.
   function direct(d, now) {
@@ -399,7 +401,7 @@ const Board = (() => {
     return Object.values(out).filter(e => parsed(e.at)).sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
   }
 
-  const unended = w => w && TEAM.some(t => t[0] === w.agent) && DOING.includes(w.state) && w.state !== "done" && typeof w.note === "string" && Number.isInteger(w.n) && Number.isInteger(w.tn) && parsed(w.at) && parsed(w.since) && String(w.url).startsWith("https://github.com/");
+  const unended = w => w && TEAM.some(t => t[0] === w.agent) && DOING.includes(w.state) && w.state !== "done" && typeof w.note === "string" && Number.isInteger(w.n) && Number.isInteger(w.tn) && parsed(w.at) && parsed(w.since) && typeof w.url === "string" && w.url.startsWith("https://github.com/");
   // grants: office/grants.json when the ledger was made. work: its open records; left: how many of them did not fit.
   const given = x => x && parsed(x.made) ? { made: x.made, grants: x.grants && typeof x.grants === "object" && !Array.isArray(x.grants) ? x.grants : null, ...(Array.isArray(x.work) && x.work.length ? { work: x.work.filter(unended).map(w => ({ ...w, note: line(w.note) })) } : {}), ...(Number.isInteger(x.left) && x.left > 0 ? { left: x.left } : {}) } : null;
   const ledger = x => (x && Array.isArray(x.entries) ? x.entries : []).filter(e => e && Number.isInteger(e.n) && typeof e.what === "string" && typeof e.why === "string" && parsed(e.at) && Array.isArray(e.who) && e.who.every(w => TEAM.some(t => t[1] === w)) && Array.isArray(e.pulls) && e.pulls.every(p => p && Number.isInteger(p.n) && typeof p.sha === "string"));
