@@ -234,7 +234,7 @@ jobs:
             ".github/workflows/cw-tests.yml": "629bab75ef6c2bcf",
             ".github/workflows/cw-watch.yml": "bea019d4b016e54d",
             ".claude/settings.json": "83e30b56103c9ed5",
-            ".claude/hooks/cloud_guard.py": "cbb94c89a4031601",
+            ".claude/hooks/cloud_guard.py": "6288bfba185c108f",
             "office/office.json": "ae565ae2788d0792",
             "office/ruleset.json": "72dd2d3b844b9e9e",
             "office/ci/run.py": "de079663b50052be",
@@ -4625,7 +4625,7 @@ class Guard(unittest.TestCase):
         sh("checkout", "-q", *(["-b", branch] if branch else ["--detach"]))
         (d / "bin").mkdir()
         for f, x in (("grants", grants if isinstance(grants, str) else json.dumps(grants)), ("main", json.dumps({"object": {"sha": sh("rev-parse", "HEAD")}})),
-                     ("task", json.dumps({"state": state, "labels": [{"name": x} for x in labels], "body": "Stream: %s\n\nx" % stream}))):
+                                          ("task", json.dumps({"state": state, "user": {"login": "elkantongg"}, "labels": [{"name": x} for x in labels], "body": "Stream: %s\n\nx" % stream}))):
             (d / f).write_text(x)
         (d / "bin/gh").write_text('#!/bin/sh\n%s\nfor a; do :; done\ncase "$a" in */issues/4) cat "%s/task";; */contents/office/grants.json?ref=main) cat "%s/grants";; */git/ref/heads/main) cat "%s/main";; *) exit 1;; esac\n' % (gh, d, d, d))
         (d / "bin/gh").chmod(0o755)
