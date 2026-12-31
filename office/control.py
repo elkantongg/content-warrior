@@ -709,6 +709,9 @@ def plan_office(pr, files, comments, t, ctx, wait, no):
     """The gate for an office change. Nothing is waived: tests together with the present main, ECHO's and GHOST's pass, and for A and B their records."""
     sha, task, policy = pr["head"]["sha"], ctx.get("task"), ctx.get("policy")
     tier, why = tier_of(policy, pr, files, task)
+    claimed = next((x for x in ((s.get("assigned") or {}).get(str((task or {}).get("number")), {}).get("text") for s in ctx["history"]) if x), None)
+    if tier != "C" and (ctx.get("ended") or not claimed):  # no permission for the gate is left, or never was: the founder approves and merges, as without a policy
+        tier, why = "C", ["its permission to merge by the gate ended: %s" % ctx["ended"] if ctx.get("ended") else "no claim records the text of its task"]
     found = verdicts(comments, sha)
     for who, (failed, passed) in found.items():
         if failed:
@@ -728,11 +731,8 @@ def plan_office(pr, files, comments, t, ctx, wait, no):
             checked = [stamp(s["at"]) for s in ctx["history"] if s.get("agent") == agent and s.get("issue") == task["number"]]
             if not any(stamp(ctx["pushed"]) <= x <= stamp(c["created_at"]) for x in checked for c in found[who][1]):
                 wait.append("no record that %s checked this commit before the verdict" % who)
-        claimed = next((x for x in ((s.get("assigned") or {}).get(str(task["number"]), {}).get("text") for s in ctx["history"]) if x), None)
-        changed = bool(claimed) and claimed != fingerprint(task.get("body"))
-        if not claimed:
-            wait.append("no claim records the text of its task")
-        elif changed:
+        changed = claimed != fingerprint(task.get("body"))
+        if changed:
             wait.append("the task's text changed since the claim")
         if task.get("state") != "open" or not tasks([task], "cw:review"):
             running = task.get("state") == "open" and any(tasks([task], x) for x in ("cw:queued", "cw:go", "cw:active"))
@@ -1688,6 +1688,8 @@ def gate(n):
         ctx["main_all"] = api("commits/main")["commit"]["committer"]["date"]
         ctx["policy"] = policy_of(grants_now())
         ctx["merges"] = policy_merges() if ctx["policy"] else None
+        if ctx["policy"] and m and ctx["task"]:
+            ctx["ended"] = ended(int(m[1]))
     return {**plan_gate(pr, files, api("issues/%d/comments?per_page=100" % n, pages=True), checks, ctx),
             "title": pr["title"], "branch": pr["head"]["ref"], "testing": any(r["status"] != "completed" for r in runs)}
 
@@ -1729,15 +1731,14 @@ def merge_office(n, g):
     now, no = g, None
     try:
         now = gate(n)
-        no = ended(int(re.fullmatch(r"claude/cw-task-(\d+)", g["branch"])[1]))
-        if not no and not (now.get("auto_merge") and now["sha"] == g["sha"]):
-            no = "; ".join(now["open"]) or "the pull request changed"
+        if not (now.get("auto_merge") and now["sha"] == g["sha"]):
+            no = "; ".join(now.get("risk_reasons", []) + now["open"]) or "the pull request changed"
         if not no and not office_on():
             no = "office merges are switched off"
     except RuntimeError:
         no = "GitHub's records cannot be read"
     if no:
-        g.update(ended=no, tell=True, state="failure" if now["state"] == "failure" else "pending")
+        g.update(ended=no, tell=True, state="failure" if now["state"] == "failure" else "pending")  # never green from here, also where a C change is approved
         status(g, g["state"], "not merged by the gate: %s" % no)
         return g
     status(now, "success")

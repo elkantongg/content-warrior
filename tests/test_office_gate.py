@@ -255,7 +255,9 @@ class Proof(World):
         cases = [("no ECHO", (GHOST,)), ("no GHOST", (ECHO,)), ("ECHO edited", (comment("CW-QA PASS " + SHA, edited="10:40"), GHOST)),
                  ("GHOST edited", (ECHO, comment("GHOST PASS " + SHA, edited="10:40"))), ("ECHO other commit", (comment("CW-QA PASS " + other), GHOST)),
                  ("GHOST other commit", (ECHO, comment("GHOST PASS " + other))), ("GHOST short commit", (ECHO, comment("GHOST PASS " + SHA[:12]))),
-                 ("another form", (ECHO, comment("CW-SEC PASS " + SHA))), ("not the first line", (ECHO, comment("note\nGHOST PASS " + SHA))),
+                 ("another form", (ECHO, comment("CW-SEC PASS " + SHA))),
+                 ("ECHO edited before the hand-off", (comment("CW-QA PASS " + SHA, edited="10:32"), GHOST)), ("GHOST edited before the hand-off", (ECHO, comment("GHOST PASS " + SHA, edited="10:32"))),
+                 ("ECHO from a stranger", (comment("CW-QA PASS " + SHA, who="stranger"), GHOST)), ("not the first line", (ECHO, comment("note\nGHOST PASS " + SHA))),
                  ("more on the line", (ECHO, comment("GHOST PASS %s but no" % SHA))), ("a stranger's", (ECHO, comment("GHOST PASS " + SHA, who="stranger"))),
                  ("ECHO failed", (ECHO, GHOST, comment("CW-QA FAIL " + SHA))), ("GHOST failed", (ECHO, GHOST, comment("GHOST FAIL " + SHA))),
                  ("GHOST failed, short", (ECHO, GHOST, comment("GHOST FAIL " + SHA[:8]))), ("GHOST failed, older form", (ECHO, GHOST, comment("GHOST verdict: fail\ncommit: " + SHA))),
@@ -269,6 +271,13 @@ class Proof(World):
             with self.subTest(form=form):
                 self.ready(comments=(ECHO, comment(form, "10:31")))
                 self.assertEqual(self.gate()[1], 1)
+
+    def test_github_must_say_that_it_fits_main(self):
+        for fits in (None, False):
+            self.ready()
+            self.hub.pr["mergeable"] = fits
+            with mock.patch.object(O.time, "sleep"):
+                self.no_merge()
 
     def test_each_checker_needs_a_record_of_the_check(self):
         for name, records in [("no ECHO", ("security-cost-auditor",)), ("no GHOST", ("qa-engineer",)), ("neither", ())]:
@@ -379,6 +388,29 @@ class Switches(World):
                 self.assertEqual((merged, "success" in self.states(), bool(g["ended"])), (0, False, True), name)
                 self.assertIn(self.states()[-1], ("pending", "failure"))
 
+    def test_only_the_commit_that_was_checked_first_is_merged(self):
+        self.ready()
+        real, seen = O.gate, []
+
+        def gate(n):
+            seen.append(1)
+            return {**real(n), **({"sha": "d" * 40} if len(seen) > 1 else {})}
+        with mock.patch.object(O, "gate", gate):
+            self.no_merge()
+
+    def test_a_switch_turned_off_while_the_records_are_read_counts(self):
+        self.ready()
+        real, seen = O.gate, []
+
+        def gate(n):
+            g = real(n)
+            seen.append(1)
+            if len(seen) > 1:
+                self.hub.switch = "off"
+            return g
+        with mock.patch.object(O, "gate", gate):
+            self.no_merge()
+
     def test_a_failed_merge_call_takes_the_green_away(self):
         self.ready()
         self.hub.refuse_merge = True
@@ -417,7 +449,10 @@ class Text(World):
 
     def test_no_recorded_text_no_merge(self):
         self.ready(text=False)
-        self.assertIn("no claim records the text of its task", self.no_merge()["open"])
+        g = self.no_merge()
+        self.assertEqual((g["tier"], g["risk_reasons"]), ("C", ["no claim records the text of its task"]))
+        self.hub.comments[7].append(APPROVE)
+        self.assertEqual((self.gate()[1], self.states()[-1]), (0, "success"))
 
 
 class Notices(World):
@@ -449,6 +484,18 @@ class Notices(World):
                 self.no_merge()
         self.ready()
         self.assertIsNone(O.ended(9))
+
+    def test_after_the_permission_ended_the_founder_still_approves_and_merges(self):
+        self.ready(files=[file(MODEL)], comments=(ECHO, GHOST, APPROVE))
+        self.hub.events[9] = [{"event": "closed"}]
+        g, merged = self.gate()
+        self.assertEqual(merged, 0)
+        self.assertEqual((g["tier"], g["risk_reasons"]), ("C", ["its permission to merge by the gate ended: its task was blocked or closed"]))
+        self.assertEqual(self.states()[-1], "success")
+
+    def test_each_checkers_last_verdict_at_the_hand_off_counts_for_itself(self):
+        self.ready(comments=(GHOST, comment("GHOST FAIL " + "b" * 40, "10:31"), comment("CW-QA PASS " + SHA, "10:32")))
+        self.assertEqual(O.ended(9), "GHOST's last verdict at the hand-off was a fail")
 
     def test_a_product_task_still_ends_on_a_notice(self):
         T.Commands.checked(self, [T.f("docs/NEW_ACCEPTANCE.md")], [T.QA])
