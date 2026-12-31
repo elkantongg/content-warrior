@@ -327,6 +327,11 @@ class Proof(World):
         self.ready(files=[file("office/control.py")], comments=(ECHO, GHOST), records=(), ref="office/fix")
         self.assertEqual(self.no_merge()["state"], "pending")
 
+    def test_a_c_change_without_echos_pass_stays_pending_also_with_ghost_and_the_approval(self):
+        self.ready(files=[file("office/control.py")], comments=(GHOST, APPROVE), records=(), ref="office/fix")
+        g = self.no_merge()
+        self.assertEqual((g["tier"], g["state"], self.states()), ("C", "pending", ["pending"]))
+
     def test_approval_for_b_is_the_founders_own(self):
         for name, approval, merged in [("by hand", APPROVE, 1), ("by an app", comment("CW-APPROVE " + SHA), 0),
                                        ("edited", comment("CW-APPROVE " + SHA, app=None, edited="10:40"), 0), ("another commit", comment("CW-APPROVE " + "b" * 40, app=None), 0)]:
