@@ -264,6 +264,19 @@ const Board = (() => {
       if (i && i.lead) add(i.lead, i.n, p.merged || p.at, p.url);
     }
     made.sort((a, b) => at(b.at) - at(a.at));
+    // A checker's beat after their own verdict, before the claim passed on, belongs to the check that verdict ended. Not so while they hold the claim,
+    // nor if the pull request has a newer commit and nobody who builds held the claim since: then the beat may be a new check.
+    for (let k = 0, end; k < d.lock.length; k = end + 1) {
+      const x = d.lock[k];
+      for (end = k; x.state === "held" && d.lock[end + 1] && ["state", "run", "agent", "issue"].every(f => d.lock[end + 1][f] === x[f]);) end++;
+      if (!k || x.state !== "held" || !CHECKERS.includes(x.agent)) continue;
+      const before = d.lock[end + 1], v = made.find(m => m.verdict && m.by === x.agent && m.tn === x.issue && (!before || at(m.at) > at(before.at)));
+      if (!v) continue;
+      const p = pull({ n: x.issue }, d), built = d.lock.slice(0, k).some(l => l.state === "held" && l.issue === x.issue && l.agent !== LEAD && !CHECKERS.includes(l.agent));
+      if (p && !p.sha.startsWith(v.sha) && !built) continue;
+      const tail = new Set(d.lock.slice(k, end + 1).filter(l => at(l.at) >= at(v.at)).map(l => l.url));
+      for (const r of records) if (r.queue && tail.has(r.url)) r.state = "done";
+    }
     const r = d.lock.findIndex(x => x.state === "free" && /^restart #\d+/.test(x.note || ""));
     const over = r < 0 || d.lock.slice(0, r).some(x => x.state === "held" ? x.note !== "claimed" : /^(#\d|block |free |refused )/.test(x.note || ""));
     const recovery = over ? null : { n: +/#(\d+)/.exec(d.lock[r].note)[1], holder: (d.lock.slice(r).find(x => x.state === "held") || {}).agent };

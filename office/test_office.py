@@ -4592,6 +4592,66 @@ class Proof(unittest.TestCase):
         self.assertEqual(sorted({x for r in parts for x in r[3]} - self.KNOWN), [])
 
 
+class FinishedCheck(unittest.TestCase):
+    """#244: a verdict ends the checker's work, also when their last beat was written just after it."""
+    ROOT = Dashboard.ROOT
+    js = Dashboard.js
+    read, q, free, task, w, pr, states = Status.read, Status.q, Status.free, Status.task, Status.w, Status.pr, Status.states
+
+    def records(self, *more, verdict="CW-QA PASS " + SHA, head=SHA):
+        """#240's order in seconds: ECHO's pass 12:49:39, ECHO's beat 12:49:40, GHOST holds from 12:49:53; read at 12:51. `more`: later claim records, newest first."""
+        s = lambda sec: 2 - sec / 60  # minutes before NOW; second 0 is 12:49:00
+        lock = [*more, self.q("security-cost-auditor", s(53), "checking"), self.q("qa-engineer", s(40), note="verdict posted"), self.q("qa-engineer", 6, "checking"), self.q("developer", 20, "building")]
+        return {"lock": lock, "issues": [self.task(218, "active")], "pulls": [self.pr(220, "claude/cw-task-218", sha=head)], "comments": [(220, s(39), verdict)]}
+
+    def test_the_records_of_240(self):
+        t = self.read(**self.records())
+        self.assertEqual(self.states(t, "ECHO", "GHOST"), {"ECHO": "completed", "GHOST": "reviewing"})
+        self.assertEqual((t["ECHO"]["why"], t["ECHO"]["url"], t["ECHO"]["n"]), ("delivered", "https://github.com/c/220-0", 218))
+
+    def test_completed_after_the_release(self):
+        self.assertEqual(self.read(**self.records(self.free(0.5, "#218 review")))["ECHO"]["state"], "completed")
+
+    def test_a_fail_and_a_later_repair_commit(self):
+        repair = self.q("developer", 0.5, "building", note="repair")
+        t = self.read(**self.records(repair, verdict="CW-QA FAIL " + SHA, head="b" * 40))
+        self.assertEqual(self.states(t, "ECHO", "NEO"), {"ECHO": "waiting", "NEO": "working"})
+        self.assertEqual(t["ECHO"]["why"], "Waiting for NEO")
+        self.assertEqual(self.read(**self.records(repair, head="b" * 40))["ECHO"]["state"], "completed")
+
+    def test_the_claim_comes_back_after_another_holder(self):
+        again = self.q("qa-engineer", 0.5, "checking", note="again")
+        t = self.read(**self.records(again))
+        self.assertEqual((t["ECHO"]["state"], t["ECHO"]["why"]), ("reviewing", "again"))
+        t = self.read(**self.records(self.free(0.2, "#218 review"), again))  # that second check has no verdict: it is not the finished one
+        self.assertEqual(t["ECHO"]["state"], "available")
+        self.assertEqual(self.read(**self.records(self.q("developer", 0.2, "building"), again))["ECHO"]["state"], "reviewing")
+
+    def test_a_newer_commit(self):
+        again = self.q("qa-engineer", 0.5, "checking", note="the new commit")
+        t = self.read(**self.records(again, self.q("developer", 0.8, "building"), head="b" * 40))
+        self.assertEqual((t["ECHO"]["state"], t["ECHO"]["why"]), ("reviewing", "the new commit"))
+        lock = [self.q("security-cost-auditor", 1, "checking"), self.q("qa-engineer", 2, "checking", note="the new commit"), self.q("qa-engineer", 5, "checking")]
+        t = self.read(lock, [self.task(218, "active")], [self.pr(220, "claude/cw-task-218", sha="b" * 40)], [(220, 3, "CW-QA PASS " + SHA)])  # ECHO kept the claim
+        self.assertEqual(t["ECHO"]["state"], "reviewing")
+
+    def test_no_other_state_changes(self):
+        r = self.records()
+        r["lock"] = r["lock"][1:]  # ECHO still holds the claim
+        self.assertEqual(self.read(**r)["ECHO"]["state"], "working")
+        r = self.records()
+        r["comments"] = []  # no verdict
+        self.assertEqual(self.read(**r)["ECHO"]["state"], "working")
+
+    def test_the_briefing_says_the_same(self):
+        out, js = [], self.js
+        self.js = lambda code, **d: out.append(js(code, **d)) or out[-1]
+        t = self.read(**self.records())
+        brief = out[-1]["brief"]
+        self.assertEqual([x["state"] for x in brief["people"] + brief["others"] if x["call"] == "ECHO"], [t["ECHO"]["state"]])
+        self.assertEqual(t["ECHO"]["state"], "completed")
+
+
 class Runner(unittest.TestCase):
     def test_outcome(self):
         sys.path.insert(0, str(Path(__file__).resolve().parent / "ci"))
