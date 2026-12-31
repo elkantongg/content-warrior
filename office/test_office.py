@@ -1715,7 +1715,28 @@ class Assignments(unittest.TestCase):
         self.hub.committed[head] = commit or self.now.isoformat()
         p = {"number": number, "state": state, "merged_at": merged, "user": {"login": who}, "base": {"ref": "main"}, "head": {"ref": "claude/cw-task-%d" % n, "sha": head}}
         self.hub.pulls.append(p)
+        self.hub.comments[number] = [{"user": {"login": O.FOUNDER}, "body": "GHOST PASS " + head, "created_at": "1", "updated_at": "1"}]  # #240: an office change goes to review only with it
         return "https://github.com/%s/pull/%d" % (O.REPO, number)
+
+    def test_ghosts_verdict_is_asked_for_an_office_file_on_a_later_page_of_changed_files(self):
+        """#240: GitHub lists 100 files a page. A product task whose only office file is the 101st needs the verdict too."""
+        self.world(self.task(1, "cw:go", stream="product", files="cw/a.py"))
+        r = self.do("claim")[1]["run"]
+        self.pull(1)
+        self.hub.comments[70] = []
+        files = [{"filename": "cw/f%d.py" % i, "status": "modified"} for i in range(100)] + [{"filename": "office/control.py", "status": "modified"}]
+        real = self.hub.call
+        self.hub.call = lambda method, path, body_: files if path == "pulls/70/files?per_page=100" else real(method, path, body_)
+        self.refused_finish(r, "review", says=O.FORM_GHOST)
+
+    def test_a_refused_restart_keeps_the_texts_that_were_handed_over(self):
+        """#240: the write that frees the claim of a task refused at its restart keeps `handed`."""
+        self.world(self.task(8, "cw:active", deps=None))
+        O.run("git", "push", "-q", "origin", ":refs/heads/" + O.C["lock_branch"], ok=True)
+        O.write_lock(None, {**held(8, O.LIM["stale_min"]), "handed": {"5": "text"}})
+        self.later(minutes=O.LIM["stale_min"])  # writing the claim is a sign of life
+        self.assertEqual(self.do("watch")[1]["action"], "requeue")
+        self.assertEqual(O.read_lock()[1].get("handed"), {"5": "text"})
 
     def record(self):
         """The completion in the record of the finish."""
@@ -2865,7 +2886,7 @@ class Select(unittest.TestCase):
         every = sorted("%s.%s" % (d, p.stem) for d in ("tests", "autoeval") for p in (root / d).glob("test_*.py"))
         self.assertGreater(len([m for m in every if "browser" in m]), 10)
         self.assertGreater(len([m for m in every if m.startswith("autoeval.")]), 0)
-        smoke, here = ["tests.test_w1a"], os.getcwd()
+        smoke, here = sorted(["tests.test_w1a", *(m for m in every if m.startswith("tests.test_office_"))]), os.getcwd()  # #240: the office's own tests run for every change
         with tempfile.TemporaryDirectory() as d:
             git = lambda *a: subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *a], cwd=d, check=True, capture_output=True)
             git("init", "-q")
