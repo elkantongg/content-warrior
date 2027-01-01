@@ -73,6 +73,24 @@ class SameState(unittest.TestCase):
         m = self.show([claim], [T.issue(267, "cw:active"), T.issue(265, "cw:review")], PULL, [work(2, "testing"), work(1, "done", n=267)])
         self.assertEqual(self.neo(m)[2], [("working", 267)])
 
+    def test_a_record_on_a_task_delivered_later_has_ended(self):
+        for other, want in ((None, ("unverified", 268)), (265, ("testing", 268))):
+            with self.subTest(other=other):
+                said = [work(40, "blocked"), work(3, "testing", n=267 if other is None else 268)]
+                self.assertEqual(self.neo(self.delivered(*said))[0], want)
+
+    def test_an_open_labelled_task_changes_neither(self):
+        for said, want in (([work(40, "blocked"), work(3, "testing", n=267)], ("unverified", 268)), ([work(40, "blocked"), work(3, "testing")], ("testing", 268))):
+            with self.subTest(want):
+                m = self.show([T.lock(at=T.ago(1), note="#267 review", completion={"by": "developer", "task": 267, "link": "https://github.com/p/272"})],
+                              [T.issue(265, "cw:review"), T.issue(267, "cw:review"), T.issue(269, "cw:blocked")], PULL, said)
+                self.assertEqual(self.neo(m)[0], want)
+
+    def test_the_bounds_of_30_and_60_minutes(self):
+        for age, want in ((29, ("testing", 268)), (30, ("unverified", 268)), (60, ("unverified", 268)), (61, ("completed", 267))):
+            with self.subTest(age=age):
+                self.assertEqual(self.neo(self.delivered(work(age, "testing")))[0], want)
+
     def holder(self, beat, said=2, pulls=PULL):
         """05:17: the claim holds NEO on #267, and NEO's newer work record is on the pull request of #265."""
         claim = T.held(267, beat) | {"agent": "developer", "stage": "building", "note": "building"}

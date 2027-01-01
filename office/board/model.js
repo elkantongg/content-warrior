@@ -304,9 +304,7 @@ const Board = (() => {
     const from = r => r ? { n: r.n, at: r.at, url: r.url } : {};
     const names = i => !!i && (i.lead === key || (i.checkers || []).includes(key)), part = held && names(issue(s.issue));
     const counting = made.filter(m => m.by === key && !(part && m.tn !== s.issue)), mine = counting[0];
-    // Open work before a finished piece.
-    const waits = mine && age(mine.at) < LAST && theirs.find(r => r.tn !== mine.tn && live(r) && age(r.at) <= cfg.limits.stale_min && (r.state === "blocked" || still(d, r.n)));
-    const own = theirs.find(open) || waits || theirs.find(r => !r.past);
+    const own = theirs.find(open) || theirs.find(r => !r.past);
     if (c.bad) return say("unverified", c.bad, from(last));
     if (last && ahead(last.at)) return say("unverified", "own record is dated in the future", from(last));
     if (mine && ahead(mine.at)) return say("unverified", "own delivery is dated in the future", from(mine));
@@ -317,7 +315,14 @@ const Board = (() => {
     const lapsed = r => say("unverified", "no news for over " + cfg.limits.stale_min + " minutes; ended without proof", { ...from(r), ended: true });
     if (key === LEAD && held && s.agent !== key && !recovering && !gone && !(own && at(own.at) > at(s.at)) && !(mine && at(mine.at) > at(s.at))) return say("waiting", "Waiting for " + name(s.agent), { n: s.issue, at: s.at, url: s.url });
     const makes = (who, n) => { const i = issue(n); return i && i.lead ? who === i.lead : !CHECKERS.includes(who) && who !== LEAD; };
-    if (mine && !waits && later(mine.at, theirs.find(r => r.state !== "done" || r.tn !== mine.tn)) && age(mine.at) < LAST && !(mine.fail && records.some(r => r.tn === mine.tn && makes(r.agent, mine.tn) && at(r.at) > at(mine.at))))
+    // b. Without the claim: the newest open work record on an open item goes before a delivery. A later delivery of its task ends it.
+    const work = !(held && s.agent === key) && theirs.find(r => !r.queue && live(r) && still(d, r.n) && !c.ever.some(m => m.by === key && m.tn === r.tn && at(m.at) >= at(r.at)));
+    if (work && age(work.at) <= cfg.limits.stale_min) {
+      if (age(work.at) >= FRESH) return say("unverified", "the last record is over " + FRESH + " minutes old", from(work));
+      const check = !CHECKERS.includes(key) && key !== LEAD && records.find(r => !r.past && r.tn === work.tn && CHECKERS.includes(r.agent) && !["done", "waiting", "blocked"].includes(r.state) && at(r.at) > at(work.at));
+      return check ? say("waiting", "Waiting for " + name(check.agent), from(work)) : say(work.state, work.note, from(work));
+    }
+    if (mine && later(mine.at, theirs.find(r => r.state !== "done" || r.tn !== mine.tn)) && age(mine.at) < LAST && !(mine.fail && records.some(r => r.tn === mine.tn && makes(r.agent, mine.tn) && at(r.at) > at(mine.at))))
       return say("completed", "delivered", from(mine));
     if (gone) return lapsed(newest);
     const verdict = counting.find(m => m.verdict);
