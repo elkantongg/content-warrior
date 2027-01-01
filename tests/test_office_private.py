@@ -72,7 +72,13 @@ class Page(unittest.TestCase):
     def test_the_code_has_no_way_to_send_but_the_reading(self):
         code = self.scripts()
         self.assertEqual(len(re.findall(r"\bfetch\b", code)), 1)
-        self.assertIn('fetch(url, { cache: "no-cache", credentials: "omit", signal: AbortSignal.timeout(20000) })', code)
+        self.assertIn('fetch(url, { cache, credentials: "omit", signal: AbortSignal.timeout(20000) })', code)
+        # The cache rule is passed in (#285): "no-cache" unless said otherwise, and "force-cache" for the settings file alone. These are all the uses of the reading.
+        self.assertIn('CFG = "https://raw.githubusercontent.com/" + REPO + "/main/office/office.json";', code)
+        self.assertEqual(sorted(re.findall(r"(?<![\w.$])get\b[^)\n]*\)?", code)),
+                         sorted(['get(k, d)', 'get(url, cache = "no-cache")', 'get(CFG, ask ? "no-cache" : "force-cache")', 'get("ledger.json")', 'get("ledger-older.json")', 'get(API + x)']))
+        self.assertEqual(len(re.findall(r"(?<![\w-])cache\b", code)), 2)  # the reading's own parameter and its one use, never set again
+        self.assertEqual(sorted(re.findall(r"[\w-]+-cache\b|\bonly-if-cached\b|\bno-store\b|\breload\b", code)), ["force-cache", "no-cache", "no-cache"])
         self.assertNotRegex(code, r"XMLHttpRequest|sendBeacon|WebSocket|WebTransport|EventSource|RTCPeerConnection|serviceWorker|importScripts|\bimport\(|new Image\b|\.src\s*=|\.action\s*=|\.submit\(|\blocation\b")
         self.assertEqual(sorted(re.findall(r"session_\w+", code)), sorted(chats.EXPECTED.values()))
         self.assertIn(ADDRESSED[0], read(BOARD / "index.html"))
