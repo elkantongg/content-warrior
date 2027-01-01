@@ -92,6 +92,21 @@ class SameState(unittest.TestCase):
         self.assertEqual((tag, also), (("working", 267), [("testing", 268)]))
         self.assertEqual(rows, [("working", 267), ("testing", 268)])
 
+    def held_record(self, beat, *said):
+        """NEO records on the held task #267 itself, and then on the pull request of #265."""
+        claim = T.held(267, beat) | {"agent": "developer", "stage": "building", "note": "building"}
+        return self.show([claim], [T.issue(267, "cw:active"), T.issue(265, "cw:review")], PULL, [*said, work(1, "testing")])
+
+    def test_the_held_tasks_row_shows_the_holders_newest_record_on_it(self):
+        for beat, state in ((10, "blocked"), (10, "waiting"), (40, "testing")):
+            with self.subTest(state, beat=beat):
+                tag, rows, also = self.neo(self.held_record(beat, work(5, state, n=267)))
+                self.assertEqual((tag, rows, also), (("testing", 268), [("testing", 268), (state, 267)], [(state, 267)]))
+
+    def test_a_record_the_holder_has_finished_does_not_come_back_on_the_held_tasks_row(self):
+        m = self.held_record(10, work(5, "blocked", n=267), work(3, "done", n=267))
+        self.assertEqual(self.neo(m)[2], [("working", 267)])
+
 
 if __name__ == "__main__":
     unittest.main()

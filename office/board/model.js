@@ -363,7 +363,8 @@ const Board = (() => {
       const x = status(key, c), records = c.records.filter(r => r.agent === key), last = records[0], proof = c.made.find(m => m.by === key);
       const at = proof && (!last || Date.parse(proof.at) > Date.parse(last.at)) ? proof : last;
       const claim = c.held && c.s.agent === key && c.task(x.n) !== c.s.issue && records.find(r => r.queue && !r.past), now = r => c.age(r.at) < FRESH && c.age(r.at) >= -SKEW;
-      const also = c.bad ? [] : records.filter((r, k) => r === claim || (!r.queue && !r.past && r.state !== "done" && r.n !== x.n && r.n !== (claim || {}).n && now(r) && records.findIndex(o => o.n === r.n) === k))
+      const top = claim && records.find(r => !r.past && r.n === claim.n), row = top && top.state === "done" ? claim : top;
+      const also = c.bad ? [] : records.filter((r, k) => r === row || (!r.queue && !r.past && r.state !== "done" && r.n !== x.n && r.n !== (claim || {}).n && now(r) && records.findIndex(o => o.n === r.n) === k))
         .map(r => ({ n: r.n, state: now(r) ? r.state : c.age(c.s.at) >= c.cfg.limits.stale_min ? "stalled" : "unverified", why: r.note, at: r.at, url: r.url }));
       const shown = records.find(r => r.n === x.n && !r.queue), doing = !x.n ? "No assignment" : (d.issues.some(i => i.n === x.n) ? "Task #" : "Office work on #") + x.n;
       return { key, call: who, role, duty: DUTY[key], recent: !!at && mins(c.now, at.at) < RECENT, ...x, doing, stage: shown && x.state === shown.state ? shown.state + ": " + shown.note : x.why, also,
