@@ -2737,7 +2737,7 @@ def f(name, status="added", n=10):
 
 
 def pr(**k):
-    return {"head": {"sha": SHA, "ref": "claude/cw-task-9", "repo": {"full_name": O.REPO}}, "mergeable": True, "user": {"login": O.FOUNDER}, "draft": False, **k}
+    return {"head": {"sha": SHA, "ref": "claude/cw-task-9", "repo": {"full_name": O.REPO}}, "base": {"ref": "main"}, "mergeable": True, "user": {"login": O.FOUNDER}, "draft": False, **k}
 
 
 def said(text, who=O.FOUNDER, app={"slug": "claude"}, edited=False):
