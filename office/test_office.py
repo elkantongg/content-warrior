@@ -467,14 +467,14 @@ print(json.dumps([t["comments"]] if m[2] else t["issue"]))
             move.assert_called_once_with(4, "cw:queued")
         written = body().split("\n", 2)[2]
         for first in (True, False):
-            with tempfile.NamedTemporaryFile("w") as t, A(O, "api", side_effect=[[], {"number": 5}]) as api, A(O, "content", return_value="{}"):
+            with tempfile.NamedTemporaryFile("w") as t, A(O, "api", side_effect=[[], {"number": 5}, []]) as api, A(O, "content", return_value="{}"):
                 t.write(written), t.flush()
                 O.cmd_add(argparse.Namespace(stream="office", title="t", body_file=t.name, first=first))
-                self.assertEqual(api.call_args.args[2]["labels"], ["cw:task", "cw:queued"] + ["cw:first"] * first)
-        with tempfile.NamedTemporaryFile("w") as t, A(O, "api", side_effect=[[], {"number": 5}]) as api, mock.patch.dict(O.C, on_hold=["product"]), A(O, "content", return_value="{}"):
+                self.assertEqual(api.call_args_list[1].args[2]["labels"], ["cw:task", "cw:queued"] + ["cw:first"] * first)
+        with tempfile.NamedTemporaryFile("w") as t, A(O, "api", side_effect=[[], {"number": 5}, []]) as api, mock.patch.dict(O.C, on_hold=["product"]), A(O, "content", return_value="{}"):
             t.write(written), t.flush()
             O.cmd_add(argparse.Namespace(stream="product", title="t", body_file=t.name, first=False))  # whoever adds it: a stream on hold waits for the founder
-            self.assertEqual(api.call_args.args[2]["labels"], ["cw:task", "cw:held"])
+            self.assertEqual(api.call_args_list[1].args[2]["labels"], ["cw:task", "cw:held"])
 
     def test_a_run_takes_the_next_queued_task_only_when_the_queue_stands_still(self):
         def claim(state, todo, sw=("on", True)):
@@ -4038,7 +4038,7 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
         self.assertNotRegex(html, r"(?i)virtual office|operational|tap any|id=\"team\"")
         r = self.page("""hub.issues=[{...task,number:9,title:'Pay',labels:[{name:'cw:task'},{name:'cw:blocked'}]},task];const p=open(d.now,github);await p.settle();const P=p.ids.person,out=[[P.hidden,p.ids.room.className]];
           p.ids.tags.kids.find(b=>b.value==='see-qa-engineer').onclick();out.push([P.hidden,p.ids.room.className,p.ids.who.value]);await p.pass(7);out.push([P.hidden]);p.listeners.keydown({key:'Escape'});out.push([P.hidden,p.ids.room.className,p.focus().value]);
-          p.ids.who.value='operations';p.ids.who.onchange();out.push([P.hidden]);p.ids.tags.kids.at(-1).onclick();out.push(p.focus().textContent,p.ids.needs.open,p.text('attention').includes('add cw:queued'));return out""")
+          p.ids.who.value='operations';p.ids.who.onchange();out.push([P.hidden]);p.ids.tags.kids.at(-1).onclick();out.push(p.focus().textContent,p.ids.needs.open,p.text('attention').includes('ACE then replaces it'));return out""")
         self.assertEqual(r, [[True, ""], [False, "open", "qa-engineer"], [False], [True, "", "see-qa-engineer"], [True], "Open on GitHub", True, True])
 
     def test_a_picked_person_comes_into_view_on_a_narrow_screen(self):
