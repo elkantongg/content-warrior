@@ -225,10 +225,11 @@ class Tiers(unittest.TestCase):
         for name, files, named in [("unnamed", [file(PAGE)], [MODEL]), ("unlisted", [file("office/control.py")], None), ("the charter", [file("docs/office/CHARTER.md")], None),
                                    ("unlisted beside listed", [file(PAGE), file("office/jsread.py")], None), ("removed", [file(PAGE, "removed")], None),
                                    ("renamed", [file(PAGE, "renamed", previous_filename=MODEL)], None), ("copied", [file(PAGE, "copied")], None),
-                                   ("an existing new-style test", [file(NEW)], None), ("a new test elsewhere", [file("tests/test_other.py", "added")], None),
+                                   ("an existing new-style test", [file(NEW)], [PAGE]), ("a new test elsewhere", [file("tests/test_other.py", "added")], None),
                                    ("a test in a folder", [file("tests/test_office_a/b.py", "added")], None), ("no file", [], [PAGE])]:
             with self.subTest(name):
                 self.assertEqual(self.tier(files, named), "C")
+        self.assertEqual(self.tier([file(NEW)]), "B")  # #260, point 5: an existing office test that the task names
         for name, pr, t in [("another branch", {"ref": "office/x"}, task()), ("another task", {"ref": "claude/cw-task-8"}, task()), ("no task", {}, None),
                             ("a product task", {}, task(stream="product")), ("a stranger's", {}, task(who="stranger"))]:
             with self.subTest(name):
