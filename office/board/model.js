@@ -1,4 +1,4 @@
-// The dashboard's words, from GitHub's records only. Pure. Tested in office/test_office.py.
+// From GitHub's records only. Pure. Tested in office/test_office.py.
 "use strict";
 const Board = (() => {
   const TEAM = [
@@ -98,7 +98,7 @@ const Board = (() => {
       runs: raw.runs.map(r => ({ event: r.event, conclusion: r.conclusion, at: r.updated_at }))};
   }
 
-  // The ledger's open records count until the page reads newer. Known limit: the end of an unlisted item shows only at the next publication.
+  // The ledger's open records count until newer ones. The end of an unlisted item shows at the next publication.
   const since = (d, n) => !!d.given && (d.work || []).some(w => w.n === n && Date.parse(w.at) > Date.parse(d.given.made));
   const carried = d => (d.given && d.given.work) || [];
   const shut = (d, n) => (d.over || []).includes(n) || d.pulls.some(p => p.n === n && !p.open) || d.issues.some(i => i.n === n && !i.open);
@@ -264,7 +264,7 @@ const Board = (() => {
       if (i && i.lead) add(i.lead, i.n, p.merged || p.at, p.url);
     }
     made.sort(byTime);
-    // A checker's beat after their verdict belongs to that check, unless a newer commit was built since.
+    // A beat after the verdict belongs to that check, unless a newer commit was built.
     for (let k = 0, end; k < d.lock.length; k = end + 1) {
       const x = d.lock[k];
       for (end = k; x.state === "held" && d.lock[end + 1] && ["state", "run", "agent", "issue"].every(f => d.lock[end + 1][f] === x[f]);) end++;
@@ -285,7 +285,7 @@ const Board = (() => {
     return { d, cfg, now, s, held, records, made, ever, recovery, bad, partial, age, ahead, after, task };
   }
 
-  // For the ledger: records nothing closed. `open`: open issues and pull requests.
+  // For the ledger: records nothing closed.
   function unclosed(d, cfg, open) {
     const { s, held, ever, task } = facts(d, cfg, 0, 0, false, "", false), at = t => Date.parse(t), last = {};
     for (const w of [...d.work].sort((a, b) => at(a.at) - at(b.at))) last[w.agent + w.n] = w;
@@ -299,12 +299,14 @@ const Board = (() => {
     const all = records.filter(r => r.agent === key), closed = r => held && (s.agent === key || key === LEAD) && !r.queue && r.state === "done" && !(r.tn === s.issue && r.begun);
     const theirs = all.filter(r => !closed(r) && (r.queue || !all.some(o => closed(o) && o.tn === r.tn && at(o.at) > at(r.at)))), last = theirs[0];
     // A finished record ends only its own work.
-    const open = r => !r.past && r.state !== "done" && age(r.at) < FRESH && !theirs.some(o => !o.past && o.state === "done" && o.tn === r.tn && at(o.at) > at(r.at));
-    const own = theirs.find(open) || theirs.find(r => !r.past);
+    const live = r => !r.past && r.state !== "done" && !theirs.some(o => !o.past && o.state === "done" && o.tn === r.tn && at(o.at) > at(r.at)), open = r => live(r) && age(r.at) < FRESH;
     const issue = n => d.issues.find(i => i.n === n), say = (state, why, more = {}) => ({ state, why, next: "", n: 0, at: "", url: "", planned: false, ...more });
     const from = r => r ? { n: r.n, at: r.at, url: r.url } : {};
     const names = i => !!i && (i.lead === key || (i.checkers || []).includes(key)), part = held && names(issue(s.issue));
     const counting = made.filter(m => m.by === key && !(part && m.tn !== s.issue)), mine = counting[0];
+    // Open work before a finished piece.
+    const waits = mine && age(mine.at) < LAST && theirs.find(r => r.tn !== mine.tn && live(r) && age(r.at) <= cfg.limits.stale_min && (r.state === "blocked" || still(d, r.n)));
+    const own = theirs.find(open) || waits || theirs.find(r => !r.past);
     if (c.bad) return say("unverified", c.bad, from(last));
     if (last && ahead(last.at)) return say("unverified", "own record is dated in the future", from(last));
     if (mine && ahead(mine.at)) return say("unverified", "own delivery is dated in the future", from(mine));
@@ -315,8 +317,6 @@ const Board = (() => {
     const lapsed = r => say("unverified", "no news for over " + cfg.limits.stale_min + " minutes; ended without proof", { ...from(r), ended: true });
     if (key === LEAD && held && s.agent !== key && !recovering && !gone && !(own && at(own.at) > at(s.at)) && !(mine && at(mine.at) > at(s.at))) return say("waiting", "Waiting for " + name(s.agent), { n: s.issue, at: s.at, url: s.url });
     const makes = (who, n) => { const i = issue(n); return i && i.lead ? who === i.lead : !CHECKERS.includes(who) && who !== LEAD; };
-    // Open work goes before a finished piece.
-    const waits = mine && theirs.some(r => r.tn !== mine.tn && open(r) && (r.state === "blocked" || still(d, r.n)));
     if (mine && !waits && later(mine.at, theirs.find(r => r.state !== "done" || r.tn !== mine.tn)) && age(mine.at) < LAST && !(mine.fail && records.some(r => r.tn === mine.tn && makes(r.agent, mine.tn) && at(r.at) > at(mine.at))))
       return say("completed", "delivered", from(mine));
     if (gone) return lapsed(newest);
@@ -362,8 +362,8 @@ const Board = (() => {
     return TEAM.map(([key, who, role]) => {
       const x = status(key, c), records = c.records.filter(r => r.agent === key), last = records[0], proof = c.made.find(m => m.by === key);
       const at = proof && (!last || Date.parse(proof.at) > Date.parse(last.at)) ? proof : last;
-      const holds = r => c.held && c.s.agent === key && r.tn === c.s.issue && c.task(x.n) !== r.tn, now = r => c.age(r.at) < FRESH && c.age(r.at) >= -SKEW;
-      const also = c.bad ? [] : records.filter((r, k) => !r.past && r.state !== "done" && r.n !== x.n && (holds(r) || (!r.queue && now(r))) && records.findIndex(o => o.n === r.n) === k)
+      const claim = c.held && c.s.agent === key && c.task(x.n) !== c.s.issue && records.find(r => r.queue && !r.past), now = r => c.age(r.at) < FRESH && c.age(r.at) >= -SKEW;
+      const also = c.bad ? [] : records.filter((r, k) => r === claim || (!r.queue && !r.past && r.state !== "done" && r.n !== x.n && r.n !== (claim || {}).n && now(r) && records.findIndex(o => o.n === r.n) === k))
         .map(r => ({ n: r.n, state: now(r) ? r.state : c.age(c.s.at) >= c.cfg.limits.stale_min ? "stalled" : "unverified", why: r.note, at: r.at, url: r.url }));
       const shown = records.find(r => r.n === x.n && !r.queue), doing = !x.n ? "No assignment" : (d.issues.some(i => i.n === x.n) ? "Task #" : "Office work on #") + x.n;
       return { key, call: who, role, duty: DUTY[key], recent: !!at && mins(c.now, at.at) < RECENT, ...x, doing, stage: shown && x.state === shown.state ? shown.state + ": " + shown.note : x.why, also,

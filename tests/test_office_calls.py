@@ -70,6 +70,11 @@ class Calls(unittest.TestCase):
         self.assertGreater(r[0], 0, r)
         self.assertEqual(r[1], "Live")
 
+    def test_settings_calls_take_their_place_among_the_60(self):
+        r = self.js("""const p=open(d.now,github);await p.settle();const a=JSON.parse(p.store['office.attempt']),t=d.now+6*60000;a.asked=Array(10).fill(t);a.log=Array.from({length:50},(_,i)=>t+'/x/'+i);
+          const q=open(t+60000,github,{'office.snap':p.store['office.snap'],'office.attempt':JSON.stringify(a)});await q.settle();return api(q).length""")
+        self.assertEqual(r, 0)
+
 
 if __name__ == "__main__":
     unittest.main()

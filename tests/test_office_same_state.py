@@ -51,6 +51,28 @@ class SameState(unittest.TestCase):
         tag, rows, _ = self.neo(self.delivered(work(3, "testing", n=196), work(2, "working", n=265, agent="qa-engineer"), pulls=[]))
         self.assertEqual((tag, rows), (("completed", 267), [("completed", 267), ("testing", 196)]))
 
+    def test_open_work_stays_before_the_finished_piece_when_its_record_has_aged(self):
+        for state in ("blocked", "waiting", "testing"):
+            for age in (31, 45, 59):
+                with self.subTest(state, age=age):
+                    m = self.delivered(work(age, state))
+                    self.assertEqual((self.neo(m)[:2], m["office"]["title"]), ((("unverified", 268), [("unverified", 268)]), "Unknown"))
+
+    def test_an_old_record_on_the_held_tasks_pull_request_is_not_listed(self):
+        pulls = PULL + [(272, "claude/cw-task-267", {})]
+        claim = T.held(267, 1) | {"agent": "developer", "stage": "building", "note": "building"}
+        for age in (40, 200):
+            with self.subTest(age=age):
+                m = self.show([claim], [T.issue(267, "cw:active")], pulls, [work(age, "testing", n=272)])
+                self.assertEqual(self.neo(m), (("working", 267), [("working", 267)], []))
+                m = self.show([claim], [T.issue(267, "cw:active"), T.issue(265, "cw:review")], pulls, [work(age, "testing", n=272), work(0, "testing")])
+                self.assertEqual(self.neo(m)[2], [("working", 267)])
+
+    def test_the_claim_is_listed_beside_newer_work_whatever_else_is_on_record(self):
+        claim = T.held(267, 3) | {"agent": "developer", "stage": "building", "note": "building"}
+        m = self.show([claim], [T.issue(267, "cw:active"), T.issue(265, "cw:review")], PULL, [work(2, "testing"), work(1, "done", n=267)])
+        self.assertEqual(self.neo(m)[2], [("working", 267)])
+
     def holder(self, beat, said=2, pulls=PULL):
         """05:17: the claim holds NEO on #267, and NEO's newer work record is on the pull request of #265."""
         claim = T.held(267, beat) | {"agent": "developer", "stage": "building", "note": "building"}
