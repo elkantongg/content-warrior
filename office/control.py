@@ -2,6 +2,7 @@
 
   python3 office/control.py status
   python3 office/control.py add --stream backlog --title T --body-file F     queue a task inside an approved stream; an incomplete one is refused
+                          [--replaces N]                                    it takes the place of the blocked task N, which is closed
   python3 office/control.py report                                           the same for people: state, blockers, what waits for the founder
   python3 office/control.py decide N --result queued|done --note T            the founder's decision on a task in review or blocked
   python3 office/control.py claim                                            take the one task labelled cw:go (exit 3: stop, nothing to do)
@@ -65,6 +66,12 @@ TESTS = r"(^|/)test_[^/]*\.py$|^(tests|autoeval)/"  # a change of an existing on
 CHECKERS = {"ECHO": "qa-engineer", "GHOST": "security-cost-auditor"}
 FORM_GHOST = "`GHOST PASS <full commit>` or `GHOST FAIL <full commit>`"
 MARK = "CW-POLICY"  # begins the line of a squash commit that the gate made by the policy: what is counted and reported
+# The only line that leaves a merge out of the count of 24 hours: tier B, exactly as the gate writes it. Anything else that begins with MARK counts.
+UNCOUNTED = MARK + r" [\w.-]+ tier B commit [0-9a-f]{40} ECHO pass \S+ GHOST pass \S+ merges used \d+ of \d+"
+TESTING = ("tests are older than main", "tests not finished")  # what a change lacks while only its tests are missing
+UNSETTLED = "GitHub has not confirmed that it fits main"
+WAIT_S, PAUSE_S = 150, 30  # how long one cw-gate run waits for tests it started, and how often it looks; its job ends after 5 minutes
+NEVER_REPLACED = range(163, 167)  # the founder's tasks on hold
 # The one line that declares what a task depends on, and what counts as such a line (declares). No other wording is looked for.
 FORM = "`Depends on: none`, `Depends on: #12` or `Depends on: #12, #15`"
 ITEM = r"(?:none|#[1-9][0-9]{0,8})"
@@ -654,6 +661,8 @@ def tier_of(policy, pr, files, task):
             c.append("%s is not named in the task" % p)
         elif re.fullmatch(NEW_TEST, p) and f["status"] == "added" or p in policy["routine"]:
             pass
+        elif re.fullmatch(NEW_TEST, p):
+            b.append("%s is a changed existing test" % p)
         elif p in policy["approved"]:
             b.append("%s needs one approval" % p)
         else:
@@ -725,9 +734,10 @@ def plan_office(pr, files, comments, t, ctx, wait, no):
     if old:
         wait.append("tests are older than main")
     approved = said(comments, "CW-APPROVE", sha, by_hand=True)
+    full = None
     if tier != "C":
         if pr.get("mergeable") is not True:
-            wait.append("GitHub has not confirmed that it fits main")
+            wait.append(UNSETTLED)
         for who, agent in CHECKERS.items():
             checked = [stamp(s["at"]) for s in ctx["history"] if s.get("agent") == agent and s.get("issue") == task["number"]]
             if not any(stamp(ctx["pushed"]) <= x <= stamp(c["created_at"]) for x in checked for c in found[who][1]):
@@ -735,14 +745,18 @@ def plan_office(pr, files, comments, t, ctx, wait, no):
         if task.get("state") != "open" or not tasks([task], "cw:review"):
             running = task.get("state") == "open" and any(tasks([task], x) for x in ("cw:queued", "cw:go", "cw:active"))
             wait.append(LATER if running else "its task does not wait for a review")
-        if ctx.get("merges") is None or ctx["merges"] >= policy["max_merges_24h"]:
-            wait.append("%s merges by the policy in 24 hours (limit %d)" % (ctx.get("merges"), policy["max_merges_24h"]))
+        if tier == "A" and (ctx.get("merges") is None or ctx["merges"] >= policy["max_merges_24h"]):  # a B change has the founder's own word for it
+            full = "%s merges by the policy in 24 hours (limit %d)" % (ctx.get("merges"), policy["max_merges_24h"])
+            wait.append(full)
     asks = None
+    # what the gate's request says happens after the one comment, by tier. The page reads it from there (office/board/model.js).
+    word = None if tier == "A" else "(tier C: you merge it after the comment)" if tier == "C" else \
+        "(tier B, merging by the gate is off: you merge it after the comment)" if ctx.get("off") else "(tier B: this one comment is enough, GitHub then merges by itself)"
     if tier != "A" and not approved and LATER not in wait:
         named = brief(task.get("body"))["files"] if task else None
         tests = [f["filename"] for f in files if f["status"] != "added" and re.search(TESTS, f["filename"])]
-        asks = "needs the founder: comment CW-APPROVE %s; task names: %s; changed existing tests: %s" % (
-            sha[:12], ", ".join(named or []) or "no file", ", ".join(tests) or "none")
+        asks = "needs the founder: comment CW-APPROVE %s %s; task names: %s; changed existing tests: %s" % (
+            sha[:12], word, ", ".join(named or []) or "no file", ", ".join(tests) or "none")
         wait.append(asks)
     if pr["draft"]:
         wait.append("still a draft")
@@ -750,10 +764,12 @@ def plan_office(pr, files, comments, t, ctx, wait, no):
     audit = None
     if auto:
         echo, ghost = (found[w][1][-1].get("html_url") or found[w][1][-1].get("id") for w in ("ECHO", "GHOST"))
-        audit = "%s %s tier %s commit %s ECHO pass %s GHOST pass %s merges used %d of %d" % (MARK, policy["id"], tier, sha, echo, ghost, ctx["merges"] + 1, policy["max_merges_24h"])
+        used = (ctx.get("merges") or 0) + (tier == "A")
+        audit = "%s %s tier %s commit %s ECHO pass %s GHOST pass %s merges used %d of %d" % (MARK, policy["id"], tier, sha, echo, ghost, used, policy["max_merges_24h"])
     return {"state": "failure" if no else "pending" if wait else "success", "risk": "low" if tier == "A" else "consequential", "risk_reasons": why,
             "open": no + wait, "sha": sha, "auto_merge": auto, "test_again": old and not no, "tier": tier, "approved": approved, "asks": asks, "changed_text": changed,
-            "audit": audit}
+            "audit": audit, "word": word, "free_at": ctx.get("free_at") if tier == "A" and not no else None,
+            "queued": bool(full) and not no and set(wait) <= {full, UNSETTLED, *TESTING}}  # it waits only for a free place among the merges
 
 
 def proof(pr, comments, check, ctx):
@@ -787,6 +803,8 @@ def plan_gate(pr, files, comments, checks, ctx=None):
     sha, wait, no = pr["head"]["sha"], [], []
     if (pr["head"]["repo"] or {}).get("full_name") != REPO or pr["user"]["login"] != FOUNDER:
         no.append("not from the founder's repository and account")
+    if (pr.get("base") or {}).get("ref") != "main":
+        no.append("its base is not main")
     t = [c for c in checks if c["name"] == C["merge"]["tests_check"] and c["app"]["slug"] == "github-actions"]
     t = max(t, key=lambda c: c["id"]) if t else None
     if not t or t["status"] != "completed":
@@ -928,11 +946,21 @@ def policy_of(grants):
     return form if form and founders(entry) else None
 
 
-def policy_merges():
-    """How many commits on main of the last 24 hours the gate made by the policy. History is never rewritten, so none drops out early."""
-    since = utcnow() - dt.timedelta(hours=24)
+def counts(message):
+    """Does this commit of main use up one of the merges of 24 hours? Every line of the gate but one that reads exactly as a tier B merge."""
+    lines = [x.rstrip() for x in message.split("\n") if x.startswith(MARK + " ")]
+    return bool(lines) and not (len(lines) == 1 and re.fullmatch(UNCOUNTED, lines[0]))
+
+
+def policy_merges(limit):
+    """(how many merges of the last 24 hours count; when the count last fell, or next falls, below the limit, or None). History is never rewritten, so
+    none drops out early. 48 hours are read, so that a place that has just opened is still seen."""
+    now = utcnow()
+    since = now - dt.timedelta(hours=48)
     some = api("commits?sha=main&since=%s&per_page=100" % since.strftime("%Y-%m-%dT%H:%M:%SZ"), pages=True)
-    return sum(1 for c in some if re.search("^%s " % MARK, c["commit"]["message"], re.M) and stamp(c["commit"]["committer"]["date"]) > since)
+    at = sorted((stamp(c["commit"]["committer"]["date"]) for c in some if counts(c["commit"]["message"])), reverse=True)
+    day = dt.timedelta(hours=24)
+    return sum(1 for t in at if t > now - day), (at[limit - 1] + day).isoformat() if len(at) >= limit else None
 
 
 def other_task(n):
@@ -1120,6 +1148,49 @@ def cmd_decide(a):
     return {"ok": True, "issue": a.issue, "now": label}
 
 
+def plain_title(title):
+    """A title without what does not tell two tasks apart: case, spacing and final punctuation."""
+    t = "".join(unicodedata.normalize("NFKC", title).casefold().split())
+    while t and unicodedata.category(t[-1]).startswith("P"):
+        t = t[:-1]
+    return t
+
+
+# what GitHub access from a cloud session adds below a stored body, once or more
+FOOTER = r"(\s*\n-{3}[ \t]*\n_Generated by \[Claude Code\][^\n]*)+\s*\Z"
+
+
+def plain_text(body):
+    """The text of a task as its author wrote it, without what does not make it another one."""
+    text = re.sub(FOOTER, "", (body or "").replace("\r\n", "\n"))
+    return re.sub(r"[\W_]+", "", unicodedata.normalize("NFKC", text).casefold())
+
+
+def replaceable(n, stream):
+    """The task that a new one of this stream may replace, or the run ends with the reason."""
+    old = other_task(n)
+    why = "it is not a task of the founder" if not old else "it is one of #163 to #166" if n in NEVER_REPLACED else \
+        "it is not open" if old.get("state") != "open" else "it is held" if "cw:held" in names(old) else \
+        "it is not blocked" if "cw:blocked" not in names(old) else "it is of another stream" if stream_of(old) != stream else None
+    if why:
+        sys.exit("task #%d cannot be replaced: %s" % (n, why))
+    return old
+
+
+def close_task(n):
+    api("issues/%d" % n, "PATCH", {"state": "closed", "state_reason": "not_planned"})
+
+
+def replaced(n, new):
+    """The old task gives way: it keeps its comments and labels, and so its failures. Only the pull request of its own branch is closed; no branch is
+    deleted, and no grant or approval is carried over, because each names the old number or the old commit."""
+    comment(n, "CW-REPLACED by #%d\n\nThat task takes the place of this blocked one. What failed here stays on record above." % new)
+    for p in task_pulls(n):
+        if p["state"] == "open":
+            api("pulls/%d" % p["number"], "PATCH", {"state": "closed"})
+    close_task(n)
+
+
 def cmd_add(a):
     if a.stream not in C["streams"]:
         sys.exit("stream %r is not approved: only the founder adds streams (office/office.json)" % a.stream)
@@ -1132,11 +1203,24 @@ def cmd_add(a):
     unread = [w for c, w in no if c == "unread"]
     if unread:
         raise RuntimeError("; ".join(unread))  # nothing is created
-    if any(i["title"] == a.title for i in api("issues?state=all&labels=cw:task&creator=%s&per_page=100" % FOUNDER, pages=True)):
+    old = getattr(a, "replaces", None)
+    if old:
+        replaceable(old, a.stream)
+    every = lambda: api("issues?state=all&labels=cw:task&creator=%s&per_page=100" % FOUNDER, pages=True)
+    some = every()
+    if any(plain_title(i["title"]) == plain_title(a.title) for i in some):
         sys.exit("a task with this title already exists")
+    if old and any(plain_text(i.get("body")) == plain_text(body) for i in some):
+        sys.exit("a replacement needs a text that differs: the attempts of the same text are not renewed")
     n = api("issues", "POST", {"title": a.title, "body": body, "labels": ["cw:task", "cw:held" if a.stream in C["on_hold"] else "cw:queued"] + (["cw:first"] if a.first else [])})["number"]
+    first = [i["number"] for i in every() if i["number"] < n and plain_title(i["title"]) == plain_title(a.title)]
+    if first:  # two hand-overs at the same moment: only the first task stays
+        close_task(n)
+        sys.exit("a task with this title already exists: #%d stays, #%d is closed again" % (min(first), n))
+    if old:
+        replaced(old, n)
     waits = [w for _, w in unmet({"number": n, "body": body}, grants_now(), look)]  # a grant or an open dependency may follow: it is queued and waits
-    return {"issue": n, **({"waits": waits} if waits else {})}
+    return {"issue": n, **({"replaces": old} if old else {}), **({"waits": waits} if waits else {})}
 
 
 def handed_off(n, since):
@@ -1245,6 +1329,7 @@ def task_pull(n):
 
 
 LOOKED = {}  # answers of merges_itself within one command, so that the gate is worked out once per task
+PLACE = set()  # the tasks among them for which the gate has recorded a wait for a free place among the merges: nothing to look at before it opens
 
 
 def automerge(n):
@@ -1312,13 +1397,22 @@ def may_merge(n):
         return True
     if not p or ended(n):
         return False
+    if os.environ.get("CW_AUTOMERGE") == "on+office":
+        until = place_told(p["number"], p["head"]["sha"])
+        if until and stamp(until) > utcnow():  # nothing to read again before the place opens
+            PLACE.add(n)
+            return True
     result = [c for c in api("issues/%d/comments?per_page=100" % n, pages=True) if c["user"]["login"] == FOUNDER and c["body"].startswith("CW-RESULT review")]
     g = gate(p["number"])
     if "tier" not in g:
         return g["risk"] == "low" and g["state"] != "failure" and bool(result) and (utcnow() - stamp(result[-1]["created_at"])).total_seconds() < 60 * C["merge"]["wait_min"]
     if os.environ.get("CW_AUTOMERGE") != "on+office" or g["state"] == "failure" or g["tier"] == "C" or g["asks"] or g["changed_text"] or not result:
         return False
+    if g["queued"]:  # no record yet: the watch starts cw-gate, which writes it
+        return True
     since = [stamp(result[-1]["created_at"])]
+    if g["free_at"] and stamp(g["free_at"]) <= utcnow():  # the time runs from the place that opened, however long the wait was
+        since.append(stamp(g["free_at"]))
     if g["approved"]:  # the time runs from the approval, however late it came
         since += [stamp(c["created_at"]) for c in api("issues/%d/comments?per_page=100" % p["number"], pages=True) if said([c], "CW-APPROVE", g["sha"], by_hand=True)]
     return (utcnow() - max(since)).total_seconds() < 60 * C["merge"]["wait_min"]
@@ -1562,13 +1656,13 @@ def tell_refused():
 
 
 def cmd_notify(a):
-    LOOKED.clear()
+    LOOKED.clear(), PLACE.clear()
     notify(a.issue)
     return {"ok": True}
 
 
 def cmd_watch(a):
-    LOOKED.clear()
+    LOOKED.clear(), PLACE.clear()
     trouble = None
     if not a.dry and os.environ.get("GITHUB_ACTIONS") == "true":
         try:
@@ -1581,7 +1675,7 @@ def cmd_watch(a):
             each([notify, tell_finished, tell_refused, tell_standstill], lambda do: do())  # after recovery: a failed notice must not stop it, nor the others
         finally:
             next_check()
-        if any(merges_itself(i["number"]) for i in tasks(issues(), "cw:review")):
+        if any(merges_itself(i["number"]) and i["number"] not in PLACE for i in tasks(issues(), "cw:review")):
             api("actions/workflows/cw-gate.yml/dispatches", "POST", {"ref": "main"})  # a missed event must not leave a finished change lying
     if trouble:
         raise trouble
@@ -1633,7 +1727,7 @@ def recover(a):
     write_lock(tip, free)
     if action == "block":
         move(n, "cw:blocked")
-        comment(n, "@%s this task is blocked: %s. It will not be retried. Remove `cw:blocked` and add `cw:queued` to try again." % (FOUNDER, why))
+        comment(n, "@%s this task is blocked: %s. It will not be retried, and no label of it needs you: ACE replaces it with a changed task (`add --replaces %d`), or you close it to end it." % (FOUNDER, why, n))
     elif action not in ("note", "free"):
         move(n, "cw:go")
         if action == "restart":
@@ -1690,22 +1784,76 @@ def gate(n):
     if office_change(pr["head"]["ref"], files, ctx["task"]):  # office files are part of main: any commit there makes a test old
         ctx["main_all"] = api("commits/main")["commit"]["committer"]["date"]
         ctx["policy"] = policy_of(grants_now())
-        ctx["merges"] = policy_merges() if ctx["policy"] else None
+        ctx["merges"], ctx["free_at"] = policy_merges(ctx["policy"]["max_merges_24h"]) if ctx["policy"] else (None, None)
+        ctx["off"] = os.environ.get("CW_AUTOMERGE") not in (None, "on+office") or os.environ.get("CW_OFFICE") not in (None, "on")
         if ctx["policy"] and m and ctx["task"]:
             ctx["ended"] = ended(int(m[1]))
+    mine_ = with_main(runs, n)
+    newest_ = stamp(ctx.get("main_all") or ctx["main"])
     return {**plan_gate(pr, files, api("issues/%d/comments?per_page=100" % n, pages=True), checks, ctx),
-            "title": pr["title"], "branch": pr["head"]["ref"], "testing": any(r["status"] != "completed" for r in runs)}
+            "title": pr["title"], "branch": pr["head"]["ref"], "testing": any(r["status"] != "completed" for r in runs),
+            "running": any(r["status"] != "completed" for r in mine_), "over": [r["id"] for r in mine_ if r["status"] == "completed"], "retested": any(stamp(r["created_at"]) >= newest_ for r in mine_)}
+
+
+def with_main(runs, n):
+    """The test runs that were started to test pull request n together with main."""
+    return [r for r in runs if r.get("display_title") == "cw-tests with main: %d" % n]
 
 
 def cmd_gate(a):
-    if a.pr is None:  # every finished task that waits
+    began = time.monotonic()
+    waits = os.environ.get("GITHUB_WORKFLOW") == "cw-gate" and not a.dry  # only there may a run wait for tests and start its successor
+    if a.pr is None:  # every finished task that waits, and every other open pull request of the founder that is no draft
         some = [task_pull(i["number"]) for i in tasks(issues(), "cw:review")]
-        some += [p for p in api("pulls?state=open&per_page=100", pages=True) if p["user"]["login"] == FOUNDER and p["head"]["ref"].startswith("office/")]  # this run may have displaced theirs
-        return each([p["number"] for p in some if p and p["state"] == "open"], lambda n: look(n, a.dry))  # one in trouble must not stop the others
+        some += [p for p in api("pulls?state=open&per_page=100", pages=True) if p["user"]["login"] == FOUNDER  # this run may have displaced theirs
+                 and (p["head"]["ref"].startswith("office/") or not p.get("draft", True) and (p.get("base") or {}).get("ref") == "main")]
+        numbers = list(dict.fromkeys(p["number"] for p in some if p and p["state"] == "open"))
+        out = each(numbers, lambda n: look(n, a.dry))  # one in trouble must not stop the others
+        if waits:
+            follow(dict(zip(numbers, out)), began)
+        return out
     g = look(a.pr, a.dry)
     if g.get("tell"):  # only after an event of this pull request, so that gate and cw-watch cannot call each other in turn
         api("actions/workflows/cw-watch.yml/dispatches", "POST", {"ref": "main"})
+    if waits and not follow({a.pr: g}, began) and others_tested(a.pr):  # this run may have displaced the one that waited for them
+        api("actions/workflows/cw-gate.yml/dispatches", "POST", {"ref": "main"})
     return g
+
+
+def others_tested(n):
+    """Is a test run with main still under way for another pull request?"""
+    runs = api("actions/workflows/cw-tests.yml/runs?event=workflow_dispatch&per_page=20")["workflow_runs"]
+    return any(r["status"] != "completed" and re.fullmatch(r"cw-tests with main: (?!%d$)\d+" % n, r.get("display_title") or "") for r in runs)
+
+
+def follow(looked, began):
+    """GitHub starts nothing when tests end that a workflow started. So this run looks again at each change that lacks nothing but them, and hands on to
+    a new run of cw-gate while one of those test runs is under way. It ends with them. A reading that fails ends it: nothing turns green unread.
+    True: a successor was started."""
+    waiting = {n: g for n, g in looked.items() if g.get("follow")}
+    under = set()
+    while waiting:
+        under = set()
+        for n, last in list(waiting.items()):
+            runs = with_main(api("actions/workflows/cw-tests.yml/runs?head_sha=%s&per_page=20" % last["sha"])["workflow_runs"], n)
+            some = [r for r in runs if r["id"] not in last["over"]]  # a run that was over at the last look says nothing about the one waited for
+            if any(r["status"] != "completed" for r in some):
+                under.add(n)
+            elif some:
+                g = look(n, False)
+                if g.get("tell"):
+                    api("actions/workflows/cw-watch.yml/dispatches", "POST", {"ref": "main"})
+                if g.get("follow"):
+                    waiting[n] = g  # main moved on meanwhile: a new run tests the two together
+                    under.add(n)
+                else:
+                    del waiting[n]
+        if not waiting or time.monotonic() - began >= WAIT_S:
+            break
+        time.sleep(PAUSE_S)
+    if under:
+        api("actions/workflows/cw-gate.yml/dispatches", "POST", {"ref": "main"})
+    return bool(under)
 
 
 def status(g, state, words=None):
@@ -1723,6 +1871,27 @@ def tell_pull(n, word, text):
     """One comment of GitHub's account on the pull request for one commit."""
     if not any(c["user"]["login"] == "github-actions[bot]" and c["body"].startswith(word) for c in api("issues/%d/comments?per_page=100" % n, pages=True)):
         comment(n, "%s\n\n%s" % (word, text))
+
+
+def tell_gate(n, sha, word, asks):
+    """The gate's own record of one commit: what it asks of the founder and what happens then. Written again only where what happens then has changed."""
+    head = "CW-GATE %s" % sha
+    told = [c["body"] for c in api("issues/%d/comments?per_page=100" % n, pages=True) if c["user"]["login"] == "github-actions[bot]" and c["body"].startswith(head)]
+    if asks and not told or told and word not in told[-1]:
+        comment(n, "%s\n\n%s" % (head, asks or "approved %s" % word))
+
+
+def place_told(n, sha):
+    """The time of the gate's newest record that this commit waits only for a free place among the merges, or None."""
+    told = [c["body"].split("\n")[0].split(" ")[-1] for c in api("issues/%d/comments?per_page=100" % n, pages=True)
+            if c["user"]["login"] == "github-actions[bot]" and c["body"].startswith("CW-PLACE %s " % sha)]
+    return told[-1] if told else None
+
+
+def tell_place(n, sha, free_at):
+    """Written by cw-gate when it finds a change waiting, so that the checks until then need not read the whole gate again."""
+    if place_told(n, sha) != free_at:
+        comment(n, "CW-PLACE %s %s" % (sha, free_at))
 
 
 def merge_office(n, g):
@@ -1761,16 +1930,21 @@ def look(n, dry):
     office = "tier" in g
     if not (office and g["auto_merge"]):  # an A or B change that is ready turns green only in merge_office
         status(g, g["state"])
-    if office and g["asks"] and g["state"] != "failure":
-        tell_pull(n, "CW-GATE %s" % g["sha"], g["asks"])
+    if office and g["queued"] and g["free_at"] and stamp(g["free_at"]) > utcnow():
+        tell_place(n, g["sha"], g["free_at"])
+    if office and g["word"] and g["state"] != "failure":
+        tell_gate(n, g["sha"], g["word"], g["asks"])
     if office and g["changed_text"]:
         tell_pull(n, "CW-CHANGED %s" % g["sha"], "@%s the gate does not merge this: the text of its task changed since the claim." % FOUNDER)
     own = re.fullmatch(r"claude/cw-task-(\d+)", g["branch"])
     on = automerge(int(own[1]) if own else None) and os.environ.get("CW_OFFICE") == "on"  # "stopping everything" stops merges too
     if on and g["state"] == "failure" and own:
         g["tell"] = True
-    if g["test_again"] and on and not g["testing"]:
+    again = g["test_again"] and on and not g["testing"] and not g["retested"] and not g.get("queued")  # one test run for each state of main
+    if again:
         api("actions/workflows/cw-tests.yml/dispatches", "POST", {"ref": g["branch"], "inputs": {"pr": str(n)}})
+    lacks = set(g["open"])
+    g["follow"] = bool(on and g["state"] != "failure" and lacks & set(TESTING) and lacks <= {UNSETTLED, *TESTING} and (again or g["running"]))
     if office and g["auto_merge"]:
         g = merge_office(n, g)
         if not g.get("merged"):
@@ -1815,6 +1989,7 @@ def main():
     for f in ("--stream", "--title", "--body-file"):
         x.add_argument(f, required=True)
     x.add_argument("--first", action="store_true", help="ahead of the rest of the queue, only when the founder asks")
+    x.add_argument("--replaces", type=int, metavar="N", help="this task takes the place of the blocked task N of the same stream")
     x = q.add_parser("beat")
     x.add_argument("--run", required=True), x.add_argument("--note", default="working"), x.add_argument("--agent", choices=TEAM, default="project-lead"), x.add_argument("--stage", choices=STAGES)
     x.add_argument("--recorded-by", choices=TEAM, help="who records it for the agent")

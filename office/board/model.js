@@ -471,12 +471,13 @@ const Board = (() => {
 
   function attention(d, o) {
     const item = (key, text, url, more) => ({ key, text, url, more: more.filter(Boolean) }), told = i => d.comments.find(c => c.n === i.n && /^CW-RESULT/.test(c.body)), again = i => (told(i) || { at: "" }).at, said = i => told(i) ? line(told(i).body.replace(/^CW-RESULT \w+\s*/, ""), 400) : "";
-    const steps = p => "Read it, then comment on the pull request: CW-APPROVE " + p.sha + ". When cw-gate is green, choose Squash and merge.";
+    // control.py `tell_gate`
+    const steps = p => "Read it, then comment on the pull request: CW-APPROVE " + p.sha + (/\(tier B:/.test((d.comments.find(c => c.bot && c.body.startsWith("CW-GATE " + p.sha)) || {}).body) ? ". GitHub then merges it." : ". When cw-gate is green, choose Squash and merge.");
     const grants = [...o.go, ...o.queued].map(i => [i, refusal(i, d)]).filter(([, no]) => no && no.grant);
     return [
       ...grants.map(([i, no]) => item("grant:" + i.n + no.at, "Task #" + i.n + " cannot start without your permission for files: " + i.title, i.url,
         ["Files to open in office/grants.json on main: " + ((i.files || []).filter(f => CLOSED.test(f)).join(", ") || "not known, the task's Files line could not be read") + "."])),
-      ...o.blocked.map(i => item("blocked:" + i.n + again(i), "Task #" + i.n + " is blocked: " + i.title, i.url, [said(i), "To go on: answer on the task, then take off cw:blocked and add cw:queued. To end it: close the task."])),
+      ...o.blocked.map(i => item("blocked:" + i.n + again(i), "Task #" + i.n + " is blocked: " + i.title, i.url, [said(i), "To go on: answer on the task; ACE then replaces it. To end it: close the task."])),
       ...o.review.filter(i => asked(i, d, o.now)).map(i => { const p = pull(i, d), open = p && p.open; return item("review:" + i.n + again(i), "Task #" + i.n + " waits for your decision: " + i.title + (p ? " (pull request #" + p.n + ")" : ""), p ? p.url : i.url, [said(i), open ? steps(p) : "Close the task to accept the result, or put cw:queued in place of cw:review to have it done again."]); }),
       ...d.pulls.filter(p => p.open && !p.draft && p.ref.startsWith("office/") && ready(p, d, o.now)).map(p => item("pull:" + p.n + p.sha, "Office pull request #" + p.n + " passed ECHO's check and waits for your decision: " + p.title, p.url, [p.about, steps(p)])),
       ...(o.off ? [item("off", "The office is switched off.", null, ["Nothing starts until CW_OFFICE is on again (GitHub, Settings, Variables)."])] : [])];
