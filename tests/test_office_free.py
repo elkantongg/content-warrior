@@ -7,7 +7,8 @@ Criteria, fixed before the run, for every .yml and .yaml file in .github/workflo
 [secret]     no secret but GitHub's own token, and none handed on.
 [charged]    no service, container, cache or Git LFS, and only the actions in ACTIONS. Judgement: GitHub's cache is free up to a size and artifacts are
              stored against a quota, so neither comes in without a decision. The one upload today, of the dashboard for GitHub Pages, is needed to publish
-             it, is kept a day and is free for a public repository.
+             it, is kept a day (the action's own default; another
+             `retention-days` fails) and is free for a public repository.
 [private]    every job stops if the repository turns private: its own `if` demands it, or it needs a job that does and does not run regardless.
 A file written in a way the small reader here does not know fails as [unreadable]: PyYAML is not on the test machines.
 Not shown here: what a script of a `run:` step does, what GitHub's settings allow, and whether GitHub names the repository in the event of a scheduled
@@ -123,9 +124,14 @@ def read_yaml(text):
             if block:
                 part = []
                 while i < len(lines) and (not lines[i].strip() or indent(i) > n):
-                    part.append(lines[i].strip())
+                    part.append(lines[i].lstrip(" "))  # spaces at the end are part of the value
                     i += 1
-                out[key] = ("\n" if block[1] == "|" else " ").join(part).strip()
+                while part and not part[-1].strip():
+                    part.pop()
+                if part and not part[0]:
+                    raise Unreadable("line %d: a block that begins empty" % i)
+                kept = "" if block[0].split("#")[0].strip().endswith("-") else "\n"  # without `-` the value ends in a line break
+                out[key] = ("\n" if block[1] == "|" else " ").join(part) + kept
                 i = skip(i)
             elif v and not v.startswith("#"):
                 out[key] = inline(v)
@@ -178,10 +184,13 @@ def strings(x, key=""):
 
 
 def conjuncts(expr):
-    """The parts of an expression that must all hold; none if an `||` can go round them."""
-    expr = expr.strip()
-    whole = re.fullmatch(r"\$\{\{(.*)\}\}", expr, re.S)
-    expr = whole[1] if whole else expr
+    """The parts of an expression that must all hold; none if an `||` can go round them, or if GitHub would read it as text, which always holds:
+    `${{ }}` counts only as the one thing that is the whole value, not even a space or a line break beside it."""
+    if "${{" in expr:
+        whole = re.fullmatch(r"\$\{\{(.*)\}\}", expr, re.S)
+        if not whole or re.search(r"\$\{\{|\}\}", re.sub(r"'[^']*'", "", whole[1])):
+            return []
+        expr = whole[1]
     parts, depth, last = [], 0, 0
     for m in re.finditer(r"'[^']*'|\(|\)|&&|\|\|", expr):
         if m[0] in "()":
@@ -204,7 +213,9 @@ def stops(jobs, name, seen=()):
     if STOPS & set(conjuncts(cond)):
         return True
     needs = job.get("needs") or []
-    return not re.search(r"(?i)\b(always|failure|cancelled)\s*\(", cond) and any(stops(jobs, n, seen + (name,)) for n in ([needs] if isinstance(needs, str) else needs))
+    if "${{" in cond and not conjuncts(cond):
+        return False
+    return not re.search(r"(?i)\b(success|always|failure|cancelled)\s*\(", cond) and any(stops(jobs, n, seen + (name,)) for n in ([needs] if isinstance(needs, str) else needs))
 
 
 def faults(text):
@@ -247,6 +258,8 @@ def faults(text):
             for k, v in given.items():
                 if ("cache" in k.lower() or k.lower() == "lfs") and v != "false":
                     bad("charged", "asks for `%s: %s`" % (k, v))
+                if k.lower() == "retention-days" and v != "1":
+                    bad("charged", "keeps an upload for %s days, more than one" % v)
         if not stops(jobs, name):
             bad("private", "does not stop when the repository turns private")
     return out
@@ -282,10 +295,21 @@ ROUND = {
     "charged": [("cw-timer.yml", "    runs-on: ubuntu-latest\n", "    runs-on: ubuntu-latest\n    %s\n" % x) for x in ("services: {db: {image: postgres}}", "container: node:22")]
         + [("cw-timer.yml", "    steps:\n", "    steps:\n      - uses: %s\n" % x) for x in (
             "actions/cache@v4", "actions/cache/save@v4", "actions/upload-artifact@v4", "actions/setup-go@v5", "docker://alpine")]
-        + [("cw-tests.yml", "{fetch-depth: 0,", "{lfs: true, fetch-depth: 0,")],
+        + [("cw-tests.yml", "{fetch-depth: 0,", "{lfs: true, fetch-depth: 0,"), ("cw-board.yml", "{path: office/board}", "{path: office/board, retention-days: 90}")],
     "private": [("cw-timer.yml", "github.event.repository.private != true &&", x) for x in (
         "github.event.repository.private != true ||", "(github.event.repository.private != true || true) &&", "github.event_name != 'x' &&")]
-        + [("cw-board.yml", "    needs: build\n", ""), ("cw-board.yml", "    needs: build\n", "    needs: build\n    if: always()\n")],
+        + [("cw-board.yml", "    needs: build\n", "")]
+        + [("cw-board.yml", "    needs: build\n", "    needs: build\n    if: %s\n" % x) for x in (
+            "always()", "${{ !success() }}", "success() || true", "success() && github.ref != 'x'", "${{ false }} || true")]
+        + [("cw-board.yml", "if: github.event.repository.private == false && github.ref == 'refs/heads/main'", "if: " + x) for x in (
+            "${{ github.event.repository.private == false }} && github.ref == 'x'",
+            "${{ github.ref }} && github.event.repository.private == false && ${{ github.ref }}",
+            "\"${{ github.event.repository.private == false }} \"",
+            "|\n      ${{ github.event.repository.private == false }}",
+            ">\n      ${{ github.event.repository.private == false }}",
+            "|+\n      ${{ github.event.repository.private == false }}",
+            ">+\n      ${{ github.event.repository.private == false }}",
+            "|-\n      ${{ github.event.repository.private == false }}  ")],
     "unreadable": [("cw-timer.yml", "    runs-on: ubuntu-latest\n", x) for x in (
         '    "runs-on": ubuntu-latest\n', "    runs-on: &m ubuntu-latest\n", "    runs-on: *m\n", "    <<: *job\n    runs-on: ubuntu-latest\n",
         "    runs-on: ubuntu-latest\n      -large\n", "    runs-on: ubuntu-latest\n    runs-on: macos-latest\n", "    runs-on:\tubuntu-latest\n",
