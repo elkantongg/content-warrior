@@ -24,4 +24,4 @@ evidence/f2e/integrated/raw/
 evidence/f2e/bridge/raw/
 evidence/f2e/*/key/
 evidence/f2e/*/raw/*/state/
-office/board/ledger.json
+office/board/ledger*.json
