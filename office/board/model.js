@@ -313,10 +313,10 @@ const Board = (() => {
     const lasting = r => still(d, r.n) && !shut(d, r.tn) && !d.pulls.some(p => p.ref === branch(r.tn) && p.merged && at(p.merged) >= at(r.at));
     const newest = all[0], gone = !!newest && silent(newest) && (age(newest.at) < RECENT || lasting(newest)) && !(held && s.agent === key) && !recovering;
     const lapsed = r => say("unverified", "no news for over " + cfg.limits.stale_min + " minutes; ended without proof", { ...from(r), ended: true });
-    if (key === LEAD && held && s.agent !== key && !recovering && !gone && !(own && at(own.at) > at(s.at)) && !(mine && at(mine.at) > at(s.at))) return say("waiting", "Waiting for " + name(s.agent), { n: s.issue, at: s.at, url: s.url });
     const makes = (who, n) => { const i = issue(n); return i && i.lead ? who === i.lead : !CHECKERS.includes(who) && who !== LEAD; };
     // b. Without the claim: the newest open work record on an open item goes before a delivery. A later delivery of its task ends it.
     const work = !(held && s.agent === key) && theirs.find(r => !r.queue && live(r) && still(d, r.n) && !c.ever.some(m => m.by === key && m.tn === r.tn && at(m.at) >= at(r.at)));
+    if (key === LEAD && held && s.agent !== key && !recovering && !gone && !(work && age(work.at) <= cfg.limits.stale_min) && !(own && at(own.at) > at(s.at)) && !(mine && at(mine.at) > at(s.at))) return say("waiting", "Waiting for " + name(s.agent), { n: s.issue, at: s.at, url: s.url });
     if (work && age(work.at) <= cfg.limits.stale_min) {
       if (age(work.at) >= FRESH) return say("unverified", "the last record is over " + FRESH + " minutes old", from(work));
       const check = !CHECKERS.includes(key) && key !== LEAD && records.find(r => !r.past && r.tn === work.tn && CHECKERS.includes(r.agent) && !["done", "waiting", "blocked"].includes(r.state) && at(r.at) > at(work.at));

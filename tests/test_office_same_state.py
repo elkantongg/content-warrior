@@ -125,6 +125,52 @@ class SameState(unittest.TestCase):
         m = self.held_record(10, work(5, "blocked", n=267), work(3, "done", n=267))
         self.assertEqual(self.neo(m)[2], [("working", 267)])
 
+    def test_a_3_minute_record_on_another_open_item_is_the_one_named(self):
+        pulls = PULL + [(270, "office/x", {})]
+        for other, want in ((270, ("testing", 270)), (196, ("unverified", 268))):  # #196 is not listed open
+            with self.subTest(other=other):
+                self.assertEqual(self.neo(self.delivered(work(40, "blocked"), work(3, "testing", n=other), pulls=pulls))[0], want)
+
+    def test_the_holder_is_as_on_main_and_goes_before_open_work(self):
+        claim = T.held(267, 3) | {"agent": "developer", "stage": "building", "note": "building"}
+        for said, want in ((work(40, "blocked"), ("working", 267)), (work(2, "testing"), ("testing", 268))):
+            with self.subTest(want):
+                m = self.show([claim], [T.issue(267, "cw:active"), T.issue(265, "cw:review")], PULL, [said])
+                self.assertEqual((self.neo(m)[0], [x for x in self.neo(m)[2] if x[1] == 267]), (want, [] if want[1] == 267 else [("working", 267)]))
+
+    def test_a_done_record_of_the_same_task_ends_the_work(self):
+        for said, want in (([work(40, "blocked")], ("unverified", 268)), ([work(40, "blocked"), work(20, "done")], ("completed", 267)),
+                           ([work(40, "blocked"), work(20, "done", n=196)], ("unverified", 268))):  # another task's `done` ends nothing here
+            with self.subTest(said=len(said), want=want):
+                self.assertEqual(self.neo(self.delivered(*said))[0], want)
+
+    def test_a_checker_who_began_afterwards_makes_it_waiting(self):
+        checker = lambda minutes: work(minutes, "reviewing", agent="qa-engineer")
+        for said, want in (([work(10, "testing"), checker(5)], ("waiting", 268)), ([checker(15), work(10, "testing")], ("testing", 268)),
+                           ([work(40, "testing"), checker(5)], ("unverified", 268))):  # from 30 minutes on `unverified`, as on main
+            with self.subTest(want):
+                self.assertEqual(self.neo(self.delivered(*said))[0], want)
+
+    def test_the_order_of_open_work_delivery_and_the_rest(self):
+        for delivered, said, want in ((1, 45, ("unverified", 268)), (1, 61, ("completed", 267)), (61, 45, ("unverified", 268))):
+            with self.subTest(delivered=delivered, said=said):
+                done = T.lock(at=T.ago(delivered), note="#267 review", completion={"by": "developer", "task": 267, "link": "https://github.com/p/272"})
+                m = self.show([done], [T.issue(265, "cw:review"), T.issue(267, "cw:review"), T.issue(269, "cw:blocked")], PULL, [work(said, "testing")])
+                self.assertEqual(self.neo(m)[0], want)
+        done = T.lock(at=T.ago(61), note="#267 review", completion={"by": "developer", "task": 267, "link": "https://github.com/p/272"})
+        m = self.show([done], [T.issue(267, "cw:review"), T.issue(269, "cw:blocked")], PULL, [work(45, "done")])  # nothing open, no fresh delivery
+        self.assertEqual(self.neo(m)[0], ("blocked", 269))
+
+    def test_aces_open_work_goes_before_waiting_for_the_holder(self):
+        """Step b holds for ACE too: a record from before the holder's last beat is still ACE's newest open work."""
+        claim = T.held(267, 3) | {"agent": "developer", "stage": "building", "note": "building"}
+        for age, want in ((1, ("testing", 268)), (10, ("testing", 268)), (45, ("unverified", 268)), (61, ("unverified", 268))):  # at 61 it has lapsed, as on main
+            with self.subTest(age=age):
+                m = self.show([claim], [T.issue(267, "cw:active"), T.issue(265, "cw:review")], PULL, [work(age, "testing", agent="project-lead")])
+                a = next(a for a in m["team"] if a["call"] == "ACE")
+                self.assertEqual((a["state"], a["n"]), want)
+                self.assertEqual([(x["state"], x["n"]) for x in m["brief"]["people"] + m["brief"]["others"] if x["call"] == "ACE"][0], want)
+
 
 if __name__ == "__main__":
     unittest.main()
