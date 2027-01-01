@@ -1,7 +1,8 @@
 """Issue #278, acceptance #199 G12: nothing the founder says in private reaches the public page or its history file through our code.
 
 Criteria, fixed before the run:
-1. The page (office/board) has no field that takes text, sends nothing but readings, and opens no conversation by a button but the nine of test_office_chats.
+1. The page (office/board) has no field that takes text, holds no address but today's, sends nothing but readings, and whatever is pressed on it opens
+   no conversation but the nine of test_office_chats.
 2. The history files that cw-board publishes are exactly what office/ledger.js makes of public records: a new key, or another value, fails.
 3. control.py add writes one issue with exactly the given title, the stream line and the text, and nothing else.
 All records here are made up, and nothing is asked of the network. Conversations in the founder's own Claude account are outside all of this.
@@ -28,6 +29,15 @@ BOARD = ROOT / "office" / "board"
 NODE = unittest.skipUnless(shutil.which("node") or os.environ.get("GITHUB_ACTIONS"), "node is not installed")
 NINE = {"https://claude.ai/code/" + x for x in chats.EXPECTED.values()}
 PUBLIC = "https://github.com/%s/" % O.REPO
+# The whole of every tag of index.html that holds an address or a rule for addresses, as it is today.
+ADDRESSED = [
+    """<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">""",
+    '<link rel="icon" href="data:,">', '<link rel="stylesheet" href="board.css">', '<a id="code" target="_blank" rel="noopener noreferrer">',
+    '<script src="model.js">', '<script src="scene.js">', '<script src="page.js">']
+OPENER = 'window.open("https://claude.ai/code/" + CHATS[k], "_blank", "noopener,noreferrer")'
+# What the page's scripts make today. A new kind of element, an image or a frame among them, fails.
+MADE = {"a", "b", "button", "dd", "details", "div", "dl", "dt", "em", "h2", "h3", "i", "li", "option", "p", "section", "span", "strong", "summary", "time", "ul",
+        "circle", "ellipse", "g", "path", "polygon", "polyline", "rect", "text"}
 
 
 def read(path):
@@ -49,21 +59,46 @@ class Page(unittest.TestCase):
         self.assertNotRegex(html, r"(?i)contenteditable|role=.textbox|<script(?![^>]*\ssrc=)|\son[a-z]+=")
         self.assertNotRegex(self.scripts(), r"""(?i)["'`](input|textarea|form|select|iframe|textbox)["'`]|contenteditable|designMode|\bprompt\(|innerHTML|outerHTML|insertAdjacentHTML|document\.write""")
 
+    def test_the_page_holds_no_other_address(self):
+        html, code = read(BOARD / "index.html"), self.scripts()
+        self.assertEqual(re.findall(r"(?i)<(?:a|area|base|img|link|script)\b[^>]*>|<[^>]*\b(?:href|src|srcset|action|formaction|ping|data|poster|background|http-equiv)\s*=[^>]*>", html), ADDRESSED)
+        # One opener, one maker of links (GitHub's only) and one address set later, the new-chat link.
+        self.assertIn(OPENER, code)
+        self.assertEqual([len(re.findall(x, code)) for x in (r"\bopen\b\s*\(", r"""\bel\(\s*["'`]a["'`]""", r"\bhref\s*:", r"\.href\s*=(?!=)")], [1, 1, 1, 1])
+        self.assertEqual(set(re.findall(r"\bwindow\.(\w+)", code)), {"open", "matchMedia", "addEventListener", "ononline"})
+        self.assertNotRegex(code, r"(?<!\bin )\bwindow\b(?!\.)")  # no other name for it, by which it could be opened
+        self.assertNotRegex(code, r"""["'`](?:img|image|video|audio|picture|track|script|iframe|frameset|embed|area|base|meta)["'`]|\b(?:src|srcset|srcdoc|poster|ping|formAction)\b|\.click\b|\bparent\.|\btop\.|\bself\.""")
+
     def test_the_code_has_no_way_to_send_but_the_reading(self):
         code = self.scripts()
         self.assertEqual(len(re.findall(r"\bfetch\b", code)), 1)
         self.assertIn('fetch(url, { cache: "no-cache", credentials: "omit", signal: AbortSignal.timeout(20000) })', code)
         self.assertNotRegex(code, r"XMLHttpRequest|sendBeacon|WebSocket|WebTransport|EventSource|RTCPeerConnection|serviceWorker|importScripts|\bimport\(|new Image\b|\.src\s*=|\.action\s*=|\.submit\(|\blocation\b")
         self.assertEqual(sorted(re.findall(r"session_\w+", code)), sorted(chats.EXPECTED.values()))
-        self.assertIn("connect-src 'self' https://api.github.com https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'", read(BOARD / "index.html"))
+        self.assertIn(ADDRESSED[0], read(BOARD / "index.html"))
 
     @NODE
     def test_a_used_page_only_reads_and_opens_only_the_nine(self):
-        r = self.page("""const kept={ledger:{made:z(1),entries:[],more:1},older:{entries:[]}},p=open(d.now,github,kept);await p.settle();const who=p.ids.who,hrefs=new Set(),tags=new Set(),fixed=[];
-          const walk=n=>{if(!n||typeof n!=='object')return;tags.add(n.tag+(n.contentEditable?' editable':''));if(n.href)hrefs.add(n.href);(n.kids||[]).forEach(walk)};
-          for(const o of who.kids){who.value=o.value;who.onchange();p.ids.talk.onclick();fixed.push([o.value,p.ids.code.href]);const tag=p.ids.tags.kids.find(x=>x.value==='see-'+o.value);if(tag)tag.onclick();Object.values(p.ids).forEach(n=>n.kids.forEach(walk))}
-          p.ids.meet.onclick();const older=p.ids.ledger.all('button')[0];if(older)older.onclick();p.ids.play.onclick();await p.pass(40);p.ids.live.onclick();await p.settle();Object.values(p.ids).forEach(n=>n.kids.forEach(walk));
-          return {calls:p.calls,opened:p.opened,fixed,hrefs:[...hrefs],tags:[...tags]}""")
+        # Every handler on the page is fired: each button, select and slider that was drawn, the keys, and what the page hangs on the document and window.
+        r = self.page("""const vm=require('vm'),make=vm.createContext;let win;
+          vm.createContext=o=>{win=o.window;o.Notification=win.Notification={permission:'default',requestPermission:async()=>'default'};return make(o)};
+          const entry={n:3,what:'Done',why:'Why',about:'',who:['NEO'],at:z(90),url:'https://github.com/i/3',pulls:[]};
+          const kept={ledger:{made:z(1),entries:[entry],more:1},older:{entries:[{...entry,n:2,at:z(60*24*40)}]}},p=open(d.now,github,kept);await p.settle();
+          const who=p.ids.who,hrefs=new Set(),tags=new Set(),fired=new Set(),fixed=[];
+          const nodes=()=>{const all=[],walk=n=>{if(!n||typeof n!=='object'||all.includes(n))return;all.push(n);(n.kids||[]).forEach(walk)};Object.values(p.ids).forEach(walk);return all};
+          const look=()=>{for(const n of nodes()){if(n.href)hrefs.add(n.href);for(const x of n.kids)if(x&&typeof x==='object')tags.add(x.tag);if(n.attrs&&['src','href','xlink:href'].some(k=>k in n.attrs))hrefs.add('attribute')}};
+          const event=key=>({key,target:who,preventDefault(){},stopPropagation(){}});
+          const fire=async(at,name,f)=>{fired.add(at+' '+name);await f(event('Enter'));await p.settle();look()};
+          const keys=async()=>{for(const key of ['Escape','Enter',' ','a'])for(const [name,f] of [...Object.entries(p.listeners),...[p.document,p.document.body,win].flatMap(t=>Object.keys(t).filter(k=>k.startsWith('on')).map(k=>[k,t[k]]))]){
+            if(typeof f==='function'){fired.add('page '+name);await f(event(key));await p.settle();look()}}};
+          const pick=k=>{const tag=p.ids.tags.kids.find(x=>x.value==='see-'+k);if(tag)tag.onclick()};
+          for(const o of who.kids){who.value=o.value;who.onchange();p.ids.talk.onclick();fixed.push([o.value,p.ids.code.href]);pick(o.value);await keys();pick(o.value);look();
+            for(const n of nodes())for(const name of Object.keys(n).filter(k=>k.startsWith('on')&&typeof n[k]==='function')){if(n!==who)who.value=o.value;await fire(Object.keys(p.ids).find(k=>p.ids[k]===n)||n.id||n.tag,name,n[name])}
+            await keys()}
+          await p.pass(40);p.ids.live.onclick();await p.settle();look();
+          return {calls:p.calls,opened:p.opened,fixed,hrefs:[...hrefs],tags:[...tags],fired:[...fired]}""")
+        for wanted in ("shut onclick", "alerts onclick", "talk onclick", "meet onclick", "play onclick", "live onclick", "older onclick", "span-month onclick", "page keydown"):
+            self.assertIn(wanted, r["fired"])
         self.assertEqual({a[0] for a in r["opened"]}, NINE)
         self.assertEqual({tuple(a[1:]) for a in r["opened"]}, {("_blank", "noopener,noreferrer")})
         self.assertEqual({(c["method"], c["credentials"], tuple(c["headers"])) for c in r["calls"]}, {("GET", "omit", ())})
@@ -78,7 +113,7 @@ class Page(unittest.TestCase):
         self.assertEqual([h for _, h in r["fixed"]], words)
         self.assertEqual([h for h in r["hrefs"] if not h.startswith(("https://github.com/", "https://claude.ai/code?prompt="))], [])
         self.assertLessEqual({h for h in r["hrefs"] if h.startswith("https://claude.ai/")}, set(words))
-        self.assertEqual([t for t in r["tags"] if re.search("input|textarea|form|iframe|editable", t)], [])
+        self.assertEqual(sorted(set(r["tags"]) - MADE), [])
 
     def page_chats(self, keys):
         code = "const B=require(process.argv[1]);console.log(JSON.stringify(JSON.parse(process.argv[2]).map(k=>B.chat(k,'',process.argv[3]))))"
@@ -123,19 +158,26 @@ class HistoryFile(unittest.TestCase):
 
     GRANTS = {"1": ["a.py"]}
 
-    def test_it_carries_todays_kinds_of_public_content_and_no_other(self):
-        files, asked = self.published(self.records(), self.GRANTS)
+    def carried(self, tasks):
+        """Every value the two files hold for records(tasks): the newest entries in the first file, the rest in the older one, and nothing else."""
+        entry = lambda n, why, about, who, at, url, pull, sha: {"n": n, "what": "Title %d" % n, "why": why, "about": about, "who": who, "at": "2026-12-01T00:0%d:00Z" % at, "url": PUBLIC + url,
+                                                               "pulls": [] if pull is None else [{"n": pull, "url": PUBLIC + "pull/%d" % pull, "sha": sha * 10}]}
+        entries = [entry(100 + k, "Purpose %d" % (100 + k), "", ["ORION"] if not k else [], 3, "issues/%d" % (100 + k), None if k else 7, "a") for k in range(tasks)]
+        entries.append(entry(8, "", "The first long line of an office change is carried.", [], 1, "pull/8", 8, "b"))
+        files, asked = self.published(self.records(tasks), self.GRANTS)
         self.assertEqual(sorted(files), ["board/ledger-older.json", "board/ledger.json"])
-        first = files["board/ledger.json"]
+        first, older = files["board/ledger.json"], files["board/ledger-older.json"]
         self.assertRegex(first.pop("made"), r"^\d{4}-\d\d-\d\dT[\d:.]+Z$")
-        self.assertEqual(first, {"grants": self.GRANTS, "more": 0, "left": 0,
+        n = len(first["entries"])
+        self.assertEqual(first, {"grants": self.GRANTS, "more": len(entries) - n, "left": 0, "entries": entries[:n],
                                  "work": [{"agent": "developer", "state": "testing", "note": "Note testing", "n": 5, "at": "2026-12-01T00:02:00Z", "since": "2026-12-01T00:01:00Z",
-                                           "url": PUBLIC + "issues/5#issuecomment-1", "tn": 5}],
-                                 "entries": [{"n": 100, "what": "Title 100", "why": "Purpose 100", "about": "", "who": ["ORION"], "at": "2026-12-01T00:03:00Z", "url": PUBLIC + "issues/100",
-                                              "pulls": [{"n": 7, "url": PUBLIC + "pull/7", "sha": "a" * 10}]},
-                                             {"n": 8, "what": "Title 8", "why": "", "about": "The first long line of an office change is carried.", "who": [], "at": "2026-12-01T00:01:00Z",
-                                              "url": PUBLIC + "pull/8", "pulls": [{"n": 8, "url": PUBLIC + "pull/8", "sha": "b" * 10}]}]})
-        self.assertEqual(files["board/ledger-older.json"], {"entries": []})
+                                           "url": PUBLIC + "issues/5#issuecomment-1", "tn": 5}]})
+        self.assertEqual(older, {"entries": entries[n:]})
+        return older["entries"], asked
+
+    def test_it_carries_todays_kinds_of_public_content_and_no_other(self):
+        older, asked = self.carried(1)
+        self.assertEqual(older, [])
         lists = "https://api.github.com/repos/%s/" % O.REPO
         self.assertEqual({(m, empty) for _, m, empty in asked}, {("GET", True)})
         self.assertEqual([u[len(lists):] if u.startswith(lists) else u for u, _, _ in asked],
@@ -143,24 +185,32 @@ class HistoryFile(unittest.TestCase):
                           "pulls?state=all&per_page=100&page=1", "issues/comments?sort=created&direction=desc&per_page=100&page=1"])
 
     def test_the_older_file_carries_entries_and_nothing_else(self):
-        files, _ = self.published(self.records(tasks=99), self.GRANTS)
-        first, older = files["board/ledger.json"], files["board/ledger-older.json"]
-        self.assertEqual((sorted(first), sorted(older)), (["entries", "grants", "left", "made", "more", "work"], ["entries"]))
-        self.assertGreater(len(older["entries"]), 0)
-        self.assertEqual({tuple(sorted(e)) for e in older["entries"]}, {("about", "at", "n", "pulls", "url", "what", "who", "why")})
+        older, _ = self.carried(99)
+        self.assertGreater(len(older), 0)
+        self.assertTrue(older[-1]["pulls"] and older[-1]["about"])  # an office change, with its pull request, is in the older file
+
+    def unlike_permissions(self, grants):
+        """What of office/grants.json, which is published whole, is not a task number with paths of the repository or the policy in today's form."""
+        tops = {p.name for p in ROOT.iterdir() if p.is_dir()}
+
+        def paths(x):
+            return isinstance(x, list) and all(isinstance(p, str) and re.fullmatch(r"[\w.-]+(?:/[\w.-]+)*", p) and ".." not in p
+                                               and ((ROOT / p).exists() or p.split("/")[0] in tops and re.search(r"/.*\.\w+$", p)) for p in x)
+        forms = {"id": lambda x: re.fullmatch(r"office-\d+", str(x)), "stream": lambda x: x in O.C["streams"], "until": lambda x: re.fullmatch(r"\d{4}-\d\d-\d\d", str(x)),
+                 "routine": paths, "approved": paths, **{k: lambda x: type(x) is int for k in O.CAPS}}
+        bad = []
+        for key, value in grants.items():
+            if key == "standing":
+                bad += ["standing"] if not isinstance(value, dict) else ["standing." + k for k, x in value.items() if k not in forms or not forms[k](x)]
+            elif not re.fullmatch(r"[1-9]\d*", key) or not paths(value):
+                bad.append(key)
+        return bad
 
     def test_the_permissions_it_copies_hold_only_task_numbers_paths_and_the_policy(self):
-        grants = json.loads(read(ROOT / "office" / "grants.json"))
-        policy = grants.pop("standing", {})
-        self.assertLessEqual(set(policy), O.FIELDS)
-        for key in ("routine", "approved"):
-            self.assertEqual([x for x in policy.get(key, []) if not re.fullmatch(r"[\w./-]+", x)], [])
-        for key in ("id", "stream", "until"):
-            self.assertRegex(str(policy.get(key, "x")), r"^[\w.-]+$")
-        self.assertEqual({type(policy[k]) for k in policy if k.startswith("max_")} - {int}, set())
-        for n, paths in grants.items():
-            self.assertRegex(n, r"^\d+$")
-            self.assertEqual([x for x in paths if not re.fullmatch(r"[\w./-]+", x)], [], n)
+        self.assertEqual(self.unlike_permissions(json.loads(read(ROOT / "office" / "grants.json"))), [])
+        for bad in ({"private": "x"}, "Secretclientname", ["Secretclientname"], ["a private remark"], [{"p": "office/control.py"}]):
+            self.assertEqual(self.unlike_permissions({"261": bad}), ["261"], bad)
+        self.assertEqual(self.unlike_permissions({"standing": {"id": "Secretclientname", "note": "x"}}), ["standing.id", "standing.note"])
 
     def test_nothing_else_is_put_beside_the_page(self):
         flow = read(ROOT / ".github" / "workflows" / "cw-board.yml")
