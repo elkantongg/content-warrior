@@ -1,0 +1,75 @@
+"""A person's tag in the room and their first row in the briefing say the same, and the held task stays listed (issue #271).
+
+The input is ECHO's two live cases of 1 January (https://github.com/elkantongg/content-warrior/issues/199#issuecomment-8274249770),
+as stand-in records of GitHub; office/board/model.js runs unchanged, driven as in office/test_office.py.
+"""
+import json
+import os
+import shutil
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "office"))
+import control as O  # noqa: E402
+import test_office as T  # noqa: E402  (its classes are not imported by name, so that they do not run twice)
+
+
+def work(minutes, state, n=268, agent="developer"):
+    return (n, minutes, O.FOUNDER, "OFFICE-WORK " + json.dumps({"agent": agent, "state": state, "note": "n"}))
+
+
+PULL = [(268, "claude/cw-task-265", {})]
+
+
+@unittest.skipUnless(shutil.which("node") or os.environ.get("GITHUB_ACTIONS"), "node is not installed")
+class SameState(unittest.TestCase):
+    ROOT, js, show = T.Dashboard.ROOT, T.Dashboard.js, T.Dashboard.show
+
+    def neo(self, m):
+        """NEO's tag, the (state, task) of each of NEO's briefing rows in the order shown, and what stands under "also"."""
+        a = next(a for a in m["team"] if a["call"] == "NEO")
+        rows = [(x["state"], x["n"]) for x in m["brief"]["people"] + m["brief"]["others"] if x["call"] == "NEO"]
+        self.assertEqual(rows[0], (a["state"], a["n"]), m["brief"])
+        return (a["state"], a["n"]), rows, [(x["state"], x["n"]) for x in a["also"]]
+
+    def delivered(self, *comments, pulls=PULL):
+        """05:25: NEO's hand-over of #267, and an older record of NEO's on the pull request of #265."""
+        done = T.lock(at=T.ago(1), note="#267 review", completion={"by": "developer", "task": 267, "link": "https://github.com/p/272"})
+        return self.show([done], [T.issue(265, "cw:review"), T.issue(267, "cw:review")], pulls, comments)
+
+    def test_blocked_work_goes_before_a_finished_piece(self):
+        tag, rows, _ = self.neo(self.delivered(work(3, "blocked")))
+        self.assertEqual((tag, rows), (("blocked", 268), [("blocked", 268)]))
+
+    def test_open_work_on_an_open_item_goes_before_a_finished_piece(self):
+        for state in ("working", "testing", "reviewing", "waiting"):
+            with self.subTest(state):
+                self.assertEqual(self.neo(self.delivered(work(3, state)))[0], (state, 268))
+
+    def test_a_finished_piece_keeps_the_first_row_when_the_other_item_is_not_listed_open(self):
+        tag, rows, _ = self.neo(self.delivered(work(3, "testing", n=196), work(2, "working", n=265, agent="qa-engineer"), pulls=[]))
+        self.assertEqual((tag, rows), (("completed", 267), [("completed", 267), ("testing", 196)]))
+
+    def holder(self, beat, said=2, pulls=PULL):
+        """05:17: the claim holds NEO on #267, and NEO's newer work record is on the pull request of #265."""
+        claim = T.held(267, beat) | {"agent": "developer", "stage": "building", "note": "building"}
+        return self.show([claim], [T.issue(267, "cw:active"), T.issue(265, "cw:review")], pulls, [work(said, "testing")])
+
+    def test_the_held_task_stays_listed_beside_a_newer_record(self):
+        tag, rows, also = self.neo(self.holder(3))
+        self.assertEqual((tag, rows, also), (("testing", 268), [("testing", 268), ("working", 267)], [("working", 267)]))
+
+    def test_a_held_task_without_recent_news_stays_listed_and_is_not_called_working(self):
+        for beat, state in ((40, "unverified"), (O.LIM["stale_min"] + 5, "stalled")):
+            with self.subTest(state):
+                self.assertEqual(self.neo(self.holder(beat))[2], [(state, 267)])
+
+    def test_the_held_task_is_not_listed_twice(self):
+        tag, rows, also = self.neo(self.holder(1))
+        self.assertEqual((tag, also), (("working", 267), [("testing", 268)]))
+        self.assertEqual(rows, [("working", 267), ("testing", 268)])
+
+
+if __name__ == "__main__":
+    unittest.main()
