@@ -2,6 +2,18 @@
 
 Kept by ACE for the founder. First part: state at 04:30 Singapore time on 1 January 2027 (20:30 UTC, 31 December). Everything below it is history. Authoritative: issue #199, `docs/office/ACCEPTANCE.md`. **The office is not accepted.**
 
+## Handover, 2 January, 00:05 Singapore time
+
+Newest state; the sections below are older. Founder's order of 1 January: autonomy first, chat renewal is the founder's.
+- **Live:** #260 (PR #264): only tier A counts toward four merges a day, the gate looks again after tests and when a place opens, ACE replaces a blocked task with `add --replaces N`. Nobody asks the founder for labels.
+- **Trials (conditions on #199):** first and second not passed. Third: #278 merged by itself 15:27 UTC; #279 (PR #282) and #280 (PR #284) passed all checks and wait for merge places at 05:10 and 05:16 UTC on 2 January. Touch nothing on them or the gate before. Then ECHO and GHOST judge, the overlap of sessions included.
+- **Waits for the founder:** approval of `cad199e` on PR #277 (#276, page rule and call limit; replaces #265, #271, #273, #275). Then ECHO judges the live page: A3, F2, F3, F11, G1, G2, G7, G8.
+- **Queued:** #283, tests for seven gate conditions (F4, A6), after #280.
+- **Next for ACE:** bring `docs/office/ACCEPTANCE.md` up to date (tier B) from ECHO's table of 43 criteria: 16 met, 11 not met, 10 open, 6 the founder's (https://github.com/elkantongg/content-warrior/issues/199#issuecomment-8284560280).
+- **Known gap:** a task in review whose tests fail after a later merge goes on only by a label; ACE replaces it by hand meanwhile. The queue runs one task at a time by rule.
+- **Limits met today:** 16 starts in 24 hours, 4 tier A merges in 24 hours.
+- **Chats:** the page opens the nine new ones since #263. The new ACE stays on standby until a message that begins "HANDOVER COMPLETE".
+
 ## Handover, 1 January, 04:30
 
 ### Done since the last part
