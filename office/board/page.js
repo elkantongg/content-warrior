@@ -1,6 +1,5 @@
-// Reads GitHub without login and shows Board.model, within 60 calls an hour: claim every 3 minutes, lists every 6 (sooner after a change,
-// twice an hour at most), switch every 30. Calls are noted first, at most 58 an hour. Reading and attempt are kept in the browser. Text only, never HTML.
-// A reading that got no answer at all is tried again after 20 seconds, and once when the browser is online again or the page comes to the front.
+// Reads GitHub without login and shows Board.model: claim every 3 minutes, lists every 6 (sooner after a change, twice an hour at most),
+// switch every 30, at most 60 calls an hour, noted first. A reading with no answer is tried again soon. Text only, never HTML.
 "use strict";
 const REPO = "elkantongg/content-warrior", API = "https://api.github.com/repos/" + REPO + "/", CFG = "https://raw.githubusercontent.com/" + REPO + "/main/office/office.json";
 const $ = id => document.getElementById(id);
@@ -78,7 +77,7 @@ function unfit(now) {
   });
 }
 
-// Discards unusable values; calls and GitHub's hold stay (unreadable calls count as just made).
+// Discards unusable values; calls and holds stay.
 function discard(hold = 0) {
   const now = Date.now(), found = "attempt" in memory ? [memory.attempt] : [];
   let raw = null;
@@ -89,12 +88,13 @@ function discard(hold = 0) {
     if (a.log !== undefined && a.log !== null) lost = Math.max(lost, Array.isArray(a.log) ? a.log.filter(e => !(typeof e === "string" && CALL.test(e))).length : CAP);
     if (Number.isFinite(a.until) && !(Number.isFinite(a.at) && a.at > now)) hold = Math.max(hold, Math.min(a.until, (Number.isFinite(a.at) ? a.at : now) + HOUR));
   }
+  const asked = asks();
   log();
   for (let i = 0; i < Math.min(lost, CAP); i++) sent.add(now + "/" + TAB + "/" + ++calls);
   for (const k of KEYS) { delete memory[k]; try { localStorage.removeItem("office." + k); } catch { memory[k] = null; } }
   keepsake();
   seen = 0;
-  store.set("attempt", { ...(discarded ? { at: now, done: true } : {}), log: log(), until: hold });
+  store.set("attempt", { ...(discarded ? { at: now, done: true } : {}), log: log(), asked, until: hold });
   discarded = true;
 }
 
@@ -115,7 +115,7 @@ function known() {
   const attempt = stored && lost ? { ...stored, trouble: { ...record_(stored.trouble), full: "The last reading did not finish" } } : stored;
   const t = k => attempt ? when_(attempt[k], now) || attempt.at : 0, troubles = [record_(attempt && attempt.trouble).full, record_(attempt && attempt.trouble).claim].filter(x => typeof x === "string");
   const due = { full: t("full") + (lone ? ALONE : FULL), claim: snap && !lone ? t("claim") + CLAIM : Infinity, sw: snap && !lone ? t("sw") + SWITCH : Infinity };
-  const again = record_(attempt && attempt.again);  // what never reached GitHub is due sooner: each of the two times counts until a reading has begun after it
+  const again = record_(attempt && attempt.again);  // what got no answer is due sooner, until a reading has begun after it
   if (Object.hasOwn(due, again.what)) due[again.what] = Math.min(due[again.what], ...[again.soon, again.woke].filter(x => x > attempt.at));
   const until = attempt ? Math.min(Number.isFinite(attempt.until) ? attempt.until : 0, attempt.at + HOUR) : raw && raw.at === undefined && Number.isFinite(raw.until) ? Math.min(raw.until, now + HOUR) : 0;
   let next = !attempt ? Math.max(now, until) : lost ? attempt.at + GIVE_UP : Math.max(Math.min(due.full, due.claim, due.sw), until);
@@ -123,22 +123,39 @@ function known() {
   return { now, snap, attempt, next, due, until, trouble: troubles[0] || "" };
 }
 
-async function get(url) {
+const LIMIT = "The page's own limit of " + CAP + " calls an hour is reached";
+const asks = () => [].concat(record_(store.get("attempt", null)).asked).filter(t => Number.isFinite(t) && t > Date.now() - HOUR);  // of settings
+const most = () => Math.min(CAP, 60 - asks().length);
+
+// Settings: from GitHub every 30 minutes and after a failure, else the browser's copy.
+async function settings() {
+  const asked = asks(), bad = record_(store.get("attempt", null)).unread;
+  const ask = log().length + asked.length < 60 && (bad || !asked.some(t => t > Date.now() - SWITCH));
+  if (ask) note({ asked: [...asked, Date.now()] }); else if (bad) throw new Error(LIMIT);
+  try {
+    const c = (await get(CFG, ask ? "no-cache" : "force-cache")).body;
+    if (!c || !c.lock_branch || !c.founder || !c.limits) throw new Error("The office's settings could not be understood");
+    note({ unread: false });
+    return c;
+  } catch (e) { note({ unread: true }); throw e; }
+}
+
+async function get(url, cache = "no-cache") {
   if (url.startsWith(API)) {
-    const l = log();
-    if (l.length >= CAP) throw Object.assign(new Error("The page's own limit of " + CAP + " calls an hour is reached"), { until: parseInt(l[l.length - CAP], 10) + HOUR });
+    const l = log(), cap = most();
+    if (l.length >= cap) throw Object.assign(new Error(LIMIT), { until: parseInt(l[l.length - cap] || Date.now(), 10) + HOUR });
     sent.add(Date.now() + "/" + TAB + "/" + ++calls);
     note({});
   }
   let r;
-  try { r = await fetch(url, { cache: "no-cache", credentials: "omit", signal: AbortSignal.timeout(20000) }); } catch { throw Object.assign(new Error("GitHub could not be reached"), { silent: true }); }  // no answer at all
+  try { r = await fetch(url, { cache, credentials: "omit", signal: AbortSignal.timeout(20000) }); } catch { throw Object.assign(new Error("GitHub could not be reached"), { silent: true }); }  // no answer at all
   const until = r.headers.get("x-ratelimit-remaining") === "0" || r.status === 429 ? Math.max(1000 * +(r.headers.get("x-ratelimit-reset") || 0), Date.now() + 60000) : 0;
   if (!r.ok) throw Object.assign(new Error(until ? "GitHub's hourly limit for this connection is reached" : "GitHub refused or failed (" + r.status + ")"), { until });
   try { return { until, body: await r.json() }; } catch { throw new Error("GitHub's answer could not be understood"); }
 }
 
-// Every tab reads it after each reading, its own or another tab's. The older entries are read only when asked for, and then with each new ledger.
-let answered = false;  // until the ledger answered, nothing is announced: a permission may be on main already
+// Older entries are read only when asked for.
+let answered = false;  // no announcement before it: a permission may be on main
 async function ledger() {
   try {
     const b = (await get("ledger.json")).body, first = Board.ledger(b);
@@ -175,8 +192,7 @@ async function read() {
     return all.map(a => a.value.body);
   };
   try {
-    const cfg = (await get(CFG)).body;
-    if (!cfg || !cfg.lock_branch || !cfg.founder || !cfg.limits) throw new Error("The office's settings could not be understood");
+    const cfg = await settings();
     const LOCK = "commits?sha=" + encodeURIComponent(cfg.lock_branch) + "&per_page=100", RUNS = "actions/workflows/cw-watch.yml/runs?per_page=30",
       REST = ["issues?state=all&labels=cw:task&creator=" + cfg.founder + "&sort=updated&per_page=100", "pulls?state=all&sort=updated&direction=desc&per_page=50", "issues/comments?sort=updated&direction=desc&per_page=100"];
     const got = await some([...(claim ? [LOCK] : []), ...(full ? REST : []), ...(sw ? [RUNS] : [])]);
@@ -213,7 +229,7 @@ async function read() {
   } catch (e) {
     if (e.unusable) { discard(until); setTimeout(tick, 100); } else {
       const earlier = record_(store.get("attempt", null)).again, what = full || record_(earlier).what === "full" ? "full" : claim ? "claim" : "sw";
-      // only the first failure without an answer sets the 20 seconds; any answer, a limit included, keeps the ordinary times
+      // only the first silent failure sets the 20 seconds; any answer keeps the ordinary times
       const again = e.silent && !(until > at) ? { soon: Date.now() + AGAIN, ...earlier, what } : earlier && { ...earlier, what: "" };
       note({ at, done: true, trouble: { ...kept, [full ? "full" : claim ? "claim" : "switch"]: e.message }, until: Math.max(until, e.until || 0), early, again });
     }
@@ -240,10 +256,10 @@ async function alone() {
   } finally { busy = false; }
 }
 
-// The browser is online again, or the page came to the front: what never reached GitHub is read at once, one time until a reading succeeds.
+// Online again or in front: what got no answer is read at once, one time until a reading succeeds.
 function wake() {
   const a = record_(known().attempt), again = record_(a.again);
-  if (again.what && !again.woke) note({ again: { ...again, woke: Math.max(Date.now(), a.at + 1) } });  // a coarse clock may still stand at the reading's start
+  if (again.what && !again.woke) note({ again: { ...again, woke: Math.max(Date.now(), a.at + 1) } });  // for a coarse clock
 }
 
 function tick() {
@@ -257,7 +273,7 @@ const SGT = { timeZone: "Asia/Singapore", hour: "numeric", minute: "2-digit" }, 
 function when(t, short) { return el("time", { dateTime: t, title: new Date(t).toString() }, (short ? HOURS : DATES).format(new Date(t))); }
 function fact(term, ...value) { return [el("dt", {}, term), el("dd", {}, ...value)]; }
 
-// Directly above the employees' names (#247): a cut connection is the page's own, and says nothing about them.
+// Above the names (#247): a cut connection says nothing about the employees.
 const offline = el("p", { id: "offline", hidden: true });
 $("now").insertBefore(offline, $("parts"));
 const cutOff = (why, readAt) => "This page has no connection to GitHub (" + why + "), so what the employees do now is not known from here; "
@@ -269,7 +285,7 @@ function show() {
 }
 function draw() {
   const { now, snap, attempt, next, until, trouble: failed } = known(), clock = t => HOURS.format(new Date(t)), focus = held();
-  const trouble = failed || (until > now && next > now ? (log().length >= CAP ? "The page's own limit of " + CAP + " calls an hour is reached" : "GitHub's hourly limit for this connection is reached") : "");
+  const trouble = failed || (until > now && next > now ? (log().length >= most() ? LIMIT : "GitHub's hourly limit for this connection is reached") : "");
   const readAt = snap && Math.min(snap.times.claim, snap.times.full);
   const m = snap ? Board.model(snap.data, snap.cfg, now, readAt, snap.sure, failed, older || [], grants) : null;
   drawn = now; shown = m ? snap.at : 0; present = m && { m, at: snap.at };
@@ -277,7 +293,7 @@ function draw() {
   if (reading !== followed) { followed = reading; ledger(); }
   const cut = trouble ? cutOff(trouble, readAt) : "";
   offline.hidden = !cut; offline.textContent = cut;
-  // Said when it changes, not at every drawing; a replay neither says it nor has it said again afterwards.
+  // Said on a change only, never by a replay.
   const state = cut ? back ? said : cut : m ? m.office.title : "";
   if (state !== said) $("say").textContent = said = state;
   const odd = m && ["Unreadable record", "No record", "Wrong date", "Contradictory record"].includes(m.office.title);
