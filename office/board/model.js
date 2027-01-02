@@ -394,7 +394,8 @@ const Board = (() => {
   function history(d, older = []) {
     const out = {}, who = (n, pulls) => {
       const on = x => x === n || pulls.some(p => p.n === x), seen = new Set([...d.lock.filter(s => s.issue === n).map(s => s.agent), ...(d.work || []).filter(w => on(w.n)).map(w => w.agent)]);
-      for (const c of d.comments.filter(c => !c.bot && on(c.n))) { const r = /^CW-REPORT ([A-Z]+)\b/.exec(c.body), t = TEAM.find(t => r && t[1] === r[1]); if (t) seen.add(t[0]); if (/^CW-QA (PASS|FAIL)\b/.test(c.body)) seen.add("qa-engineer"); }
+      for (const c of d.comments.filter(c => !c.bot && on(c.n))) { const r = /^CW-REPORT ([A-Z]+)\b/.exec(c.body), t = TEAM.find(t => r && t[1] === r[1]); if (t) seen.add(t[0]); if (/^CW-QA (PASS|FAIL)\b/.test(c.body)) seen.add("qa-engineer"); if (/^(GHOST (PASS|FAIL)|GHOST verdict: (pass|fail) commit:) [0-9a-f]{10,40}\b/.test(c.body)) seen.add("security-cost-auditor"); }
+      for (const r of d.lock) if (r.completion && r.completion.task === n) seen.add(r.completion.by);
       return TEAM.filter(t => seen.has(t[0])).map(t => t[1]);
     };
     const enter = (x, at, pulls, why, about = "") => { out[x.n] = { n: x.n, what: titled(x), why, about, who: who(x.n, pulls), at, url: x.url, pulls: pulls.map(p => ({ n: p.n, url: p.url, sha: p.sha.slice(0, 10) })) }; };
