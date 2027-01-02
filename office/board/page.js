@@ -349,7 +349,7 @@ function briefing(b, people) {
 
 let span = Board.SPANS[0];
 const done = g => el("ul", {}, ...g.entries.map(e => el("li", { className: "tick" }, el("div", { className: "head" }, el("b", {}, e.what), when(e.at, span === "day")), el("p", {}, e.why || "What for: not recorded." + (e.about ? " Its text begins: “" + e.about + "”" : "")), el("p", { className: "who" }, e.who.join(" · ") || "Who: not recorded"),
-  fold("proof-" + e.n, "Evidence", el("p", {}, link(e.url, "#" + e.n), ...e.pulls.filter(p => p.n !== e.n).flatMap(p => [", ", link(p.url, "pull request #" + p.n)]), ...e.pulls.filter(p => p.sha).flatMap(p => [", commit " + p.sha]))))));
+  fold("proof-" + e.n, "Evidence", el("p", {}, link(e.url, "#" + e.n), ...e.pulls.filter(p => p.n !== e.n).flatMap(p => [", ", link(p.url, "pull request #" + p.n)]), ...e.pulls.filter(p => p.sha).flatMap(p => [", ", link(/^[0-9a-f]{10,}$/.test(p.sha) && "https://github.com/" + REPO + "/commit/" + p.sha, "commit " + p.sha)]))))));
 function past_work(entries, unread) {
   $("spans").replaceChildren(...Board.SPANS.map((s, k) => { const b = el("button", { id: "span-" + s, onclick: () => { span = s; show(); } }, ["Daily", "Weekly", "Monthly"][k]); b.setAttribute("aria-pressed", String(s === span)); return b; }));
   $("history").replaceChildren(...(entries.length ? Board.periods(entries, span).map((g, k) => k ? fold("past-" + g.title, g.title + " (" + g.entries.length + ")", done(g)) : el("section", {}, el("h3", {}, g.title), done(g))) : [el("p", {}, unread ? "Unknown" : "Nothing is recorded yet.")]));
