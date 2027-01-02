@@ -50,7 +50,7 @@ def task(n, *labels, files="cw/web/app.js", state="open"):
 
 
 def pull(n, ref, title="p"):
-    return {"number": n, "title": title, "body": "", "user": {"login": ME}, "state": "open", "draft": False, "created_at": z(-30), "merged_at": None,
+    return {"number": n, "title": title, "body": "", "user": {"login": ME}, "state": "open", "draft": False, "created_at": z(-60), "merged_at": None,
             "html_url": "https://github.com/p/%d" % n, "head": {"ref": ref, "sha": SHA}}
 
 
@@ -64,12 +64,12 @@ ECHO = said(40, -8, "CW-QA PASS " + SHA)
 GHOST = said(40, -7, "GHOST PASS " + SHA)
 RESULT = said(4, 0, "CW-RESULT review\n\nResult 4.")
 NOTICE = said(4, 0, "CW-NOTICE @x this task waits for your decision. The result is in the comment above.", BOT)
-APPROVAL = said(40, 0, "CW-APPROVE " + SHA)
+APPROVAL = said(40, 0, "CW-APPROVE " + SHA)  # the moment from which the two rows after it count
 
 
-def gate(tier):
+def gate(tier, at=-6):
     then = {"B": "(tier B: this one comment is enough, GitHub then merges by itself)", "C": "(tier C: you merge it after the comment)"}[tier]
-    return said(40, -6, "CW-GATE %s\n\nneeds the founder: comment CW-APPROVE %s %s" % (SHA, SHA[:12], then), BOT)
+    return said(40, at, "CW-GATE %s\n\nneeds the founder: comment CW-APPROVE %s %s" % (SHA, SHA[:12], then), BOT)
 
 
 def place(free_at, at=0):
@@ -81,6 +81,12 @@ def finished(*comments):
     return world([task(4, "cw:review")], [pull(40, "claude/cw-task-4")], comments)
 
 
+def approved(tier):
+    """Handed over 30 minutes before the founder's approval: both verdicts, the gate's request, the result, GitHub's notice, then the approval."""
+    return finished(said(40, -50, ECHO["body"]), said(40, -49, GHOST["body"]), gate(tier, -45), said(4, -30, RESULT["body"]),
+                    said(4, -29, NOTICE["body"], BOT), APPROVAL)
+
+
 def office_pull(*comments):
     return world(pulls=[pull(196, "office/x", "Office: a change")], comments=comments)
 
@@ -90,7 +96,9 @@ NONE = "No eligible assignment is queued"
 YOURS = "Awaiting your decision"
 ONE_COMMENT = "Read it, then comment on the pull request: CW-APPROVE %s. GitHub then merges it." % SHA
 MERGE_YOURSELF = "Read it, then comment on the pull request: CW-APPROVE %s. When cw-gate is green, choose Squash and merge." % SHA
-NO_SECOND_COMMENT = "(any step that does not ask for the approval again)"  # the founder has written it; no wording is fixed for what follows
+# After the approval no wording is fixed. The step must say something and must not ask for the approval again; for tier C it must tell the founder to merge.
+SAYS_NEXT = "(a step that says what happens next, without asking for the approval again)"
+SAYS_MERGE = "Squash and merge"
 
 
 def asks(title, url, *paragraphs, heading=YOURS):
@@ -125,14 +133,19 @@ TABLE = {
     "tier A, waits for a merge place that opens at 300 min": (finished(ECHO, GHOST, RESULT, place(300)), at(nothing())),
     "tier A, waits for the tests": (finished(ECHO, GHOST, RESULT), at(nothing(), nothing(), review(MERGE_YOURSELF))),
     "tier A, waits for a verdict": (finished(RESULT), at(nothing(), nothing(), review(MERGE_YOURSELF))),
-    # consequential: the founder's from the gate's request on, whether or not both checks have passed
+    # consequential: the founder's from the gate's request on, whether or not the checks have passed
     "tier B, both passes": (finished(ECHO, GHOST, gate("B"), RESULT, NOTICE), at(review(ONE_COMMENT))),
     "tier B, without GHOST's pass": (finished(ECHO, gate("B"), RESULT, NOTICE), at(review(ONE_COMMENT))),
+    "tier B, without ECHO's pass": (finished(GHOST, gate("B"), RESULT, NOTICE), at(review(ONE_COMMENT))),
+    "tier B, with neither pass": (finished(gate("B"), RESULT, NOTICE), at(review(ONE_COMMENT))),
     "tier C, both passes": (finished(ECHO, GHOST, gate("C"), RESULT, NOTICE), at(review(MERGE_YOURSELF))),
     "tier C, without GHOST's pass": (finished(ECHO, gate("C"), RESULT, NOTICE), at(review(MERGE_YOURSELF))),
-    # tier B: GitHub merges after the one comment; the founder's again only if it is still open 60 minutes later. Tier C: the founder merges.
-    "tier B, after the approval": (finished(ECHO, GHOST, gate("B"), RESULT, NOTICE, APPROVAL), at(nothing(), nothing(), review(NO_SECOND_COMMENT))),
-    "tier C, after the approval": (finished(ECHO, GHOST, gate("C"), RESULT, NOTICE, APPROVAL), at(review(NO_SECOND_COMMENT))),
+    "tier C, without ECHO's pass": (finished(GHOST, gate("C"), RESULT, NOTICE), at(review(MERGE_YOURSELF))),
+    "tier C, with neither pass": (finished(gate("C"), RESULT, NOTICE), at(review(MERGE_YOURSELF))),
+    # Here the minutes count from the approval. Tier B: GitHub merges after that one comment; the founder's again only if it is still open 60 minutes
+    # after it. Tier C: the founder merges.
+    "tier B, after the approval": (approved("B"), at(nothing(), nothing(), review(SAYS_NEXT))),
+    "tier C, after the approval": (approved("C"), at(review(SAYS_MERGE))),
     "a failed check after the hand-over": (finished(said(40, -6, "CW-QA FAIL " + SHA), RESULT, NOTICE, place(300, -5)), at(review(MERGE_YOURSELF))),
     # the office repairs these itself
     "a failed check while the task is built": (world([task(4, "cw:active")], [pull(40, "claude/cw-task-4")], [said(40, 0, "CW-QA FAIL " + SHA)],
@@ -186,8 +199,9 @@ def differs(want, got):
     if [(t, u) for t, _, u in listed] != [(t, u) for t, _, u in shown]:
         return out + ["list"]
     for (_, a, _), (_, b, _) in zip(listed, shown):
-        if a[-1:] == [NO_SECOND_COMMENT]:
-            if any("CW-APPROVE" in p for p in b):
+        if a[-1] in (SAYS_NEXT, SAYS_MERGE):  # what stands before the step is as written; the step itself is held by what it says
+            before, step = b[:len(a) - 1], " ".join(b[len(a) - 1:]).strip()
+            if before != a[:-1] or not step or any("CW-APPROVE" in p for p in b) or a[-1] == SAYS_MERGE and SAYS_MERGE not in step:
                 out.append("step")
         elif a != b:
             out.append("step")
@@ -212,17 +226,38 @@ class Decisions(unittest.TestCase):
                     self.assertEqual(differs(w, g), [], "\nexpected %s\nshown    %s" % (w, g))
 
 
-# (rule changed in the copy, file, old text, new text, rows that must then fail)
+class AfterTheApproval(unittest.TestCase):
+    def test_an_empty_step_or_a_second_request_fails(self):
+        """The comparison itself, for the two rows whose wording is not fixed. No page is run."""
+        for row, moment, must_merge in (("tier B, after the approval", 2, False), ("tier C, after the approval", 0, True)):
+            want = TABLE[row][1][moment]
+            title, _, url = want["list"][0]
+            shows = lambda *steps: differs(want, {**want, "list": [[title, ["Result 4.", *steps], url]]})
+            for name, steps in [("no step", []), ("an empty step", [""]), ("a blank step", ["  "]), ("the approval again", [ONE_COMMENT]),
+                                ("the approval again, then merge", [MERGE_YOURSELF])]:
+                with self.subTest(row, steps=name):
+                    self.assertEqual(shows(*steps), ["step"])
+            with self.subTest(row, steps="without the merge"):
+                self.assertEqual(shows("The office looks at it again."), ["step"] if must_merge else [])
+            with self.subTest(row, steps="says to merge"):
+                self.assertEqual(shows("When cw-gate is green, choose Squash and merge."), [])
+
+
+# The whole choice of the step, so that a repair may keep it beside new sentences of its own that use the same words.
+STEP = (r'''(/\(tier B:/.test((d.comments.find(c => c.bot && c.body.startsWith("CW-GATE " + p.sha)) || {}).body) ? ". GitHub then merges it." '''
+        r''': ". When cw-gate is green, choose Squash and merge.")''')
+B_ROWS = [r for r in TABLE if r.startswith("tier B, ") and "approval" not in r]
+C_ROWS = [r for r in TABLE if r.startswith("tier C, ") and "approval" not in r]
 A_PLACE, B_PLACE, TESTS, VERDICT = list(TABLE)[:4]
+# (rule changed in the copy, file, old text, new text, rows that must then fail)
 MUTATIONS = [
     ("a merge place counts for nothing", "board/model.js", 'if (!parsed(t) || mins(now, t) >= LAST) return "";', 'return "";', [A_PLACE, B_PLACE]),
     ("a place stays good for six hours", "board/model.js", "mins(now, t) >= LAST) return", "mins(now, t) >= 6 * LAST) return", [A_PLACE]),
-    ("no hour of grace after the result", "board/model.js", "mins(now, result.at) >= LAST", "mins(now, result.at) >= 0", [TESTS, VERDICT]),
-    ("two hours of grace after the result", "board/model.js", "mins(now, result.at) >= LAST", "mins(now, result.at) >= 2 * LAST", [TESTS, VERDICT]),
-    ("GitHub's notice counts for nothing", "board/model.js", "own.some(c => c.bot && /^CW-NOTICE", "own.some(c => false && /^CW-NOTICE",
-     ["tier B, both passes", "tier B, without GHOST's pass", "tier C, both passes", "tier C, without GHOST's pass"]),
-    ("tier B is told as tier C", "board/model.js", r"/\(tier B:/", r"/\(tier X:/", ["tier B, both passes", "tier B, without GHOST's pass"]),
-    ("the step of tier C", "board/model.js", "When cw-gate is green, choose Squash and merge.", "Merge it.", ["tier C, both passes", "tier C, without GHOST's pass"]),
+    ("no hour of grace after the result", "board/model.js", "!result || mins(now, result.at) >= LAST ||", "!result || mins(now, result.at) >= 0 ||", [TESTS, VERDICT]),
+    ("two hours of grace after the result", "board/model.js", "!result || mins(now, result.at) >= LAST ||", "!result || mins(now, result.at) >= 2 * LAST ||", [TESTS, VERDICT]),
+    ("GitHub's notice counts for nothing", "board/model.js", "own.some(c => c.bot && /^CW-NOTICE", "own.some(c => false && /^CW-NOTICE", B_ROWS + C_ROWS),
+    ("tier B is told as tier C", "board/model.js", STEP, STEP.replace("tier B:", "tier X:"), B_ROWS),
+    ("the step of tier C", "board/model.js", STEP, STEP.replace("When cw-gate is green, choose Squash and merge.", "Merge it."), C_ROWS),
     ("no finished task is ever listed", "board/model.js", "...o.review.filter(i => asked(i, d, o.now))", "...[]",
      ["tier B, after the approval", "tier C, after the approval"]),
     ("a failed check does not stop a place", "board/model.js", 'stop(c)) ? "" : t;', "stop(c)) ? t : t;", ["a failed check after the hand-over"]),
