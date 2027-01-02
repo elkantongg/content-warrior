@@ -118,7 +118,16 @@ const Board = (() => {
     const own = /^CW-QA PASS ([0-9a-f]{10,40})\b/.exec(said ? said.body : "");
     return !!own && !failed && !!p.sha && p.sha.startsWith(own[1]) && !direct(d, now).some(w => w.n === p.n && fresh(w, now));
   }
+  // From when a finished task merges by itself: the time cw-gate wrote on its pull request for the present commit. "" where it is the founder's.
+  function merges(i, d, now) {
+    const p = has(i, "cw:review") && !has(i, "cw:held") && !has(i, "cw:blocked") && d.pulls.filter(p => p.open && !p.draft && p.base === "main" && p.ref === branch(i.n)).sort((a, b) => b.n - a.n)[0];
+    const told = p && p.sha && d.comments.filter(c => c.bot && !c.edited && c.n === p.n && c.body.startsWith("CW-PLACE " + p.sha + " ")).sort(byTime)[0], t = told ? told.body.split(" ")[2] : "";
+    if (!parsed(t) || mins(now, t) >= LAST) return "";
+    const stop = c => { if (c.bot) return /^CW-(NOTICE|CHANGED)\b/.test(c.body) && Date.parse(c.at) > Date.parse(told.at); const f = /^(?:CW-QA FAIL|GHOST FAIL|GHOST verdict: fail commit:) ([0-9a-f]{10,40})\b/.exec(c.body); return !!f && p.sha.startsWith(f[1]); };
+    return d.comments.some(c => (c.n === i.n || c.n === p.n) && stop(c)) ? "" : t;
+  }
   function asked(i, d, now) {
+    if (merges(i, d, now)) return false;
     const own = d.comments.filter(c => c.n === i.n), result = own.filter(c => !c.bot && /^CW-RESULT review\b/.test(c.body)).sort(byTime)[0];
     return !result || mins(now, result.at) >= LAST || own.some(c => c.bot && /^CW-NOTICE\b/.test(c.body) && Date.parse(c.at) >= Date.parse(result.at));
   }
@@ -146,7 +155,7 @@ const Board = (() => {
     return Array.isArray(open) && new Set(open).size === need.size && open.every(f => need.has(f));
   }
   // As control.py `waits_for`, or "".
-  function unfinished(n, d) {
+  function unfinished(n, d, now) {
     const i = d.issues.find(i => i.n === n), unknown = "waits for #" + n + ", and whether that one is finished is not known: not all of its records were read.";
     if (!i) return d.more && d.more.issues ? unknown : "waits for #" + n + ", which is not finished: it is not a task of the office.";
     const own = d.pulls.filter(p => p.ref === branch(n) && p.base === "main"), latest = [...own].sort((a, b) => b.n - a.n)[0], merged = !!(latest && latest.merged);
@@ -155,15 +164,16 @@ const Board = (() => {
       if ((accepted && merged) || (done && (merged || (i.files && !i.files.length) || (i.old && !own.length && !(d.more && d.more.pulls))))) return "";
       if ((done || accepted) && !own.length && d.more && d.more.pulls) return unknown;
     }
-    return "waits for #" + n + ", which " + (has(i, "cw:blocked") ? "is blocked." : has(i, "cw:review") || has(i, "cw:held") ? "waits for you (the founder)." : "is not finished.");
+    const from = merges(i, d, now);
+    return "waits for #" + n + ", which " + (from ? "merges by itself from " + clock(from) + "." : has(i, "cw:blocked") ? "is blocked." : has(i, "cw:review") || has(i, "cw:held") ? "waits for you (the founder)." : "is not finished.");
   }
-  function holdback(i, d) {
+  function holdback(i, d, now) {
     const no = refusal(i, d), waited = no && no.codes.length > 0 && no.codes.every(c => /^(chain$|(dep|gone|circle|unready):)/.test(c));
     if (no && !no.lifted && !waited) return "was refused at the last check" + (no.grant ? ": it needs your permission for files." : ".");
     if (no && no.codes.some(c => !/^(grant|unread$|chain$|(dep|gone|circle|unready|depends):)/.test(c))) return "was refused at the last check: its text does not pass the rules.";
     if (!no && d.since && Date.parse(i.updated) < Date.parse(d.since)) return "may have been refused at a check: that is not known, comments that old were not read.";
     if (!i.depends) return "has no single readable `Depends on:` line.";
-    for (const n of i.depends) { const why = unfinished(n, d); if (why) return why; }
+    for (const n of i.depends) { const why = unfinished(n, d, now); if (why) return why; }
     return "";
   }
 
@@ -203,9 +213,9 @@ const Board = (() => {
     if (review.length >= L.open_reviews) return { ...(yours ? say("waiting", "Waiting for you", queued.length ? yours + " tasks wait for your decision, so no new one starts." : nothing())
       : say("waiting", "Finished work is being merged", (queued.length ? "" : nothing() + " ") + review.length + " finished tasks are with the merge gate.")), empty: !queued.length };
     if (queued.length) {
-      const next = queued.find(i => !holdback(i, d));
+      const next = queued.find(i => !holdback(i, d, now));
       return next ? say("waiting", "About to start", "Task #" + next.n + " is next. Recovery starts it at its next check.")
-        : say("waiting", "Queued task waits", "No queued task can start. Task #" + queued[0].n + ", the first, " + holdback(queued[0], d));
+        : say("waiting", "Queued task waits", "No queued task can start. Task #" + queued[0].n + ", the first, " + holdback(queued[0], d, now));
     }
     if (blocked.length) return say("blocked", "Blocked", nothing());
     return say("idle", "Idle", nothing() + (review.length > yours ? " " + (review.length - yours) + " finished task(s) are with the merge gate." : ""));
@@ -351,6 +361,8 @@ const Board = (() => {
     for (const i of todo) {
       const p = d.pulls.find(p => p.ref === branch(i.n) && (p.open || p.merged)), leads = i.lead === key, review = i.labels.includes("cw:review");
       if (made.some(m => m.by === key && m.tn === i.n && (leads || !p || (!!m.sha && p.sha.startsWith(m.sha))))) continue;
+      const from = leads && merges(i, d, c.now);
+      if (from) return say("waiting", "Merges by itself from " + clock(from), { next: "the gate merges it", n: i.n, url: i.url, planned: true });
       const whom = held && s.issue === i.n && s.agent !== key ? name(s.agent) : !leads ? name(i.lead || LEAD) : review ? "you (the founder)" : key === LEAD ? "a run to start" : name(LEAD);
       return say("waiting", "Waiting for " + whom, { next: leads ? (review ? "your decision" : "build") : "check the pull request", n: i.n, url: i.url, planned: true });
     }
