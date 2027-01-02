@@ -219,7 +219,8 @@ def work_outside_the_queue():
     r.say(70, 301, "CW-RESULT review\n\nSynthetic result.")
     r.say(70, 301, "CW-NOTICE @founder this task waits for you.", BOT)
     r.work(70, 196, "systems-architect", "testing", "outside the queue")
-    r.step("only outside work", 77, "Synthetic change 196", ACE=("completed", 301), NEO=("completed", 301), ECHO=("completed", 301), ORION=("testing", 196))
+    r.step("only outside work", 77, "Synthetic change 196", told="Office workOutside the queue: ORION testing on #196.",
+           ACE=("completed", 301), NEO=("completed", 301), ECHO=("completed", 301), ORION=("testing", 196))
     r.work(80, 196, "systems-architect", "done", "ended")
     r.step("outside work ended", 87, "Awaiting your decision", "Office pull request #196 is open and not ready, and nobody is recorded at work on it.",
            banner="nobody is recorded at work on it", ACE=("completed", 301), NEO=("completed", 301), ECHO=("completed", 301), ORION=("available", 196))
