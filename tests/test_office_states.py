@@ -261,7 +261,7 @@ class Unseen(unittest.TestCase):
         seen = self.js("const s=B.slim(d.raw,d.cfg);return s.lock.map((x,k)=>B.past(s,k,d.cfg))", raw=raw)[::-1]  # oldest first
         for name, p, s, want in zip(["before", "claimed", "building", "checking", "after"], seen, lock[::-1],
                                     [eight("unverified"), eight("unverified", ACE="working"), eight("unverified", ACE="waiting", NEO="working"),
-                                     eight("unverified", ACE="waiting", NEO="waiting", ECHO="reviewing"), eight("unverified", NEO="completed")]):
+                                     eight("unverified", ACE="waiting", NEO="waiting", ECHO="reviewing"), eight("unverified", ACE="completed", NEO="completed")]):
             with self.subTest(name):
                 self.assertEqual((self.states(p), dt.datetime.fromisoformat(p["at"])), (want, dt.datetime.fromisoformat(s["at"])))
                 self.assertIsNone(p["attention"])

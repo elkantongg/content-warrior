@@ -267,7 +267,11 @@ const Board = (() => {
       if (report) add(call(report[1]), task(c.n), c.at, c.url);
       if (verdict) add(verdict[1] === "GHOST" ? "security-cost-auditor" : "qa-engineer", task(c.n), c.at, c.url, { verdict: true, fail: verdict[2] === "FAIL", sha: verdict[3] });
     }
-    for (const r of d.lock) if (r.completion && Number.isInteger(r.completion.task)) add(r.completion.by, r.completion.task, r.at, r.completion.link);
+    // A whole release record is the Lead's hand-over too (#289).
+    for (const r of d.lock) { const x = r.completion; if (!x || !Number.isInteger(x.task)) continue;
+      add(x.by, x.task, r.at, x.link);
+      if (member(x.by) && member(x.recorded_by || LEAD) && /^(review|done)$/.test(x.result) && /^https:\/\/github\.com\//.test(x.link)) add(LEAD, x.task, r.at, x.link);
+    }
     for (const p of d.pulls) {
       if (!p.ref.startsWith("claude/cw-task-") || !(p.merged || d.lock.some(r => r.completion && r.completion.link === p.url))) continue;
       const i = d.issues.find(i => i.n === +p.ref.slice(15));
