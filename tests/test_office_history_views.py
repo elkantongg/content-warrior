@@ -247,6 +247,22 @@ def check_who(t, page, want=WHO):
     t.assertEqual(len(seen), len(SPANS) * len(want))
 
 
+def check_who_ghost(t, page):
+    check_who(t, page, WHO_GHOST)
+
+
+def check_who_delivery(t, page):
+    check_who(t, page, WHO_DELIVERY)
+
+
+def check_older(t, page):
+    """Published apart from the first file, and shown."""
+    apart = {101, 102, 103, 105, 106, 108, 109, 110}
+    t.assertLessEqual(apart, set(page["older"]))
+    for s in SPANS:
+        t.assertLessEqual(apart, {number(e) for e in entries(page["views"][s])}, s)
+
+
 def check_when(t, page):
     for s, n, e in each(t, page):
         t.assertEqual(e["at"], utc(TIMES[n]), (s, n))
@@ -286,7 +302,7 @@ class History(unittest.TestCase):
         cls.page = build()
 
     def test_the_older_part_of_the_history_is_published_apart_and_shown(self):
-        self.assertLessEqual({101, 102, 103, 105, 106, 108, 109, 110}, set(self.page["older"]))
+        check_older(self, self.page)
 
     def test_daily_view_in_singapore_days(self):
         check_day(self, self.page)
@@ -316,10 +332,10 @@ class History(unittest.TestCase):
         check_who(self, self.page)
 
     def test_who_left_only_a_ghost_verdict(self):
-        check_who(self, self.page, WHO_GHOST)
+        check_who_ghost(self, self.page)
 
     def test_who_is_named_only_by_the_record_of_the_delivery(self):
-        check_who(self, self.page, WHO_DELIVERY)
+        check_who_delivery(self, self.page)
 
     def test_when(self):
         check_when(self, self.page)
@@ -357,7 +373,12 @@ CHANGES = [
     (check_links, (P, "link(e.url, \"#\" + e.n)", "link(e.url + \"0\", \"#\" + e.n)")),
     (check_links, (P, "link(p.url, \"pull request #\" + p.n)", "link(e.url, \"pull request #\" + p.n)")),
     (check_links, (M, "p.ref === branch(i.n) || p.goal === i.n", "p.ref.startsWith(\"claude/\") || p.goal === i.n")),
-    (check_commits_named, (P, "\", commit \" + p.sha", "\", commit \" + e.pulls[0].sha")),
+    (check_commits_named, (P, "\"commit \" + p.sha", "\"commit \" + e.pulls[0].sha")),
+    (check_commits_linked, (P, "\"/commit/\" + p.sha", "\"/commit/\" + e.pulls[0].sha")),
+    (check_who_ghost, (M, "seen.add(\"security-cost-auditor\")", "seen.add(\"nobody\")")),
+    (check_who_delivery, (M, "seen.add(r.completion.by)", "seen.add(\"nobody\")")),
+    (check_who, (M, "r.completion.task === n", "r.completion.task")),
+    (check_older, ("ledger.js", "const CAP = 11000", "const CAP = 1e9")),
 ]
 
 
