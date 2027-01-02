@@ -58,6 +58,7 @@ class Placed(unittest.TestCase):
         """#279 and #280 in review and #283 queued behind #280. `places`: the CW-PLACE comments, by default both real ones."""
         issues = [task(279, *labels, files="a.py"), task(280, *labels, files="b.py"), task(283, "cw:queued", deps="#280", files="c.py")]
         comments = [said(283, "15:37:54", "CW-REFUSED dep:280", BOT), *extra, *([place(279), place(280)] if places is None else places)]
+        comments.append(said(282, "15:35:02", "CW-QA FAIL 02b0b74ff7b6fb1aabb7024a15ca7bf8a014cd44"))  # an older commit of #282: it stops nothing
         for n, (number, head, result, passed, _) in TASKS.items():
             comments += [said(n, result, "CW-RESULT review"), said(number, passed, "CW-QA PASS %s" % head)]
         return self.show([T.lock(at=CLAIM)], issues, [pr(n, **(pull or {})) for n in TASKS], comments, now=now)
@@ -109,6 +110,12 @@ class Placed(unittest.TestCase):
             "edited": dict(places=[place(edited="2027-01-01T17:00:00Z")]),
             "unreadable time": dict(places=[place(until="soon")]),
             "failed check": one(said(284, "17:00:00", "CW-QA FAIL %s" % HEAD)),
+            "failed check, plain form of GHOST": one(said(284, "17:00:00", "GHOST FAIL %s" % HEAD)),
+            "failed check on the task": one(said(280, "17:00:00", "CW-QA FAIL %s" % HEAD)),
+            "on the task, not the pull request": dict(places=[said(280, "16:02:39", "CW-PLACE %s %s" % (HEAD, PLACE), BOT)]),
+            "on another pull request": dict(places=[said(282, "16:02:39", "CW-PLACE %s %s" % (HEAD, PLACE), BOT)]),
+            "newest place long past": dict(places=[place(), said(284, "17:00:00", "CW-PLACE %s 2027-01-01T18:00:00+00:00" % HEAD, BOT)]),
+            "not against main": dict(places=[place(280)], pull={"base": {"ref": "office/setup"}}),
             "failed check of GHOST": one(said(284, "17:00:00", "GHOST verdict: fail\ncommit: %s" % HEAD)),
             "told afterwards": one(said(280, "17:00:00", "CW-NOTICE @x this task waits", BOT)),
             "task text changed": one(said(284, "17:00:00", "CW-CHANGED %s" % HEAD, BOT)),
@@ -122,10 +129,26 @@ class Placed(unittest.TestCase):
                 self.assertIn("waits for #280, which waits for you (the founder).", m["office"]["text"])
                 self.assertNotIn("by itself from", json.dumps(m["office"]))
 
+    def test_what_does_not_stop_the_merge(self):
+        older = said(284, "15:00:00", "CW-PLACE %s 2027-01-01T18:00:00+00:00" % HEAD, BOT)
+        for name, k in {"newest of two places": dict(places=[older, place(279), place(280)]),
+                        "a notice before the place": dict(extra=[said(280, "16:02:00", "CW-NOTICE @x this task waits", BOT)])}.items():
+            with self.subTest(name):
+                self.assertEqual(self.decisions(self.page(**k)), [])
+
+    def test_a_checker_of_a_placed_change_does_not_merge_it(self):
+        named = task(280, "cw:review", more="ECHO and GHOST pass the exact commit.\n")
+        m = self.show([T.lock(at=CLAIM)], [named], [pr(280)], [place(280), said(280, "16:01:56", "CW-RESULT review")], now=NOW)
+        ghost = next(a for a in m["team"] if a["call"] == "GHOST")
+        self.assertEqual((ghost["why"], ghost["next"]), ("Waiting for NEO", "check the pull request"))
+
     def test_blocked_and_held_tasks(self):
         m = self.page(labels=("cw:blocked",))
         self.assertEqual([a["key"].split(":")[0] for a in m["attention"]], ["blocked", "blocked"])
         self.assertIn("waits for #280, which is blocked.", m["office"]["text"])
+        m = self.page(labels=("cw:review", "cw:blocked"))
+        self.assertIn("waits for #280, which is blocked.", m["office"]["text"])
+        self.assertEqual(len(self.decisions(m)), 2)
         m = self.page(labels=("cw:review", "cw:held"))
         self.assertIn("waits for #280, which waits for you (the founder).", m["office"]["text"])
 
