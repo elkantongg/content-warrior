@@ -316,6 +316,13 @@ const Board = (() => {
     const live = r => !r.past && r.state !== "done" && !theirs.some(o => !o.past && o.state === "done" && o.tn === r.tn && at(o.at) > at(r.at)), open = r => live(r) && age(r.at) < FRESH;
     const issue = n => d.issues.find(i => i.n === n), say = (state, why, more = {}) => ({ state, why, next: "", n: 0, at: "", url: "", planned: false, ...more });
     const from = r => r ? { n: r.n, at: r.at, url: r.url } : {};
+    // A check is open until its checker's verdict; all passed, the hand-over is next.
+    const checked = mine => {
+      const checks = CHECKERS.includes(key) || key === LEAD ? [] : records.filter(r => !r.past && r.tn === mine.tn && CHECKERS.includes(r.agent) && !["done", "waiting", "blocked"].includes(r.state) && at(r.at) > at(mine.at));
+      const said = checks.map(r => made.find(m => m.verdict && m.by === r.agent && m.tn === r.tn && at(m.at) >= at(r.at)));
+      const running = checks[said.indexOf(undefined)], whom = running ? running.agent : checks.length && !said.some(v => v.fail) ? LEAD : "";
+      return whom ? say("waiting", "Waiting for " + name(whom), from(mine)) : say(mine.state, mine.note, from(mine));
+    };
     const names = i => !!i && (i.lead === key || (i.checkers || []).includes(key)), part = held && names(issue(s.issue));
     const counting = made.filter(m => m.by === key && !(part && m.tn !== s.issue)), mine = counting[0];
     const own = theirs.find(open) || theirs.find(r => !r.past);
@@ -333,8 +340,7 @@ const Board = (() => {
     if (key === LEAD && held && s.agent !== key && !recovering && !gone && !(work && age(work.at) <= cfg.limits.stale_min) && !(own && at(own.at) > at(s.at)) && !(mine && at(mine.at) > at(s.at))) return say("waiting", "Waiting for " + name(s.agent), { n: s.issue, at: s.at, url: s.url });
     if (work && age(work.at) <= cfg.limits.stale_min) {
       if (age(work.at) >= FRESH) return say("unverified", "the last record is over " + FRESH + " minutes old", from(work));
-      const check = !CHECKERS.includes(key) && key !== LEAD && records.find(r => !r.past && r.tn === work.tn && CHECKERS.includes(r.agent) && !["done", "waiting", "blocked"].includes(r.state) && at(r.at) > at(work.at));
-      return check ? say("waiting", "Waiting for " + name(check.agent), from(work)) : say(work.state, work.note, from(work));
+      return checked(work);
     }
     if (mine && later(mine.at, theirs.find(r => r.state !== "done" || r.tn !== mine.tn)) && age(mine.at) < LAST && !(mine.fail && records.some(r => r.tn === mine.tn && makes(r.agent, mine.tn) && at(r.at) > at(mine.at))))
       return say("completed", "delivered", from(mine));
@@ -348,8 +354,7 @@ const Board = (() => {
     const block = d.issues.find(i => i.open && i.labels.includes("cw:blocked") && (i.lead || LEAD) === key);
     if (block && !(fresh && own.tn !== block.n)) return say("blocked", "waits for a decision", { next: "you (the founder) decide", n: block.n, url: block.url });
     if (fresh && !(recovering && own.note === "claimed")) {
-      const check = !CHECKERS.includes(key) && key !== LEAD && records.find(r => !r.past && r.tn === own.tn && CHECKERS.includes(r.agent) && !["done", "waiting", "blocked"].includes(r.state) && at(r.at) > at(own.at));
-      return check ? say("waiting", "Waiting for " + name(check.agent), from(own)) : say(own.state, own.note, from(own));
+      return checked(own);
     }
     if (recovering) return say("recovering", "the run is restarted", { next: "a new run takes it up", n: c.recovery.n, at: s.at, url: s.url });
     if (held && s.agent === key && age(s.at) >= cfg.limits.stale_min) return say("stalled", "no sign of life", { next: "recovery restarts it once, then blocks it", n: s.issue, at: s.at, url: s.url });
