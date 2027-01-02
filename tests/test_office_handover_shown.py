@@ -76,6 +76,16 @@ class HandOver(unittest.TestCase):
                 ace = self.read(claim(completion), DAY2 % "04:40:00")["ACE"]
                 self.assertEqual((ace["state"], ace["why"], ace["n"]), ("available", "no assignment recorded; ended without proof", 287))
 
+    def test_a_delivery_older_than_a_newer_claim_record_still_counts(self):
+        ace = self.read([held(287, DAY2 % "00:01:00", "developer", "building"), *claim()[4:]], DAY2 % "00:05:00")["ACE"]
+        self.assertEqual((ace["last"]["at"], ace["last"]["url"]), (DAY1 % "23:58:06", PULL % 286))
+
+    def test_a_task_that_is_no_whole_number_is_no_delivery(self):
+        for task in ("287", 287.5, None):
+            with self.subTest(task=task):
+                ace = self.read(claim({**done(287, 288), "task": task}), DAY2 % "03:33:20")["ACE"]
+                self.assertEqual((ace["state"], ace["why"]), ("available", "no assignment recorded; ended without proof"))
+
     def test_nobody_else_changes(self):
         # the same records with and without what makes the completion of #287 the Lead's delivery
         for now in (DAY2 % "03:33:20", DAY2 % "04:40:00"):

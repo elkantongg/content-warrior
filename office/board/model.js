@@ -1,4 +1,4 @@
-// From GitHub's records only. Pure. Tested in office/test_office.py.
+// GitHub's records only. Pure.
 "use strict";
 const Board = (() => {
   const TEAM = [
@@ -46,7 +46,7 @@ const Board = (() => {
     } catch { return null; }
   }
 
-  // An office/control.py `work` record, else null.
+  // A `work` record, else null.
   function work(c) {
     try {
       const w = JSON.parse(c.body.split("\n")[0].slice("OFFICE-WORK ".length));
@@ -63,7 +63,7 @@ const Board = (() => {
   }
   const opening = body => plain(String(body || "").split(/\r?\n/).find(x => x.length > 30 && /^[A-Za-z*`]/.test(x) && !/^(Objective: #|Stream: |Files: |Details: )/.test(x)) || "");
 
-  // As office/control.py reads them. null: unreadable.
+  // As control.py. null: unreadable.
   function begins(text) {
     text = text.normalize("NFKC").toLowerCase();
     const k = /^(?:\[[x ]\]|[^\p{L}])*/u.exec(text)[0].length, key = (text.slice(0, k).split("[x]").join("").split("[ ]").join("") + text.slice(k)).replace(/[^a-z0-9#]+/g, "").replace(/^\d+/, "");
@@ -98,7 +98,7 @@ const Board = (() => {
       runs: raw.runs.map(r => ({ event: r.event, conclusion: r.conclusion, at: r.updated_at }))};
   }
 
-  // The ledger's open records count until newer ones. The end of an unlisted item shows at the next publication.
+  // Ledger records count until newer ones.
   const since = (d, n) => !!d.given && (d.work || []).some(w => w.n === n && Date.parse(w.at) > Date.parse(d.given.made));
   const carried = d => (d.given && d.given.work) || [];
   const shut = (d, n) => (d.over || []).includes(n) || d.pulls.some(p => p.n === n && !p.open) || d.issues.some(i => i.n === n && !i.open);
@@ -111,14 +111,14 @@ const Board = (() => {
   }
   const fresh = (w, now) => w.state !== "done" && mins(now, w.at) < FRESH && mins(now, w.at) >= -SKEW;
 
-  // ECHO passed this commit, never failed it, nobody at work.
+  // ECHO passed, never failed, nobody at work.
   function ready(p, d, now) {
     const said = d.comments.filter(c => !c.bot && !c.edited && c.n === p.n && /^CW-QA (PASS|FAIL)\b/.test(c.body)).sort(byTime)[0];
     const failed = d.comments.some(c => { const f = /^CW-QA FAIL ([0-9a-f]{10,40})\b/.exec(c.body); return !c.bot && c.n === p.n && f && p.sha.startsWith(f[1]); });
     const own = /^CW-QA PASS ([0-9a-f]{10,40})\b/.exec(said ? said.body : "");
     return !!own && !failed && !!p.sha && p.sha.startsWith(own[1]) && !direct(d, now).some(w => w.n === p.n && fresh(w, now));
   }
-  // From when a finished task merges by itself: the time cw-gate wrote on its pull request for the present commit. "" where it is the founder's.
+  // When cw-gate merges a finished task; "" if the founder does.
   function merges(i, d, now) {
     const p = has(i, "cw:review") && !has(i, "cw:held") && !has(i, "cw:blocked") && d.pulls.filter(p => p.open && !p.draft && p.base === "main" && p.ref === branch(i.n)).sort((a, b) => b.n - a.n)[0];
     const told = p && p.sha && d.comments.filter(c => c.bot && !c.edited && c.n === p.n && c.body.startsWith("CW-PLACE " + p.sha + " ")).sort(byTime)[0], t = told ? told.body.split(" ")[2] : "";
@@ -136,7 +136,7 @@ const Board = (() => {
   const order = (a, b) => b.labels.includes("cw:first") - a.labels.includes("cw:first") || a.n - b.n;
 
   const several = list => list.length < 2 ? list.join("") : list.slice(0, -1).join(", ") + " and " + list[list.length - 1];
-  // Newest refusal, unless a later start shows.
+  // Newest unanswered refusal.
   function refusal(i, d) {
     const own = d.comments.filter(c => c.n === i.n), c = own.filter(c => c.bot && /^CW-REFUSED /.test(c.body)).sort(byTime)[0];
     if (!c) return null;
@@ -148,13 +148,13 @@ const Board = (() => {
     const codes = c.body.split("@")[0].trim().split(" ").slice(1), asks = codes.includes("grant"), lifted = asks && granted(i, d.given, c.at);
     return started ? null : { ...c, codes, grant: asks && !lifted, lifted };
   }
-  // Only a ledger newer than the refusal proves a grant.
+  // An older ledger proves no grant.
   function granted(i, g, refused) {
     if (!g || !g.grants || !i.files || !(Date.parse(g.made) > Date.parse(refused))) return false;
     const open = g.grants[i.n] === undefined ? [] : g.grants[i.n], need = new Set(i.files.filter(f => CLOSED.test(f)));
     return Array.isArray(open) && new Set(open).size === need.size && open.every(f => need.has(f));
   }
-  // As control.py `waits_for`, or "".
+  // As `waits_for`.
   function unfinished(n, d, now) {
     const i = d.issues.find(i => i.n === n), unknown = "waits for #" + n + ", and whether that one is finished is not known: not all of its records were read.";
     if (!i) return d.more && d.more.issues ? unknown : "waits for #" + n + ", which is not finished: it is not a task of the office.";
@@ -267,7 +267,7 @@ const Board = (() => {
       if (report) add(call(report[1]), task(c.n), c.at, c.url);
       if (verdict) add(verdict[1] === "GHOST" ? "security-cost-auditor" : "qa-engineer", task(c.n), c.at, c.url, { verdict: true, fail: verdict[2] === "FAIL", sha: verdict[3] });
     }
-    // A whole release record is the Lead's hand-over too (#289).
+    // A release is the Lead's delivery too.
     for (const r of d.lock) { const x = r.completion; if (!x || !Number.isInteger(x.task)) continue;
       add(x.by, x.task, r.at, x.link);
       if (member(x.by) && member(x.recorded_by || LEAD) && /^(review|done)$/.test(x.result) && /^https:\/\/github\.com\//.test(x.link)) add(LEAD, x.task, r.at, x.link);
@@ -278,7 +278,7 @@ const Board = (() => {
       if (i && i.lead) add(i.lead, i.n, p.merged || p.at, p.url);
     }
     made.sort(byTime);
-    // A beat after the verdict belongs to that check, unless a newer commit was built.
+    // A later beat is that check's, unless rebuilt.
     for (let k = 0, end; k < d.lock.length; k = end + 1) {
       const x = d.lock[k];
       for (end = k; x.state === "held" && d.lock[end + 1] && ["state", "run", "agent", "issue"].every(f => d.lock[end + 1][f] === x[f]);) end++;
@@ -299,7 +299,7 @@ const Board = (() => {
     return { d, cfg, now, s, held, records, made, ever, recovery, bad, partial, age, ahead, after, task };
   }
 
-  // For the ledger: records nothing closed.
+  // Unclosed, for the ledger.
   function unclosed(d, cfg, open) {
     const { s, held, ever, task } = facts(d, cfg, 0, 0, false, "", false), at = t => Date.parse(t), last = {};
     for (const w of [...d.work].sort((a, b) => at(a.at) - at(b.at))) last[w.agent + w.n] = w;
@@ -328,7 +328,7 @@ const Board = (() => {
     const newest = all[0], gone = !!newest && silent(newest) && (age(newest.at) < RECENT || lasting(newest)) && !(held && s.agent === key) && !recovering;
     const lapsed = r => say("unverified", "no news for over " + cfg.limits.stale_min + " minutes; ended without proof", { ...from(r), ended: true });
     const makes = (who, n) => { const i = issue(n); return i && i.lead ? who === i.lead : !CHECKERS.includes(who) && who !== LEAD; };
-    // b. Without the claim: the newest open work record on an open item goes before a delivery. A later delivery of its task ends it.
+    // b. Without the claim: open work beats a delivery of another task.
     const work = !(held && s.agent === key) && theirs.find(r => !r.queue && live(r) && still(d, r.n) && !c.ever.some(m => m.by === key && m.tn === r.tn && at(m.at) >= at(r.at)));
     if (key === LEAD && held && s.agent !== key && !recovering && !gone && !(work && age(work.at) <= cfg.limits.stale_min) && !(own && at(own.at) > at(s.at)) && !(mine && at(mine.at) > at(s.at))) return say("waiting", "Waiting for " + name(s.agent), { n: s.issue, at: s.at, url: s.url });
     if (work && age(work.at) <= cfg.limits.stale_min) {
